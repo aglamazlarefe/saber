@@ -397,6 +397,11 @@ editor:
     allowEditing: Allow editing
   quill:
     typeSomething: Type something here…
+  eraserOptions:
+    wholeStrokes: Erase whole strokes
+    onlyHighlighter: Only erase highlighter
+    clearStrokes: Clear strokes
+    clearStrokesDescription: Everything drawn on this page will be erased. Images and text stay.
   textBox:
     move: Move text box
     resize: Change width

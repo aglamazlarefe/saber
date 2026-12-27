@@ -51,6 +51,7 @@ class Toolbar extends StatefulWidget {
     required this.toggleFingerDrawing,
     required this.pickPhoto,
     required this.paste,
+    required this.clearStrokes,
     required this.duplicateSelection,
     required this.deleteSelection,
     required this.exportAsSba,
@@ -83,6 +84,7 @@ class Toolbar extends StatefulWidget {
 
   final VoidCallback paste;
 
+  final VoidCallback clearStrokes;
   final VoidCallback duplicateSelection;
   final VoidCallback deleteSelection;
 
@@ -619,7 +621,13 @@ class ToolbarState extends State<Toolbar> {
       ),
       Eraser() => (
         t.editor.toolbar.eraser,
-        EraserModal(onChanged: () => setState(() {})),
+        EraserModal(
+          onChanged: () => setState(() {}),
+          clearStrokes: () {
+            setState(_hideCard);
+            widget.clearStrokes();
+          },
+        ),
       ),
       Select(:final doneSelecting) => (
         t.editor.toolbar.select,

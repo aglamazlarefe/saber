@@ -191,6 +191,17 @@ class Stows {
     volatile: !_isOnMainIsolate,
   );
 
+  final eraserWholeStrokes = PlainStow(
+    'eraserWholeStrokes',
+    true,
+    volatile: !_isOnMainIsolate,
+  );
+  final eraserOnlyHighlighter = PlainStow(
+    'eraserOnlyHighlighter',
+    false,
+    volatile: !_isOnMainIsolate,
+  );
+
   final disableEraserAfterUse = PlainStow(
     'disableEraserAfterUse',
     false,

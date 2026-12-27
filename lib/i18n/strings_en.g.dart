@@ -318,6 +318,7 @@ class Translations$editor$en {
 	late final Translations$editor$readOnlyBanner$en readOnlyBanner = Translations$editor$readOnlyBanner$en.internal(_root);
 	late final Translations$editor$versionTooNew$en versionTooNew = Translations$editor$versionTooNew$en.internal(_root);
 	late final Translations$editor$quill$en quill = Translations$editor$quill$en.internal(_root);
+	late final Translations$editor$eraserOptions$en eraserOptions = Translations$editor$eraserOptions$en.internal(_root);
 	late final Translations$editor$textBox$en textBox = Translations$editor$textBox$en.internal(_root);
 	late final Translations$editor$hud$en hud = Translations$editor$hud$en.internal(_root);
 
@@ -1509,6 +1510,27 @@ class Translations$editor$quill$en {
 
 	/// en: 'Type something here…'
 	String get typeSomething => 'Type something here…';
+}
+
+// Path: editor.eraserOptions
+class Translations$editor$eraserOptions$en {
+	Translations$editor$eraserOptions$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Erase whole strokes'
+	String get wholeStrokes => 'Erase whole strokes';
+
+	/// en: 'Only erase highlighter'
+	String get onlyHighlighter => 'Only erase highlighter';
+
+	/// en: 'Clear strokes'
+	String get clearStrokes => 'Clear strokes';
+
+	/// en: 'Everything drawn on this page will be erased. Images and text stay.'
+	String get clearStrokesDescription => 'Everything drawn on this page will be erased. Images and text stay.';
 }
 
 // Path: editor.textBox

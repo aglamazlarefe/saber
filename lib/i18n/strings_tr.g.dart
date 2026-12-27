@@ -232,6 +232,7 @@ class _Translations$editor$tr extends Translations$editor$en {
 	@override late final _Translations$editor$readOnlyBanner$tr readOnlyBanner = _Translations$editor$readOnlyBanner$tr._(_root);
 	@override late final _Translations$editor$versionTooNew$tr versionTooNew = _Translations$editor$versionTooNew$tr._(_root);
 	@override late final _Translations$editor$quill$tr quill = _Translations$editor$quill$tr._(_root);
+	@override late final _Translations$editor$eraserOptions$tr eraserOptions = _Translations$editor$eraserOptions$tr._(_root);
 	@override late final _Translations$editor$textBox$tr textBox = _Translations$editor$textBox$tr._(_root);
 	@override late final _Translations$editor$hud$tr hud = _Translations$editor$hud$tr._(_root);
 	@override String get pages => 'Sayfalar';
@@ -909,6 +910,19 @@ class _Translations$editor$quill$tr extends Translations$editor$quill$en {
 
 	// Translations
 	@override String get typeSomething => 'Buraya bir şey yaz…';
+}
+
+// Path: editor.eraserOptions
+class _Translations$editor$eraserOptions$tr extends Translations$editor$eraserOptions$en {
+	_Translations$editor$eraserOptions$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get wholeStrokes => 'Tüm çizgiyi sil';
+	@override String get onlyHighlighter => 'Yalnızca fosforluyu sil';
+	@override String get clearStrokes => 'Yazıları temizle';
+	@override String get clearStrokesDescription => 'Bu sayfadaki tüm çizimler silinecek. Resimler ve metinler kalacak.';
 }
 
 // Path: editor.textBox

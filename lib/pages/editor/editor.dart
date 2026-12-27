@@ -605,6 +605,8 @@ class EditorState extends State<Editor> {
       Select.currentSelect.unselect();
     }
 
+    // Strokes may have been changed in place
+    for (final page in coreInfo.pages) page.redrawStrokes();
     if (mounted) setState(() {});
 
     autosaveAfterDelay();
@@ -710,12 +712,8 @@ class EditorState extends State<Editor> {
       _holdToEraseTimer?.cancel();
       _holdToEraseTimer = Timer(holdToEraseDelay, _onPenHeldStill);
     } else if (currentTool is Eraser) {
-      for (final stroke in (currentTool as Eraser).checkForOverlappingStrokes(
-        position,
-        page.strokes,
-      )) {
-        page.strokes.remove(stroke);
-      }
+      (currentTool as Eraser).erase(position, position, page.strokes);
+      page.redrawStrokes();
       removeExcessPages();
     } else if (currentTool is Select) {
       final select = currentTool as Select;
@@ -759,12 +757,7 @@ class EditorState extends State<Editor> {
       (currentTool as Pen).onDragUpdate(position, currentPressure);
       page.redrawLiveStroke();
     } else if (currentTool is Eraser) {
-      for (final stroke in (currentTool as Eraser).checkForOverlappingStrokes(
-        position,
-        page.strokes,
-      )) {
-        page.strokes.remove(stroke);
-      }
+      (currentTool as Eraser).erase(previousPosition, position, page.strokes);
       page.redrawStrokes();
       removeExcessPages();
     } else if (currentTool is Select) {
@@ -925,7 +918,7 @@ class EditorState extends State<Editor> {
         page.insertStroke(newStroke);
         history.recordChange(HistoricAdd(strokes: [newStroke], images: []));
       } else if (currentTool is Eraser) {
-        final erased = (currentTool as Eraser).onDragEnd();
+        final erased = (currentTool as Eraser).finish();
         if (toolBeforeHold != null) {
           stylusButtonWasPressed = false;
           currentTool = toolBeforeHold;
@@ -935,8 +928,8 @@ class EditorState extends State<Editor> {
           stylusButtonWasPressed = false;
           currentTool = _lastNonEraserTool;
         }
-        if (erased.isEmpty) return;
-        history.recordChange(HistoricDelete(strokes: erased, images: []));
+        if (erased == null) return;
+        history.recordChange(erased);
       } else if (currentTool is Select) {
         if (moveOffset == .zero) return;
         final select = currentTool as Select;
@@ -1698,6 +1691,7 @@ class EditorState extends State<Editor> {
           invert: _builtInverted = _isCurrentPageInverted,
           setTool: _setTool,
           currentTool: currentTool,
+          clearStrokes: clearStrokes,
           duplicateSelection: () {
             final select = currentTool as Select;
             if (!select.doneSelecting) return;
@@ -2198,6 +2192,22 @@ class EditorState extends State<Editor> {
       for (final box in page.textBoxes)
         (page: page, pageIndex: pageIndex, box: box),
     ];
+  }
+
+  /// Erases the strokes of the current page, but not its images or text.
+  void clearStrokes() {
+    if (coreInfo.readOnly) return;
+    textBoxes.finish();
+    final page = coreInfo.pages[currentPageIndex];
+    if (page.strokes.isEmpty) return;
+    setState(() {
+      final removedStrokes = page.strokes.toList();
+      page.strokes.clear();
+      page.redrawStrokes();
+      removeExcessPages();
+      history.recordChange(HistoricDelete(strokes: removedStrokes, images: []));
+      autosaveAfterDelay();
+    });
   }
 
   void clearPage(int pageIndex) {

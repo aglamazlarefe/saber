@@ -397,6 +397,11 @@ editor:
     allowEditing: Düzenlemeye izin ver
   quill:
     typeSomething: Buraya bir şey yaz…
+  eraserOptions:
+    wholeStrokes: Tüm çizgiyi sil
+    onlyHighlighter: Yalnızca fosforluyu sil
+    clearStrokes: Yazıları temizle
+    clearStrokesDescription: Bu sayfadaki tüm çizimler silinecek. Resimler ve metinler kalacak.
   textBox:
     move: Metin kutusunu taşı
     resize: Genişliği değiştir
