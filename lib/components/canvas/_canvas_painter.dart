@@ -15,35 +15,44 @@ import 'package:saber/data/tools/laser_pointer.dart';
 import 'package:saber/data/tools/select.dart';
 import 'package:saber/data/tools/shape_pen.dart';
 
+/// Draws the finished strokes of a page: highlighters, then other strokes,
+/// then laser trails.
+///
+/// The stroke being written is drawn by [CanvasLivePainter], on a layer above
+/// this one, so this layer is not repainted while a pen moves.
 class CanvasPainter extends CustomPainter {
   const new({
     super.repaint,
     this.invert = false,
     required this.strokes,
+    required this.strokesSnapshot,
     required this.laserStrokes,
-    required this.currentStroke,
+    required this.liveStrokeInProgress,
     required this.currentSelection,
     required this.primaryColor,
     required this.page,
-    required this.showPageIndicator,
-    required this.pageIndex,
-    required this.totalPages,
     required this.currentScale,
-    required this.defaultTextStyle,
   });
 
   final bool invert;
+
+  /// The page's strokes. This list is mutated in place.
   final List<Stroke> strokes;
+
+  /// A copy of [strokes] taken when this painter was built, used to detect
+  /// added and removed strokes in [shouldRepaint].
+  final List<Stroke> strokesSnapshot;
+
   final List<LaserStroke> laserStrokes;
-  final Stroke? currentStroke;
+
+  /// Whether a stroke was being written when this painter was built.
+  /// When it stops, the stroke moves into [strokes].
+  final bool liveStrokeInProgress;
+
   final SelectResult? currentSelection;
   final Color primaryColor;
   final EditorPage page;
-  final bool showPageIndicator;
-  final int pageIndex;
-  final int totalPages;
   final double currentScale;
-  final TextStyle defaultTextStyle;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -51,30 +60,33 @@ class CanvasPainter extends CustomPainter {
 
     _drawHighlighterStrokes(canvas, canvasRect);
     _drawNonHighlighterStrokes(canvas);
-    for (final stroke in laserStrokes) _drawLaserStroke(canvas, stroke);
-    _drawCurrentStroke(canvas);
-    _drawDetectedShape(canvas);
-    _drawSelection(canvas);
-    _drawPageIndicator(canvas, size);
+    for (final stroke in laserStrokes) {
+      _drawLaserStroke(canvas, stroke, invert, currentScale);
+    }
   }
 
   @override
   bool shouldRepaint(CanvasPainter oldDelegate) {
-    return false ||
-        // Current stroke is being drawn, so always repaint if present
-        (currentStroke != null || oldDelegate.currentStroke != null) ||
+    return invert != oldDelegate.invert ||
+        // Strokes were added, removed or replaced since the last build
+        !_sameStrokes(strokesSnapshot, oldDelegate.strokesSnapshot) ||
+        // A stroke was just finished, so it has to appear here
+        (oldDelegate.liveStrokeInProgress && !liveStrokeInProgress) ||
         // Laser strokes are always fading out, so always repaint if present
-        (laserStrokes.isNotEmpty || oldDelegate.laserStrokes.isNotEmpty) ||
-        // Check for any other changes
-        invert != oldDelegate.invert ||
-        strokes.length != oldDelegate.strokes.length ||
+        laserStrokes.isNotEmpty ||
+        oldDelegate.laserStrokes.isNotEmpty ||
         currentSelection != oldDelegate.currentSelection ||
         primaryColor != oldDelegate.primaryColor ||
         page != oldDelegate.page ||
-        showPageIndicator != oldDelegate.showPageIndicator ||
-        pageIndex != oldDelegate.pageIndex ||
-        totalPages != oldDelegate.totalPages ||
         currentScale != oldDelegate.currentScale;
+  }
+
+  static bool _sameStrokes(List<Stroke> a, List<Stroke> b) {
+    if (a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      if (!identical(a[i], b[i])) return false;
+    }
+    return true;
   }
 
   void _drawHighlighterStrokes(Canvas canvas, Rect canvasRect) {
@@ -152,11 +164,75 @@ class CanvasPainter extends CustomPainter {
     }
   }
 
+  bool shouldUsePencilShader(double strokeSize) =>
+      currentScale >= _zoomThreshold && (strokeSize * currentScale) >= 3;
+
+  static const _zoomThreshold = 0.9;
+  Path _selectPath(Stroke stroke) => _selectStrokePath(stroke, currentScale);
+}
+
+/// Draws the stroke being written, the detected shape, the selection and the
+/// page indicator. It is drawn above [CanvasPainter], so it is repainted on
+/// every pen move without repainting the finished strokes.
+class CanvasLivePainter extends CustomPainter {
+  const new({
+    super.repaint,
+    this.invert = false,
+    required this.currentStroke,
+    required this.currentSelection,
+    required this.primaryColor,
+    required this.page,
+    required this.showPageIndicator,
+    required this.pageIndex,
+    required this.totalPages,
+    required this.currentScale,
+    required this.defaultTextStyle,
+  });
+
+  final bool invert;
+  final Stroke? currentStroke;
+  final SelectResult? currentSelection;
+  final Color primaryColor;
+  final EditorPage page;
+  final bool showPageIndicator;
+  final int pageIndex;
+  final int totalPages;
+  final double currentScale;
+  final TextStyle defaultTextStyle;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    _drawCurrentStroke(canvas);
+    _drawDetectedShape(canvas);
+    _drawSelection(canvas);
+    _drawPageIndicator(canvas, size);
+  }
+
+  @override
+  bool shouldRepaint(CanvasLivePainter oldDelegate) {
+    return false ||
+        // Current stroke is being drawn, so always repaint if present
+        (currentStroke != null || oldDelegate.currentStroke != null) ||
+        invert != oldDelegate.invert ||
+        currentSelection != oldDelegate.currentSelection ||
+        primaryColor != oldDelegate.primaryColor ||
+        page != oldDelegate.page ||
+        showPageIndicator != oldDelegate.showPageIndicator ||
+        pageIndex != oldDelegate.pageIndex ||
+        totalPages != oldDelegate.totalPages ||
+        currentScale != oldDelegate.currentScale;
+  }
+
   void _drawCurrentStroke(Canvas canvas) {
     if (currentStroke == null) return;
 
     if (currentStroke! is LaserStroke) {
-      return _drawLaserStroke(canvas, currentStroke as LaserStroke);
+      return _drawLaserStroke(
+        canvas,
+        currentStroke as LaserStroke,
+        invert,
+        currentScale,
+      );
     }
 
     final color = currentStroke!.color.withInversion(invert);
@@ -175,20 +251,7 @@ class CanvasPainter extends CustomPainter {
     }
 
     // Current stroke always uses high quality
-    canvas.drawPath(currentStroke!.highQualityPath, paint);
-  }
-
-  void _drawLaserStroke(Canvas canvas, LaserStroke stroke) {
-    canvas.drawPath(
-      _selectPath(stroke),
-      Paint()
-        ..color = stroke.color.withInversion(invert)
-        ..maskFilter = MaskFilter.blur(
-          BlurStyle.solid,
-          stroke.options.size * 0.4,
-        ),
-    );
-    canvas.drawPath(stroke.innerPath, Paint()..color = const Color(0xDDffffff));
+    canvas.drawPath(currentStroke!.livePath, paint);
   }
 
   void _drawDetectedShape(Canvas canvas) {
@@ -287,15 +350,31 @@ class CanvasPainter extends CustomPainter {
       ),
     );
   }
-
-  static MaskFilter _getPencilMaskFilter(double size) =>
-      MaskFilter.blur(BlurStyle.normal, min(size * 0.2, 3));
-  bool shouldUsePencilShader(double strokeSize) =>
-      currentScale >= _zoomThreshold && (strokeSize * currentScale) >= 3;
-
-  static const _zoomThreshold = 0.9;
-  Path _selectPath(Stroke stroke) => switch (currentScale) {
-    < _zoomThreshold => stroke.lowQualityPath,
-    _ => stroke.highQualityPath,
-  };
 }
+
+void _drawLaserStroke(
+  Canvas canvas,
+  LaserStroke stroke,
+  bool invert,
+  double currentScale,
+) {
+  canvas.drawPath(
+    _selectStrokePath(stroke, currentScale),
+    Paint()
+      ..color = stroke.color.withInversion(invert)
+      ..maskFilter = MaskFilter.blur(
+        BlurStyle.solid,
+        stroke.options.size * 0.4,
+      ),
+  );
+  canvas.drawPath(stroke.innerPath, Paint()..color = const Color(0xDDffffff));
+}
+
+MaskFilter _getPencilMaskFilter(double size) =>
+    MaskFilter.blur(BlurStyle.normal, min(size * 0.2, 3));
+
+Path _selectStrokePath(Stroke stroke, double currentScale) =>
+    switch (currentScale) {
+      < CanvasPainter._zoomThreshold => stroke.lowQualityPath,
+      _ => stroke.highQualityPath,
+    };

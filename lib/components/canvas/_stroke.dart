@@ -45,6 +45,16 @@ class Stroke {
       _lowQualityPath ??= getPath(lowQualityPolygon, smooth: false);
   Path get highQualityPath => _highQualityPath ??= getPath(highQualityPolygon);
 
+  /// The path to draw while the stroke is still being written.
+  ///
+  /// Uses the same curve as a finished stroke, so the shape does not change
+  /// when the pen lifts. Not cached, because the points change on every move.
+  Path get livePath {
+    final polygon = highQualityPolygon;
+    if (polygon.isEmpty) return Path();
+    return smoothPathFromPolygon(polygon);
+  }
+
   void shift(Offset offset) {
     if (offset == .zero) return;
 

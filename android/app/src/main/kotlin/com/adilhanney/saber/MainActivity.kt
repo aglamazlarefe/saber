@@ -1,7 +1,9 @@
 package com.adilhanney.saber
 
 import android.os.Bundle
+import android.view.InputDevice
 import android.view.KeyEvent
+import android.view.MotionEvent
 import com.adilhanney.saber.word.WordConverterChannel
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -61,6 +63,16 @@ class MainActivity: FlutterActivity() {
         return true
     }
 
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        // Stop batching stylus events until the next frame, so ink gets them sooner.
+        if (event.actionMasked == MotionEvent.ACTION_DOWN &&
+            event.isFromSource(InputDevice.SOURCE_STYLUS)
+        ) {
+            window.decorView.requestUnbufferedDispatch(event)
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         if (intent.getIntExtra("org.chromium.chrome.extra.TASK_ID", -1) == this.taskId) {
             this.finish()
@@ -73,6 +85,29 @@ class MainActivity: FlutterActivity() {
 
         val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
         windowInsetsController.isAppearanceLightNavigationBars = true
+
+        requestFastestRefreshRate()
+    }
+
+    /**
+     * Asks for the fastest refresh rate at the current resolution.
+     * Apps otherwise may stay at 60 Hz on high-refresh displays.
+     */
+    private fun requestFastestRefreshRate() {
+        @Suppress("DEPRECATION")
+        val display = windowManager.defaultDisplay
+        val current = display.mode
+        val fastest = display.supportedModes
+            .filter {
+                it.physicalWidth == current.physicalWidth &&
+                    it.physicalHeight == current.physicalHeight
+            }
+            .maxByOrNull { it.refreshRate } ?: return
+        if (fastest.modeId == current.modeId) return
+
+        val params = window.attributes
+        params.preferredDisplayModeId = fastest.modeId
+        window.attributes = params
     }
 
     companion object {

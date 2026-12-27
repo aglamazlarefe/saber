@@ -131,112 +131,136 @@ class _InnerCanvasState extends State<InnerCanvas> {
           )
         : null;
 
-    return RepaintBoundary(
-      child: CustomPaint(
-        painter: CanvasBackgroundPainter(
-          invert: invert,
-          backgroundColor: () {
-            if (page.backgroundImage != null) {
-              return Colors.white;
-            } else {
-              return backgroundColor;
-            }
-          }(),
-          backgroundPattern: () {
-            if (page.backgroundImage != null) {
-              return CanvasBackgroundPattern.none;
-            } else {
-              return widget.coreInfo.backgroundPattern;
-            }
-          }(),
-          lineHeight: widget.coreInfo.lineHeight,
-          lineThickness: widget.coreInfo.lineThickness,
-          primaryColor: primaryColor,
-          secondaryColor: secondaryColor,
-        ),
-        foregroundPainter: CanvasPainter(
-          repaint: widget.redrawPageListenable,
-          invert: invert,
-          strokes: page.strokes,
-          laserStrokes: page.laserStrokes,
-          currentStroke: widget.currentStroke,
-          currentSelection: widget.currentSelection,
-          primaryColor: primaryColor,
-          page: page,
-          showPageIndicator: widget.showPageIndicator,
-          pageIndex: widget.pageIndex,
-          totalPages: widget.coreInfo.pages.length,
-          currentScale: widget.currentScale,
-          defaultTextStyle: theme.textTheme.bodyMedium!,
-        ),
-        isComplex: true,
-        willChange: true,
-        child: SizedBox(
-          width: widget.width,
-          height: widget.height,
-          child: DeferredPointerHandler(
-            child: Stack(
-              children: [
-                if (page.backgroundImage != null)
-                  CanvasImage(
-                    filePath: widget.coreInfo.filePath,
-                    image: page.backgroundImage!,
-                    pageSize: Size(widget.width, widget.height),
-                    setAsBackground: null,
-                    isBackground: true,
-                    readOnly: true,
-                  ),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  width: widget.width,
-                  height: widget.height,
-                  child: IgnorePointer(
-                    ignoring:
-                        widget.coreInfo.readOnly ||
-                        !widget.textEditing ||
-                        !usesQuill,
-                    child: Theme(
-                      data: quillTheme,
-                      // List bullets and numbers take the default text color
-                      child: DefaultTextStyle.merge(
-                        style: TextStyle(
-                          color: invertColorScheme ? Colors.black : null,
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        RepaintBoundary(
+          child: CustomPaint(
+            painter: CanvasBackgroundPainter(
+              invert: invert,
+              backgroundColor: () {
+                if (page.backgroundImage != null) {
+                  return Colors.white;
+                } else {
+                  return backgroundColor;
+                }
+              }(),
+              backgroundPattern: () {
+                if (page.backgroundImage != null) {
+                  return CanvasBackgroundPattern.none;
+                } else {
+                  return widget.coreInfo.backgroundPattern;
+                }
+              }(),
+              lineHeight: widget.coreInfo.lineHeight,
+              lineThickness: widget.coreInfo.lineThickness,
+              primaryColor: primaryColor,
+              secondaryColor: secondaryColor,
+            ),
+            foregroundPainter: CanvasPainter(
+              repaint: widget.redrawPageListenable,
+              invert: invert,
+              strokes: page.strokes,
+              strokesSnapshot: List.of(page.strokes),
+              laserStrokes: page.laserStrokes,
+              liveStrokeInProgress: widget.currentStroke != null,
+              currentSelection: widget.currentSelection,
+              primaryColor: primaryColor,
+              page: page,
+              currentScale: widget.currentScale,
+            ),
+            isComplex: true,
+            willChange: true,
+            child: SizedBox(
+              width: widget.width,
+              height: widget.height,
+              child: DeferredPointerHandler(
+                child: Stack(
+                  children: [
+                    if (page.backgroundImage != null)
+                      CanvasImage(
+                        filePath: widget.coreInfo.filePath,
+                        image: page.backgroundImage!,
+                        pageSize: Size(widget.width, widget.height),
+                        setAsBackground: null,
+                        isBackground: true,
+                        readOnly: true,
+                      ),
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      width: widget.width,
+                      height: widget.height,
+                      child: IgnorePointer(
+                        ignoring:
+                            widget.coreInfo.readOnly ||
+                            !widget.textEditing ||
+                            !usesQuill,
+                        child: Theme(
+                          data: quillTheme,
+                          // List bullets and numbers take the default text color
+                          child: DefaultTextStyle.merge(
+                            style: TextStyle(
+                              color: invertColorScheme ? Colors.black : null,
+                            ),
+                            child: quillEditor ?? const SizedBox(),
+                          ),
                         ),
-                        child: quillEditor ?? const SizedBox(),
                       ),
                     ),
-                  ),
+                    for (int i = 0; i < page.images.length; i++)
+                      CanvasImage(
+                        filePath: widget.coreInfo.filePath,
+                        image: page.images[i],
+                        pageSize: Size(widget.width, widget.height),
+                        setAsBackground: widget.setAsBackground,
+                        readOnly:
+                            widget.coreInfo.readOnly ||
+                            !widget.currentToolIsSelect,
+                        selected:
+                            widget.currentSelection?.images.contains(
+                              page.images[i],
+                            ) ??
+                            false,
+                      ),
+                    Positioned.fill(
+                      child: TextBoxLayer(
+                        page: page,
+                        pageIndex: widget.pageIndex,
+                        lineHeight: widget.coreInfo.lineHeight,
+                        interactive:
+                            widget.textEditing && !widget.coreInfo.readOnly,
+                        invert: invert,
+                      ),
+                    ),
+                  ],
                 ),
-                for (int i = 0; i < page.images.length; i++)
-                  CanvasImage(
-                    filePath: widget.coreInfo.filePath,
-                    image: page.images[i],
-                    pageSize: Size(widget.width, widget.height),
-                    setAsBackground: widget.setAsBackground,
-                    readOnly:
-                        widget.coreInfo.readOnly || !widget.currentToolIsSelect,
-                    selected:
-                        widget.currentSelection?.images.contains(
-                          page.images[i],
-                        ) ??
-                        false,
-                  ),
-                Positioned.fill(
-                  child: TextBoxLayer(
-                    page: page,
-                    pageIndex: widget.pageIndex,
-                    lineHeight: widget.coreInfo.lineHeight,
-                    interactive:
-                        widget.textEditing && !widget.coreInfo.readOnly,
-                    invert: invert,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
-      ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: CanvasLivePainter(
+                  repaint: Listenable.merge([page, page.liveStrokeListenable]),
+                  invert: invert,
+                  currentStroke: widget.currentStroke,
+                  currentSelection: widget.currentSelection,
+                  primaryColor: primaryColor,
+                  page: page,
+                  showPageIndicator: widget.showPageIndicator,
+                  pageIndex: widget.pageIndex,
+                  totalPages: widget.coreInfo.pages.length,
+                  currentScale: widget.currentScale,
+                  defaultTextStyle: theme.textTheme.bodyMedium!,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
