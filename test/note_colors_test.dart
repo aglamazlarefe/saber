@@ -32,8 +32,6 @@ void main() {
   setUp(() async {
     await FileManager.init();
     stows.pinnedColors.value = [];
-    stows.lastTool.value = .fountainPen;
-    Pen.currentPen = Pen.fountainPen();
   });
 
   group('NoteColors storage', () {
@@ -151,17 +149,17 @@ void main() {
       expect(b.coreInfo.colors.recent.positioned, [_str(_blue)]);
       expect(a.coreInfo.colors.recent.positioned, [_str(_green), _str(_red)]);
       expect(
-        a.coreInfo.colors.colorOf(.fountainPen).toARGB32(),
+        a.coreInfo.colors.colorOf(.ballpointPen).toARGB32(),
         _red.toARGB32(),
       );
       expect(a.savingState.value, SavingState.saved);
       expect(b.savingState.value, SavingState.saved);
 
       // a new pen of another type uses this note's color for that type
-      _toolbar(tester, '/colors-b').setTool(Pen.ballpointPen());
+      _toolbar(tester, '/colors-b').setTool(Pen.fountainPen());
       await tester.pumpAndSettle();
       expect(Pen.currentPen.color, Colors.black);
-      _toolbar(tester, '/colors-b').setTool(Pen.fountainPen());
+      _toolbar(tester, '/colors-b').setTool(Pen.ballpointPen());
       await tester.pumpAndSettle();
       expect(Pen.currentPen.color.toARGB32(), _blue.toARGB32());
     });

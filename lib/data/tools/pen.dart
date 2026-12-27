@@ -64,7 +64,13 @@ class Pen extends Tool {
   bool pressureEnabled;
   StrokeOptions options;
 
-  static var _currentPen = Pen.fountainPen();
+  /// Selects the pen that every note is opened with.
+  static void selectDefaultPen() {
+    stows.lastBallpointPenOptions.value = ballpointPenOptions;
+    currentPen = Pen.ballpointPen();
+  }
+
+  static var _currentPen = Pen.ballpointPen();
   static Pen get currentPen => _currentPen;
   static set currentPen(Pen currentPen) {
     assert(
@@ -114,7 +120,8 @@ class Pen extends Tool {
   static final defaultOptions = StrokeOptions(size: 5);
 
   static StrokeOptions get fountainPenOptions => defaultOptions.copyWith();
-  static StrokeOptions get ballpointPenOptions => defaultOptions.copyWith();
+  static StrokeOptions get ballpointPenOptions =>
+      defaultOptions.copyWith(size: 3);
   static StrokeOptions get shapePenOptions =>
       defaultOptions.copyWith(smoothing: 0, streamline: 0);
   static StrokeOptions get highlighterOptions =>

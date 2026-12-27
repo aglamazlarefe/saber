@@ -7,7 +7,6 @@ import 'package:saber/components/canvas/text_box/text_box_controls.dart';
 import 'package:saber/components/canvas/text_box/text_box_layer.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/flavor_config.dart';
-import 'package:saber/data/prefs.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/editor/editor.dart';
 
@@ -23,7 +22,6 @@ void main() {
 
       FlavorConfig.setup();
       await FileManager.init();
-      stows.lastTool.value = .fountainPen;
     });
 
     final field = find.descendant(

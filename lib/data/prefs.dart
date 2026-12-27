@@ -223,7 +223,7 @@ class Stows {
 
   final lastTool = PlainStow(
     'lastTool',
-    ToolId.fountainPen,
+    ToolId.ballpointPen,
     codec: ToolId.codec,
     volatile: !_isOnMainIsolate,
   );

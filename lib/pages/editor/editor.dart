@@ -129,37 +129,7 @@ class EditorState extends State<Editor> {
 
   late bool needsNaming = widget.needsNaming && stows.editorPromptRename.value;
 
-  late Tool _currentTool = () {
-    switch (stows.lastTool.value) {
-      case .fountainPen:
-        if (Pen.currentPen.toolId != stows.lastTool.value) {
-          Pen.currentPen = Pen.fountainPen();
-        }
-        return Pen.currentPen;
-      case .ballpointPen:
-        if (Pen.currentPen.toolId != stows.lastTool.value) {
-          Pen.currentPen = Pen.ballpointPen();
-        }
-        return Pen.currentPen;
-      case .shapePen:
-        if (Pen.currentPen.toolId != stows.lastTool.value) {
-          Pen.currentPen = ShapePen();
-        }
-        return Pen.currentPen;
-      case .highlighter:
-        return Highlighter.currentHighlighter;
-      case .pencil:
-        return Pencil.currentPencil;
-      case .eraser:
-        return Eraser();
-      case .select:
-        return Select.currentSelect;
-      case .textEditing:
-        return Tool.textEditing;
-      case .laserPointer:
-        return LaserPointer.currentLaserPointer;
-    }
-  }();
+  late Tool _currentTool;
   Tool get currentTool => _currentTool;
   set currentTool(Tool tool) {
     if (tool != Tool.textEditing) textBoxes.finish();
@@ -226,6 +196,30 @@ class EditorState extends State<Editor> {
   StreamSubscription<void>? _doubleTapSubscription;
   var _isDrawing = false;
 
+  /// How long the pen must be held still to erase until it's lifted.
+  static const holdToEraseDelay = Duration(milliseconds: 600);
+
+  /// How far (in screen pixels) the pen may move while being held still.
+  static const _holdToEraseSlop = 8.0;
+  Timer? _holdToEraseTimer;
+  Offset _drawStartFocalPoint = .zero;
+
+  /// The tool to return to once the pen is lifted.
+  Tool? _toolBeforeHold;
+
+  void _onPenHeldStill() {
+    final pen = currentTool;
+    if (!mounted || !_isDrawing || dragPageIndex == null || pen is! Pen) return;
+
+    pen.onDragEnd(); // discard the dot drawn so far
+    // Not using the [currentTool] setter because this is only temporary
+    _toolBeforeHold = pen;
+    _currentTool = Eraser();
+    HapticFeedback.selectionClick();
+    coreInfo.pages[dragPageIndex!].redrawStrokes();
+    setState(() {});
+  }
+
   /// The value of [_isCurrentPageInverted] in the last build.
   var _builtInverted = false;
 
@@ -266,6 +260,9 @@ class EditorState extends State<Editor> {
 
   @override
   void initState() {
+    Pen.selectDefaultPen();
+    _currentTool = Pen.currentPen;
+
     DynamicMaterialApp.addFullscreenListener(_setState);
     _transformationController.addListener(_onScroll);
     _doubleTapSubscription = StylusKeys.doubleTaps.listen(
@@ -693,6 +690,9 @@ class EditorState extends State<Editor> {
         dragPageIndex!,
         currentPressure,
       );
+      _drawStartFocalPoint = details.focalPoint;
+      _holdToEraseTimer?.cancel();
+      _holdToEraseTimer = Timer(holdToEraseDelay, _onPenHeldStill);
     } else if (currentTool is Eraser) {
       for (final stroke in (currentTool as Eraser).checkForOverlappingStrokes(
         position,
@@ -733,6 +733,11 @@ class EditorState extends State<Editor> {
     final page = coreInfo.pages[dragPageIndex!];
     Offset position = page.renderBox!.globalToLocal(details.focalPoint);
     Offset offset = position - previousPosition;
+
+    if ((details.focalPoint - _drawStartFocalPoint).distance >
+        _holdToEraseSlop) {
+      _holdToEraseTimer?.cancel();
+    }
 
     if (currentTool is Pen) {
       (currentTool as Pen).onDragUpdate(position, currentPressure);
@@ -880,6 +885,9 @@ class EditorState extends State<Editor> {
 
   void onDrawEnd(ScaleEndDetails details) {
     _isDrawing = false;
+    _holdToEraseTimer?.cancel();
+    final toolBeforeHold = _toolBeforeHold;
+    _toolBeforeHold = null;
     if (dragPageIndex == null) {
       return;
     }
@@ -902,7 +910,11 @@ class EditorState extends State<Editor> {
         history.recordChange(HistoricAdd(strokes: [newStroke], images: []));
       } else if (currentTool is Eraser) {
         final erased = (currentTool as Eraser).onDragEnd();
-        if (stylusButtonWasPressed || stows.disableEraserAfterUse.value) {
+        if (toolBeforeHold != null) {
+          stylusButtonWasPressed = false;
+          currentTool = toolBeforeHold;
+        } else if (stylusButtonWasPressed ||
+            stows.disableEraserAfterUse.value) {
           // restore previous tool
           stylusButtonWasPressed = false;
           currentTool = _lastNonEraserTool;
@@ -2284,6 +2296,7 @@ class EditorState extends State<Editor> {
   void dispose() {
     unawaited(_cleanUpAsync());
     textBoxes.dispose();
+    _holdToEraseTimer?.cancel();
 
     DynamicMaterialApp.removeFullscreenListener(_setState);
     _transformationController.removeListener(_onScroll);

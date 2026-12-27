@@ -4,7 +4,6 @@ import 'package:golden_screenshot/golden_screenshot.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/flavor_config.dart';
-import 'package:saber/data/prefs.dart';
 import 'package:saber/data/stylus_keys.dart';
 import 'package:saber/data/tools/eraser.dart';
 import 'package:saber/data/tools/highlighter.dart';
@@ -48,10 +47,6 @@ void main() {
     FlavorConfig.setup();
     await tester.runAsync(FileManager.init);
 
-    final lastTool = stows.lastTool.value;
-    addTearDown(() => stows.lastTool.value = lastTool);
-    stows.lastTool.value = .highlighter;
-
     await tester.pumpWidget(
       TranslationProvider(
         child: ScreenshotApp(
@@ -62,6 +57,7 @@ void main() {
     );
     final state = tester.state<EditorState>(find.byType(Editor));
     addTearDown(state.cancelAutosaveAndMarkSaved);
+    state.currentTool = Highlighter.currentHighlighter;
 
     Future<void> doubleTap() async {
       await _sendFromPlatform('doubleTap');
