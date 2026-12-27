@@ -167,6 +167,8 @@ void main() {
     });
 
     testWidgets('strokes use the color of their note', (tester) async {
+      // one at a time, since loading editors share a placeholder page
+      await _pumpEditors(tester, ['/colors-c']);
       await _pumpEditors(tester, ['/colors-c', '/colors-d']);
       final d = _state(tester, '/colors-d');
       _toolbar(tester, '/colors-d').setColor(_blue);
