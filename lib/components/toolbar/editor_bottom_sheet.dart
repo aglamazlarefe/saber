@@ -7,6 +7,7 @@ import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/extensions/list_extensions.dart';
 import 'package:saber/data/prefs.dart';
+import 'package:saber/data/word_converter.dart';
 import 'package:saber/i18n/extensions/box_fit_localized.dart';
 import 'package:saber/i18n/extensions/canvas_background_pattern_localized.dart';
 import 'package:saber/i18n/strings.g.dart';
@@ -312,7 +313,9 @@ class _EditorBottomSheetState extends State<EditorBottomSheet> {
                         Navigator.pop(context);
                       }
                     },
-                    child: const Text('PDF'),
+                    child: Text(
+                      WordConverter.instance.isSupported ? 'PDF/Word' : 'PDF',
+                    ),
                   ),
               ],
             ),

@@ -250,6 +250,9 @@ class _Translations$wordImport$tr extends Translations$wordImport$en {
 	@override String get busy => 'Başka bir Word dosyası hâlâ dönüştürülüyor. Lütfen bitmesini bekleyin.';
 	@override String get timeout => 'Dönüştürme çok uzun sürdüğü için durduruldu.';
 	@override String get crashed => 'Dönüştürücü beklenmedik şekilde durdu. Dosya bozuk veya çok büyük olabilir.';
+	@override String get encrypted => 'Bu dosya parola korumalı. Word\'de parolayı kaldırıp tekrar deneyin.';
+	@override String get corrupt => 'Bu dosya bozuk veya desteklenen bir Word belgesi değil.';
+	@override String get noSpace => 'Dosyayı dönüştürmek için yeterli boş depolama alanı yok. Biraz yer açıp tekrar deneyin.';
 	@override String get failed => 'Dosya dönüştürülemedi. Bozuk veya parola korumalı olabilir.';
 }
 

@@ -116,4 +116,26 @@ void main() {
     expect(result, isNull);
     expect(find.text(t.wordImport.crashed), findsOneWidget);
   });
+
+  testWidgets('each failure reason has its own message', (tester) async {
+    for (final (error, message) in [
+      (WordConversionError.encrypted, t.wordImport.encrypted),
+      (WordConversionError.corrupt, t.wordImport.corrupt),
+      (WordConversionError.noSpace, t.wordImport.noSpace),
+    ]) {
+      converter = _FakeWordConverter();
+      WordConverter.instance = converter;
+      final (route,) = await startImport(tester);
+
+      await tester.runAsync(() {
+        converter.finish.completeError(WordConversionException(error));
+        return route;
+      });
+      await tester.pumpAndSettle();
+
+      expect(find.text(message), findsOneWidget, reason: error.name);
+      await tester.tap(find.byType(TextButton));
+      await tester.pumpAndSettle();
+    }
+  });
 }
