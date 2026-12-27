@@ -123,6 +123,47 @@ class _TextBoxControlsState extends State<TextBoxControls> {
   /// Scrolls to the box only when this changes, so the user can still pan away.
   Object? _revealedFor;
 
+  /// The size of this widget when it was last laid out.
+  var _view = Size.zero;
+  var _isSyncScheduled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.transformation.addListener(_onTransformed);
+  }
+
+  @override
+  void didUpdateWidget(TextBoxControls oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.transformation == widget.transformation) return;
+    oldWidget.transformation.removeListener(_onTransformed);
+    widget.transformation.addListener(_onTransformed);
+  }
+
+  @override
+  void dispose() {
+    widget.transformation.removeListener(_onTransformed);
+    super.dispose();
+  }
+
+  /// The canvas also sets its transformation while it's being built,
+  /// so this must not call [setState] directly.
+  void _onTransformed() {
+    if (widget.controller.activeBox == null) return;
+    _scheduleSync();
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void _scheduleSync() {
+    if (_isSyncScheduled) return;
+    _isSyncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _isSyncScheduled = false;
+      _sync(_view);
+    });
+  }
+
   /// Reads the position of the box once the page has been laid out.
   void _sync(Size view) {
     if (!mounted) return;
@@ -169,12 +210,12 @@ class _TextBoxControlsState extends State<TextBoxControls> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([widget.controller, widget.transformation]),
+      listenable: widget.controller,
       builder: (context, _) => LayoutBuilder(
         builder: (context, constraints) {
-          final view = constraints.biggest;
-          WidgetsBinding.instance.addPostFrameCallback((_) => _sync(view));
-          return _buildControls(context, view);
+          _view = constraints.biggest;
+          _scheduleSync();
+          return _buildControls(context, _view);
         },
       ),
     );
