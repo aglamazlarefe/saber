@@ -160,6 +160,9 @@ void _showError(NavigatorState navigator, WordConversionError error) {
     .busy => t.wordImport.busy,
     .timeout => t.wordImport.timeout,
     .crashed => t.wordImport.crashed,
+    .encrypted => t.wordImport.encrypted,
+    .corrupt => t.wordImport.corrupt,
+    .noSpace => t.wordImport.noSpace,
     .cancelled || .failed => t.wordImport.failed,
   };
   unawaited(

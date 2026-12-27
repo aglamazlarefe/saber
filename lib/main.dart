@@ -19,6 +19,7 @@ import 'package:saber/components/theming/dynamic_material_app.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/flavor_config.dart';
+import 'package:saber/data/libreoffice_license.dart';
 import 'package:saber/data/nextcloud/nc_http_overrides.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
@@ -123,6 +124,7 @@ Future<void> appRunner(List<String> args) async {
       yield LicenseEntryWithLineBreaks(const ['google_fonts'], license);
     }
   });
+  if (Platform.isAndroid) LicenseRegistry.addLicense(libreOfficeLicenses);
 
   HttpOverrides.global = NcHttpOverrides();
   runApp(SentryWidget(child: TranslationProvider(child: const App())));

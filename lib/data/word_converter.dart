@@ -13,6 +13,9 @@ enum WordConversionError {
   cancelled,
   timeout,
   crashed,
+  encrypted,
+  corrupt,
+  noSpace,
   failed,
 }
 

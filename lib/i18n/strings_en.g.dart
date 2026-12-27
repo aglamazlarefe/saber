@@ -357,6 +357,15 @@ class Translations$wordImport$en {
 	/// en: 'The converter stopped unexpectedly. The file may be damaged or too large.'
 	String get crashed => 'The converter stopped unexpectedly. The file may be damaged or too large.';
 
+	/// en: 'This file is password protected. Remove the password in Word, then try again.'
+	String get encrypted => 'This file is password protected. Remove the password in Word, then try again.';
+
+	/// en: 'This file is damaged or isn't a supported Word document.'
+	String get corrupt => 'This file is damaged or isn\'t a supported Word document.';
+
+	/// en: 'There isn't enough free storage space to convert the file. Free up some space and try again.'
+	String get noSpace => 'There isn\'t enough free storage space to convert the file. Free up some space and try again.';
+
 	/// en: 'The file couldn't be converted. It may be damaged or password protected.'
 	String get failed => 'The file couldn\'t be converted. It may be damaged or password protected.';
 }

@@ -170,7 +170,9 @@ private class Conversion(
             WordConversionService.MSG_STARTED -> started = true
             WordConversionService.MSG_SUCCEEDED -> finish(null)
             WordConversionService.MSG_UNSUPPORTED -> finish("unsupported", error)
-            WordConversionService.MSG_FAILED -> finish("failed", error)
+            WordConversionService.MSG_FAILED -> {
+                finish(message.data.getString(WordConversionService.KEY_CODE) ?: "failed", error)
+            }
         }
     }
 

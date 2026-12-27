@@ -52,14 +52,17 @@ class WordConversionService : Service() {
             } catch (e: UnsupportedOperationException) {
                 reply(client, MSG_UNSUPPORTED, e.toString())
             } catch (e: Throwable) {
-                reply(client, MSG_FAILED, e.toString())
+                reply(client, MSG_FAILED, e.toString(), (e as? ConversionException)?.code)
             }
         }
     }
 
-    private fun reply(client: Messenger, what: Int, error: String? = null) {
+    private fun reply(client: Messenger, what: Int, error: String? = null, code: String? = null) {
         val message = Message.obtain(null, what)
-        message.data = Bundle().apply { putString(KEY_ERROR, error) }
+        message.data = Bundle().apply {
+            putString(KEY_ERROR, error)
+            putString(KEY_CODE, code)
+        }
         try {
             client.send(message)
         } catch (e: RemoteException) {
@@ -77,5 +80,6 @@ class WordConversionService : Service() {
         const val KEY_INPUT = "input"
         const val KEY_OUTPUT = "output"
         const val KEY_ERROR = "error"
+        const val KEY_CODE = "code"
     }
 }
