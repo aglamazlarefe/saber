@@ -330,6 +330,8 @@ class Translations$editor$en {
 
 	/// en: 'Saving your changes… You can safely exit the editor when it's done'
 	String get needsToSaveBeforeExiting => 'Saving your changes… You can safely exit the editor when it\'s done';
+
+	late final Translations$editor$tabs$en tabs = Translations$editor$tabs$en.internal(_root);
 }
 
 // Path: wordImport
@@ -1588,6 +1590,30 @@ class Translations$editor$hud$en {
 
 	/// en: 'Lock panning to horizontal or vertical'
 	String get lockAxisAlignedPan => 'Lock panning to horizontal or vertical';
+}
+
+// Path: editor.tabs
+class Translations$editor$tabs$en {
+	Translations$editor$tabs$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'New note'
+	String get newNote => 'New note';
+
+	/// en: 'Close tab'
+	String get closeTab => 'Close tab';
+
+	/// en: 'Couldn't save this note, so it stays open. Check the storage and try again.'
+	String get saveFailed => 'Couldn\'t save this note, so it stays open. Check the storage and try again.';
+
+	/// en: 'This note no longer exists, so its tab was closed.'
+	String get noteNotFound => 'This note no longer exists, so its tab was closed.';
+
+	/// en: 'This note was moved or deleted, so its tab was closed.'
+	String get noteRemoved => 'This note was moved or deleted, so its tab was closed.';
 }
 
 // Path: sentry.consent.description

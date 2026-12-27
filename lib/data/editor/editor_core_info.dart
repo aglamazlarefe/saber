@@ -79,7 +79,9 @@ class EditorCoreInfo {
   /// The pen colors and recent colors last used in this note.
   var colors = NoteColors();
 
-  static final placeholder =
+  /// A new empty placeholder. Each editor needs its own, since the placeholder
+  /// pages use keys that must not be shared by two editors alive at once.
+  factory placeholder() =>
       EditorCoreInfo._(
         filePath: '',
         readOnlyReason: .placeholder,

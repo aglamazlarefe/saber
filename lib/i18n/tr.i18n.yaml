@@ -420,6 +420,12 @@ editor:
   pages: Sayfalar
   untitled: İsimsiz
   needsToSaveBeforeExiting: Değişiklikler kaydediliyor… kayıt tamamlandığında editörden güvenli biçimde çıkabilirsiniz.
+  tabs:
+    newNote: Yeni not
+    closeTab: Sekmeyi kapat
+    saveFailed: Bu not kaydedilemedi, bu yüzden açık kalıyor. Depolamayı kontrol edip tekrar deneyin.
+    noteNotFound: Bu not artık yok, bu yüzden sekmesi kapatıldı.
+    noteRemoved: Bu not taşındı veya silindi, bu yüzden sekmesi kapatıldı.
 wordImport:
   converting: Word belgesi dönüştürülüyor
   errorTitle: Word dosyası içe aktarılamadı
