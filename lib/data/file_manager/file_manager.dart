@@ -13,6 +13,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:saber/components/home/sort_button.dart';
+import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/i18n/strings.g.dart';
@@ -60,6 +61,9 @@ class FileManager {
   ];
   static String? validateFilename(String filename) {
     if (filename.isEmpty) return t.home.renameNote.noteNameEmpty;
+    if (TrashManager.isReservedName(filename)) {
+      return t.home.renameNote.noteNameReserved;
+    }
     for (final (error, regexp) in _getForbiddenFilenamePatterns()) {
       if (regexp.hasMatch(filename)) return error;
     }
@@ -172,9 +176,9 @@ class FileManager {
     });
   }
 
-  @visibleForTesting
   static void broadcastFileWrite(FileOperationType type, String path) async {
     if (!fileWriteStream.hasListener) return;
+    if (TrashManager.isTrashPath(path)) return;
 
     // remove extension
     if (path.endsWith(Editor.extension)) {
@@ -279,6 +283,7 @@ class FileManager {
 
   static Future<void> createFolder(String folderPath) async {
     folderPath = _sanitisePath(folderPath);
+    if (folderPath.split('/').any(TrashManager.isReservedName)) return;
 
     final dir = Directory(documentsDirectory + folderPath);
     await dir.create(recursive: true);
@@ -499,6 +504,10 @@ class FileManager {
 
     final directory = Directory(documentsDirectory + directoryPath);
     if (!directory.existsSync()) return;
+    if (TrashManager.isTrashPath(directoryPath) ||
+        TrashManager.isReservedName(newName)) {
+      return;
+    }
 
     /// recursively find children of [directory] for [_renameReferences]
     final List<String> children = [];
@@ -566,6 +575,7 @@ class FileManager {
 
     directory = _sanitisePath(directory);
     if (!directory.endsWith('/')) directory += '/';
+    if (TrashManager.isTrashPath(directory)) return null;
 
     final List<String> directories = [], files = [];
 
@@ -579,6 +589,9 @@ class FileManager {
         .list()
         .map((FileSystemEntity entity) {
           final filePath = entity.path.substring(documentsDirectory.length);
+
+          // the trash is hidden from all listings
+          if (TrashManager.isTrashPath(filePath)) return null;
 
           // directories don't need any further processing
           if (entity is Directory) return filePath;
@@ -702,7 +715,8 @@ class FileManager {
           }
         })
         .where(
-          (String file) => !Editor.isReservedPath(file),
+          (String file) =>
+              !Editor.isReservedPath(file) && !TrashManager.isTrashPath(file),
         ) // filter out reserved file names
         .toList();
   }

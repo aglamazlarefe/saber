@@ -81,6 +81,7 @@ class _Translations$home$tr extends Translations$home$en {
 	@override late final _Translations$home$moveNote$tr moveNote = _Translations$home$moveNote$tr._(_root);
 	@override String get deleteNote => 'Notu sil';
 	@override late final _Translations$home$deleteNoteDialog$tr deleteNoteDialog = _Translations$home$deleteNoteDialog$tr._(_root);
+	@override late final _Translations$home$trash$tr trash = _Translations$home$trash$tr._(_root);
 	@override late final _Translations$home$renameFolder$tr renameFolder = _Translations$home$renameFolder$tr._(_root);
 	@override late final _Translations$home$deleteFolder$tr deleteFolder = _Translations$home$deleteFolder$tr._(_root);
 	@override late final _Translations$home$sort$tr sort = _Translations$home$sort$tr._(_root);
@@ -363,6 +364,35 @@ class _Translations$home$deleteNoteDialog$tr extends Translations$home$deleteNot
 		other: 'Seçili notları kalıcı olarak sil?',
 	);
 	@override String get delete => 'Sil';
+}
+
+// Path: home.trash
+class _Translations$home$trash$tr extends Translations$home$trash$en {
+	_Translations$home$trash$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Son silinenler';
+	@override String get empty => 'Silinen not yok';
+	@override String get emptyTrash => 'Çöpü boşalt';
+	@override String get restore => 'Geri yükle';
+	@override String get deleteForever => 'Kalıcı olarak sil';
+	@override String confirmMove({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		one: 'Seçili not Son silinenler\'e taşınsın mı?',
+		other: 'Seçili notlar Son silinenler\'e taşınsın mı?',
+	);
+	@override String confirmDeleteForever({required Object name}) => '${name} kalıcı olarak silinsin mi? Bu işlem geri alınamaz.';
+	@override String get confirmEmpty => 'Son silinenler\'deki her şey kalıcı olarak silinsin mi? Bu işlem geri alınamaz.';
+	@override String daysLeft({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		one: '${n} gün kaldı',
+		other: '${n} gün kaldı',
+	);
+	@override String get keptUntilDeleted => 'Siz silene kadar saklanır';
+	@override String get rootFolder => 'Ana klasör';
+	@override String get moveFailed => 'Son silinenler\'e taşınamadı. Hiçbir şey silinmedi.';
+	@override String get restoreFailed => 'Not geri yüklenemedi. Hâlâ Son silinenler\'de duruyor.';
+	@override String get deleteFailed => 'Silinemedi. Lütfen tekrar deneyin.';
 }
 
 // Path: home.renameFolder

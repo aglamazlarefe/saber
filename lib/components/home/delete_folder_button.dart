@@ -1,7 +1,9 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/theming/adaptive_alert_dialog.dart';
 import 'package:saber/i18n/strings.g.dart';
+import 'package:saber/pages/home/trash.dart';
 
 class DeleteFolderButton extends StatelessWidget {
   const new({
@@ -30,7 +32,7 @@ class DeleteFolderButton extends StatelessWidget {
           ),
         );
       },
-      icon: const Icon(Icons.delete_forever),
+      icon: const Icon(Icons.delete),
     );
   }
 }
@@ -94,7 +96,15 @@ class _DeleteFolderDialogState extends State<_DeleteFolderDialog> {
         CupertinoDialogAction(
           onPressed: deleteAllowed
               ? () async {
-                  await widget.deleteFolder(widget.folderName);
+                  try {
+                    await widget.deleteFolder(widget.folderName);
+                  } catch (e, st) {
+                    Logger('DeleteFolderButton').severe(e, e, st);
+                    if (context.mounted) {
+                      await showTrashError(context, t.home.trash.moveFailed);
+                    }
+                    return;
+                  }
                   if (context.mounted) Navigator.of(context).pop();
                 }
               : null,

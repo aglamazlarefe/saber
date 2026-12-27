@@ -19,6 +19,7 @@ import 'package:saber/components/home/sort_button.dart';
 import 'package:saber/components/home/syncing_button.dart';
 import 'package:saber/components/theming/saber_theme.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/routes.dart';
 import 'package:saber/i18n/strings.g.dart';
@@ -176,7 +177,7 @@ class _BrowsePageState extends State<BrowsePage> {
             },
             deleteFolder: (String folderName) async {
               final folderPath = '${path ?? ''}/$folderName';
-              await FileManager.deleteDirectory(folderPath);
+              await TrashManager.trashDirectory(folderPath);
               findChildrenOfPath();
             },
             folders: [

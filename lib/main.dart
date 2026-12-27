@@ -17,6 +17,7 @@ import 'package:saber/components/canvas/pencil_shader.dart';
 import 'package:saber/components/editor/convert_word_to_pdf.dart';
 import 'package:saber/components/theming/dynamic_material_app.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/nextcloud/nc_http_overrides.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
@@ -86,7 +87,10 @@ Future<void> appRunner(List<String> args) async {
   Stows.markAsOnMainIsolate();
 
   await Future.wait([
-    stows.customDataDir.waitUntilRead().then((_) => FileManager.init()),
+    stows.customDataDir
+        .waitUntilRead()
+        .then((_) => FileManager.init())
+        .then((_) => TrashManager.cleanUpAtStartup()),
     if (Platform.isWindows || Platform.isLinux || Platform.isMacOS)
       windowManager.ensureInitialized(),
     workerManager.init(

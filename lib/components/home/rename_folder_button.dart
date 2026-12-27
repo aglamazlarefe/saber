@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/theming/adaptive_alert_dialog.dart';
 import 'package:saber/components/theming/adaptive_text_field.dart';
+import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/i18n/strings.g.dart';
 
 class RenameFolderButton extends StatelessWidget {
@@ -63,6 +64,9 @@ class _RenameFolderDialogState extends State<_RenameFolderDialog> {
     }
     if (folderName.contains('/') || folderName.contains('\\')) {
       return t.home.renameFolder.folderNameContainsSlash;
+    }
+    if (TrashManager.isReservedName(folderName)) {
+      return t.home.renameNote.noteNameReserved;
     }
     if (folderName != widget.folderName && widget.doesFolderExist(folderName)) {
       return t.home.renameFolder.folderNameExists;

@@ -57,6 +57,25 @@ home:
       one: Permanently delete the selected note?
       other: Permanently delete the selected notes?
     delete: Delete
+  trash:
+    title: Recently deleted
+    empty: There are no deleted notes
+    emptyTrash: Empty trash
+    restore: Restore
+    deleteForever: Delete forever
+    confirmMove:
+      one: Move the selected note to Recently deleted?
+      other: Move the selected notes to Recently deleted?
+    confirmDeleteForever: Permanently delete $name? This cannot be undone.
+    confirmEmpty: Permanently delete everything in Recently deleted? This cannot be undone.
+    daysLeft:
+      one: $n day left
+      other: $n days left
+    keptUntilDeleted: Kept until you delete it
+    rootFolder: Main folder
+    moveFailed: This could not be moved to Recently deleted. Nothing was deleted.
+    restoreFailed: This note could not be restored. It is still in Recently deleted.
+    deleteFailed: Could not delete. Please try again.
   renameFolder:
     renameFolder: Rename folder
     folderName: Folder name

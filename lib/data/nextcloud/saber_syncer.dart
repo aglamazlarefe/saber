@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -9,6 +10,7 @@ import 'package:logging/logging.dart';
 import 'package:nextcloud/nextcloud.dart';
 import 'package:nextcloud/webdav.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/nextcloud/errors.dart';
 import 'package:saber/data/nextcloud/nextcloud_client_extension.dart';
 import 'package:saber/data/prefs.dart';
@@ -42,6 +44,12 @@ class const SaberSyncInterface()
       recursive: true,
     )) {
       if (localFile is! File) continue;
+      // Trashed files are never uploaded
+      if (TrashManager.isTrashPath(
+        localFile.path.substring(FileManager.documentsDirectory.length),
+      )) {
+        continue;
+      }
 
       final syncFile = await getSyncFileFromLocalFile(localFile);
 
@@ -78,6 +86,7 @@ class const SaberSyncInterface()
           log.warning('Failed to get sync file from remote file: $e', e, st);
           return null;
         }
+        if (TrashManager.isTrashPath(syncFile.relativeLocalPath)) return null;
 
         final bestFile = await getBestFile(
           syncFile,
@@ -96,6 +105,13 @@ class const SaberSyncInterface()
               syncFile.relativeLocalPath,
             );
             if (remotelyDeleted && locallyDeleted) break;
+
+            // The server still has a note that's in the trash,
+            // e.g. the app closed before the deletion was uploaded
+            if (!remotelyDeleted && _isTrashed(syncFile)) {
+              unawaited(syncer.uploader.enqueueRel(syncFile.relativeLocalPath));
+              return null;
+            }
 
             return syncFile;
         }
@@ -203,12 +219,18 @@ class const SaberSyncInterface()
     }
 
     if (encryptedBytes.isEmpty) {
+      // Don't let a deletion queued earlier remove a restored or edited note
+      if (_isNewerLocally(file)) return;
+
       // Remote file was deleted
       await FileManager.deleteFile(file.relativeLocalPath, alsoUpload: false);
       stows.fileSyncAlreadyDeleted.value.add(file.relativeLocalPath);
       stows.fileSyncAlreadyDeleted.notifyListeners();
       return;
     }
+
+    // A download queued before the note was moved to the trash
+    if (_isTrashed(file)) return;
 
     final client = SaberSyncInterface.client;
     if (client == null)
@@ -243,6 +265,20 @@ class const SaberSyncInterface()
       // Local file should have the same last modified date as remote
       lastModified: file.remoteFile?.lastModified,
     );
+  }
+
+  static bool _isTrashed(SaberSyncFile file) =>
+      !file.localFile.existsSync() &&
+      TrashManager.isTrashedVersion(
+        file.relativeLocalPath,
+        file.remoteFile?.lastModified,
+      );
+
+  static bool _isNewerLocally(SaberSyncFile file) {
+    final remote = file.remoteFile?.lastModified;
+    if (remote == null || !file.localFile.existsSync()) return false;
+    return file.localFile.lastModifiedSync().difference(remote) >
+        const Duration(seconds: 1);
   }
 
   @override
@@ -591,6 +627,7 @@ class SaberSyncFile extends AbstractSyncFile<File, WebDavFile> {
 extension SaberSyncerComponent on SyncerComponent {
   Future<bool> enqueueRel(String relativeFilePath) async {
     if (!stows.loggedIn) return false;
+    if (TrashManager.isTrashPath(relativeFilePath)) return false;
 
     final syncFile = await SaberSyncFile.relative(relativeFilePath);
     return enqueue(syncFile: syncFile);
