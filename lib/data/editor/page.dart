@@ -317,6 +317,17 @@ class EditorPage extends ChangeNotifier implements HasSize {
     notifyListeners();
   }
 
+  final _liveStrokeNotifier = ChangeNotifier();
+
+  /// Notified by [redrawLiveStroke] only. Listeners that draw the stroke
+  /// being written listen to this and to the page itself.
+  Listenable get liveStrokeListenable => _liveStrokeNotifier;
+
+  /// Redraws only the stroke being written, so the finished strokes are kept.
+  void redrawLiveStroke() {
+    _liveStrokeNotifier.notifyListeners();
+  }
+
   /// Updates the `pageIndex` fields of this page's strokes/images.
   void updatePageIndex(int pageIndex) {
     for (final stroke in strokes) stroke.pageIndex = pageIndex;
@@ -334,6 +345,7 @@ class EditorPage extends ChangeNotifier implements HasSize {
       image.dispose();
     }
     backgroundImage?.dispose();
+    _liveStrokeNotifier.dispose();
     super.dispose();
   }
 
@@ -347,6 +359,7 @@ class EditorPage extends ChangeNotifier implements HasSize {
     quill.dispose();
     _pencilShader?.dispose();
     isRendered = false;
+    _liveStrokeNotifier.dispose();
     super.dispose();
   }
 
