@@ -1,6 +1,7 @@
 import 'package:fixnum/fixnum.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saber/data/editor/recent_colors.dart';
+import 'package:saber/data/prefs.dart';
 import 'package:saber/data/tools/_tool.dart';
 import 'package:saber/data/tools/highlighter.dart';
 import 'package:saber/data/tools/pen.dart';
@@ -9,13 +10,16 @@ import 'package:sbn/tool_id.dart';
 /// The colors last used in one note:
 /// one for each type of pen, plus its [recent] colors.
 ///
+/// The highlighter is the exception: all notes share its color,
+/// which is in [Stows.lastHighlighterColor].
+///
 /// The pen objects (e.g. [Pen.currentPen]) are shared between editors,
 /// so this is the source of truth for their colors: see [applyTo].
 class NoteColors {
   new({RecentColors? recent}) : recent = recent ?? RecentColors();
 
   /// The colors picked in this note.
-  /// Pens that aren't listed use [defaultFor].
+  /// Pens that aren't listed use [defaultColor].
   final Map<ToolId, Color> pens = {};
 
   final RecentColors recent;
@@ -25,14 +29,21 @@ class NoteColors {
     .ballpointPen,
     .pencil,
     .shapePen,
-    .highlighter,
   ];
 
-  static Color defaultFor(ToolId toolId) => toolId == .highlighter
-      ? Colors.yellow.withAlpha(Highlighter.alpha)
-      : Colors.black;
+  static const defaultColor = Colors.black;
 
-  Color colorOf(ToolId toolId) => pens[toolId] ?? defaultFor(toolId);
+  Color colorOf(ToolId toolId) => toolId == .highlighter
+      ? Color(stows.lastHighlighterColor.value).withAlpha(Highlighter.alpha)
+      : pens[toolId] ?? defaultColor;
+
+  void setColorOf(ToolId toolId, Color color) {
+    if (toolId == .highlighter) {
+      stows.lastHighlighterColor.value = color.withAlpha(255).toARGB32();
+    } else {
+      pens[toolId] = color;
+    }
+  }
 
   /// Gives the pens among [tools] the colors of this note.
   void applyTo(Iterable<Tool> tools) {
@@ -61,9 +72,7 @@ class NoteColors {
         };
         if (value == null) continue;
 
-        var color = Color(value);
-        if (toolId == .highlighter) color = color.withAlpha(Highlighter.alpha);
-        colors.pens[toolId] = color;
+        colors.pens[toolId] = Color(value);
       }
     }
 
@@ -77,7 +86,7 @@ class NoteColors {
   Map<String, dynamic>? toJson() {
     final changedPens = <String, dynamic>{
       for (final toolId in _penTypes)
-        if (colorOf(toolId).toARGB32() != defaultFor(toolId).toARGB32())
+        if (colorOf(toolId).toARGB32() != defaultColor.toARGB32())
           toolId.id: colorOf(toolId).toARGB32(),
     };
 

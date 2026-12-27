@@ -1769,7 +1769,7 @@ class EditorState extends State<Editor> {
                 pen.color = pen is Highlighter
                     ? color.withAlpha(Highlighter.alpha)
                     : color;
-                coreInfo.colors.pens[pen.toolId] = pen.color;
+                coreInfo.colors.setColorOf(pen.toolId, pen.color);
               } else if (currentTool is Select) {
                 // Changes color of selected strokes
                 final select = currentTool as Select;

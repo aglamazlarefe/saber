@@ -551,7 +551,7 @@ class ToolbarState extends State<Toolbar> {
               tooltip: '${t.editor.penOptions.size}: ${size.round()}',
               selected: size == pen.options.size,
               diameter: 6 + 6.0 * i,
-              apply: () => setState(() => pen.options.size = size),
+              apply: () => setState(() => Highlighter.setSizeOf(pen, size)),
             ),
           ...colors(),
         ];

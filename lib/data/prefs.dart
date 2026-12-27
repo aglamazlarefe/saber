@@ -244,6 +244,14 @@ class Stows {
     codec: ToolId.codec,
     volatile: !_isOnMainIsolate,
   );
+
+  /// Unlike the colors of other pens, this is shared by all notes.
+  final lastHighlighterColor = PlainStow(
+    'lastHighlighterColor',
+    Colors.yellow.toARGB32(),
+    volatile: !_isOnMainIsolate,
+  );
+
   static StrokeOptions _strokeOptionsFromJson(Object json) =>
       StrokeOptions.fromJson(json as Map<String, dynamic>);
   final lastFountainPenOptions = PlainStow.json(
@@ -259,7 +267,9 @@ class Stows {
         volatile: !_isOnMainIsolate,
       ),
       lastHighlighterOptions = PlainStow.json(
-        'lastHighlighterProperties',
+        // not lastHighlighterProperties, which holds the size from before
+        // the default became 30
+        'lastHighlighterOptions',
         Pen.highlighterOptions,
         fromJson: _strokeOptionsFromJson,
         volatile: !_isOnMainIsolate,

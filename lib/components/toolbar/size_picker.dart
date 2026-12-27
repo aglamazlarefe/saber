@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:saber/data/tools/highlighter.dart';
 import 'package:saber/data/tools/pen.dart';
 import 'package:saber/i18n/strings.g.dart';
 
@@ -85,7 +86,7 @@ class _SizeSlider extends StatelessWidget {
     final newSize = pen.sizeMin + stepsFromMin * pen.sizeStep;
     if (newSize == pen.options.size) return;
     setState(() {
-      pen.options.size = newSize;
+      Highlighter.setSizeOf(pen, newSize);
     });
     onChanged?.call();
   }

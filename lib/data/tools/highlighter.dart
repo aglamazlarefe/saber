@@ -18,6 +18,13 @@ class Highlighter extends Pen {
         toolId: .highlighter,
       );
 
+  /// Resizes [pen]. The size of a highlighter is saved right away
+  /// so that it's remembered even if the app is closed from the editor.
+  static void setSizeOf(Pen pen, double size) {
+    pen.options.size = size;
+    if (pen is Highlighter) stows.lastHighlighterOptions.notifyListeners();
+  }
+
   static const alpha = 100;
 
   static var currentHighlighter = Highlighter();

@@ -32,15 +32,13 @@ void main() {
   setUp(() async {
     await FileManager.init();
     stows.pinnedColors.value = [];
+    stows.lastHighlighterColor.value = Colors.yellow.toARGB32();
   });
 
   group('NoteColors storage', () {
     test('round trip', () async {
       final coreInfo = EditorCoreInfo(filePath: '/note-colors');
       coreInfo.colors.pens[ToolId.fountainPen] = _red;
-      coreInfo.colors.pens[ToolId.highlighter] = _blue.withAlpha(
-        Highlighter.alpha,
-      );
       coreInfo.colors.recent
         ..save(_red)
         ..save(_blue)
@@ -48,10 +46,6 @@ void main() {
 
       final loaded = await _reload(coreInfo);
       expect(loaded.colors.colorOf(.fountainPen).toARGB32(), _red.toARGB32());
-      expect(
-        loaded.colors.colorOf(.highlighter).toARGB32(),
-        _blue.withAlpha(Highlighter.alpha).toARGB32(),
-      );
       expect(loaded.colors.colorOf(.pencil), Colors.black);
       expect(loaded.colors.recent.positioned, [_str(_blue), _str(_red)]);
       expect(loaded.colors.recent.chronological, [_str(_blue), _str(_red)]);
@@ -120,8 +114,20 @@ void main() {
     });
   });
 
+  test('the highlighter starts at 30 and its size is remembered', () {
+    expect(stows.lastHighlighterOptions.defaultValue.size, 30);
+
+    final highlighter = Highlighter();
+    final original = highlighter.options.size;
+    addTearDown(() => Highlighter.setSizeOf(highlighter, original));
+    Highlighter.setSizeOf(highlighter, 70);
+    expect(Highlighter().options.size, 70);
+  });
+
   group('Editor note colors', () {
-    testWidgets('each note keeps its own colors', (tester) async {
+    testWidgets('only the highlighter color is shared between notes', (
+      tester,
+    ) async {
       await _pumpEditors(tester, ['/colors-a']);
       final a = _state(tester, '/colors-a');
       _toolbar(tester, '/colors-a').setColor(_red);
@@ -135,8 +141,8 @@ void main() {
       expect(b.coreInfo.colors.toJson(), isNull);
       expect(Pen.currentPen.color, Colors.black);
       expect(
-        Highlighter.currentHighlighter.color,
-        Colors.yellow.withAlpha(Highlighter.alpha),
+        Highlighter.currentHighlighter.color.toARGB32(),
+        _green.withAlpha(Highlighter.alpha).toARGB32(),
       );
 
       _toolbar(tester, '/colors-b').setTool(Pen.currentPen);

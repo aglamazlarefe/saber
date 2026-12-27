@@ -64,7 +64,7 @@ void main() {
       .pencil,
       .shapePen,
     ]) {
-      expect(NoteColors.defaultFor(toolId).toARGB32(), 0xFF000000);
+      expect(NoteColors().colorOf(toolId).toARGB32(), 0xFF000000);
     }
   });
 
