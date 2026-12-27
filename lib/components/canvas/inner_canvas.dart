@@ -7,6 +7,7 @@ import 'package:saber/components/canvas/_canvas_painter.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/canvas_image.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
+import 'package:saber/components/canvas/text_box/text_box_layer.dart';
 import 'package:saber/data/editor/dark_mode_inversion.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/extensions/color_extensions.dart';
@@ -93,6 +94,12 @@ class _InnerCanvasState extends State<InnerCanvas> {
           )
         : theme;
 
+    // The full-page editor is only for pages that already have text.
+    // Other text goes into movable text boxes.
+    final usesQuill =
+        !page.quill.controller.document.isEmpty() ||
+        page.quill.focusNode.hasFocus;
+
     final quillEditor = widget.coreInfo.pages.isNotEmpty
         ? QuillEditor(
             controller:
@@ -106,7 +113,7 @@ class _InnerCanvasState extends State<InnerCanvas> {
               scrollable: false,
               autoFocus: false,
               expands: true,
-              placeholder: widget.textEditing
+              placeholder: widget.textEditing && usesQuill
                   ? t.editor.quill.typeSomething
                   : null,
               showCursor: true,
@@ -185,7 +192,10 @@ class _InnerCanvasState extends State<InnerCanvas> {
                   width: widget.width,
                   height: widget.height,
                   child: IgnorePointer(
-                    ignoring: widget.coreInfo.readOnly || !widget.textEditing,
+                    ignoring:
+                        widget.coreInfo.readOnly ||
+                        !widget.textEditing ||
+                        !usesQuill,
                     child: Theme(
                       data: quillTheme,
                       // List bullets and numbers take the default text color
@@ -212,6 +222,16 @@ class _InnerCanvasState extends State<InnerCanvas> {
                         ) ??
                         false,
                   ),
+                Positioned.fill(
+                  child: TextBoxLayer(
+                    page: page,
+                    pageIndex: widget.pageIndex,
+                    lineHeight: widget.coreInfo.lineHeight,
+                    interactive:
+                        widget.textEditing && !widget.coreInfo.readOnly,
+                    invert: invert,
+                  ),
+                ),
               ],
             ),
           ),

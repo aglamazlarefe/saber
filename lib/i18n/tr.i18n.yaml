@@ -375,6 +375,14 @@ editor:
     allowEditing: Düzenlemeye izin ver
   quill:
     typeSomething: Buraya bir şey yaz…
+  textBox:
+    move: Metin kutusunu taşı
+    resize: Genişliği değiştir
+    smaller: Yazıyı küçült
+    larger: Yazıyı büyüt
+    color: Yazı rengi
+    bold: Kalın
+    delete: Metin kutusunu sil
   hud:
     unlockZoom: Yakınlaştırma kilidini aç
     lockZoom: Yakınlaştırmayı kilitle

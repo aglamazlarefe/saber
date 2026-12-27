@@ -375,6 +375,14 @@ editor:
     allowEditing: Allow editing
   quill:
     typeSomething: Type something here…
+  textBox:
+    move: Move text box
+    resize: Change width
+    smaller: Smaller text
+    larger: Larger text
+    color: Text color
+    bold: Bold
+    delete: Delete text box
   hud:
     unlockZoom: Unlock zoom
     lockZoom: Lock zoom

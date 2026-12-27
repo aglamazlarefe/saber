@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/data/editor/page.dart';
+import 'package:saber/data/editor/text_box.dart';
 import 'package:sbn/canvas_background_pattern.dart';
 import 'package:sbn/change.dart';
 
@@ -86,6 +87,21 @@ class EditorHistory {
     _isRedoPossible = false;
   }
 
+  /// Records [next] in place of [previous], if [previous] is the last change.
+  /// Used to merge the keystrokes of a text box into one change.
+  void recordOrReplace(Historic? previous, Historic next) {
+    if (previous != null && _past.lastOrNull == previous) _past.removeLast();
+    recordChange(next);
+  }
+
+  Historic? get lastChange => _past.lastOrNull;
+
+  /// Marks [change] as the last change that was saved to disk.
+  /// Unlike [markLastChangeAsSaved], later changes stay unsaved.
+  void markAsSaved(Historic? change) {
+    _lastSaved = change;
+  }
+
   /// Marks the last change as saved to disk.
   /// This does not modify the history stacks, but allows us to know
   /// whether the current state is saved or not.
@@ -155,18 +171,22 @@ sealed class Historic {
 class const HistoricAdd({
   required final List<Stroke> strokes,
   required final List<EditorImage> images,
+  final List<PlacedTextBox> textBoxes = const [],
 }) extends Historic {
   @override
-  HistoricDelete reverse() => .new(strokes: strokes, images: images);
+  HistoricDelete reverse() =>
+      .new(strokes: strokes, images: images, textBoxes: textBoxes);
 }
 
 /// A stroke or image was erased/deleted.
 class const HistoricDelete({
   required final List<Stroke> strokes,
   required final List<EditorImage> images,
+  final List<PlacedTextBox> textBoxes = const [],
 }) extends Historic {
   @override
-  HistoricAdd reverse() => .new(strokes: strokes, images: images);
+  HistoricAdd reverse() =>
+      .new(strokes: strokes, images: images, textBoxes: textBoxes);
 }
 
 /// A stroke or image was moved.
@@ -273,4 +293,36 @@ class const HistoricBackgroundPatternChange({
   @override
   HistoricBackgroundPatternChange reverse() =>
       .new(pageIndex: pageIndex, change: change.reverse());
+}
+
+/// A text box and where it was.
+typedef PlacedTextBox = ({EditorPage page, int pageIndex, TextBox box});
+
+/// A text box was created, edited, moved, resized, restyled or deleted.
+///
+/// [before] is null if the box was created, [after] if it was deleted.
+/// Not const, since [EditorHistory] compares items by identity.
+class HistoricTextBoxChange extends Historic {
+  new({
+    required this.page,
+    required this.pageIndex,
+    required this.id,
+    required this.before,
+    required this.after,
+  });
+
+  final EditorPage page;
+  final int pageIndex;
+  final int id;
+  final TextBox? before;
+  final TextBox? after;
+
+  @override
+  HistoricTextBoxChange reverse() => .new(
+    page: page,
+    pageIndex: pageIndex,
+    id: id,
+    before: after,
+    after: before,
+  );
 }

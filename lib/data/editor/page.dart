@@ -11,6 +11,7 @@ import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/components/canvas/inner_canvas.dart';
 import 'package:saber/components/canvas/pencil_shader.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
+import 'package:saber/data/editor/text_box.dart';
 import 'package:saber/data/tools/laser_pointer.dart';
 import 'package:sbn/has_size.dart';
 
@@ -59,12 +60,36 @@ class EditorPage extends ChangeNotifier implements HasSize {
   final List<EditorImage> images;
   final QuillStruct quill;
 
+  /// Movable text boxes. See [TextBox].
+  final List<TextBox> textBoxes;
+
+  /// Whether one of the [textBoxes] is being edited,
+  /// in which case the page must stay rendered.
+  var hasActiveTextBox = false;
+
+  int get nextTextBoxId =>
+      textBoxes.fold(0, (next, box) => max(next, box.id + 1));
+
+  /// Replaces the box with [id] by [box], adding it if it isn't there.
+  /// Removes it if [box] is null.
+  void setTextBox(int id, TextBox? box) {
+    final index = textBoxes.indexWhere((other) => other.id == id);
+    if (box == null) {
+      if (index != -1) textBoxes.removeAt(index);
+    } else if (index != -1) {
+      textBoxes[index] = box;
+    } else {
+      textBoxes.add(box);
+    }
+  }
+
   EditorImage? backgroundImage;
 
   bool get isEmpty =>
       strokes.isEmpty &&
       images.isEmpty &&
       quill.controller.document.isEmpty() &&
+      textBoxes.every((box) => box.isBlank) &&
       backgroundImage == null;
   bool get isNotEmpty => !isEmpty;
 
@@ -89,6 +114,9 @@ class EditorPage extends ChangeNotifier implements HasSize {
     }
     for (final image in images) {
       maxY = max(maxY, image.dstRect.bottom);
+    }
+    for (final box in textBoxes) {
+      if (!box.isBlank) maxY = max(maxY, box.rect.bottom);
     }
     if (!quill.controller.document.isEmpty()) {
       // this does not account for text that wraps to the next line
@@ -117,6 +145,7 @@ class EditorPage extends ChangeNotifier implements HasSize {
     List<Stroke>? strokes,
     List<EditorImage>? images,
     QuillStruct? quill,
+    List<TextBox>? textBoxes,
     this.backgroundImage,
   }) : assert(
          (size == null) || (width == null && height == null),
@@ -126,6 +155,7 @@ class EditorPage extends ChangeNotifier implements HasSize {
        strokes = strokes ?? [],
        laserStrokes = [],
        images = images ?? [],
+       textBoxes = textBoxes ?? [],
        quill =
            quill ??
            QuillStruct(
@@ -167,6 +197,7 @@ class EditorPage extends ChangeNotifier implements HasSize {
             : QuillController.basic(),
         focusNode: FocusNode(debugLabel: 'Quill Focus Node'),
       ),
+      textBoxes: TextBox.parseList(json['tb']),
       backgroundImage: json['b'] != null
           ? parseImageJson(
               json['b'],
@@ -188,6 +219,11 @@ class EditorPage extends ChangeNotifier implements HasSize {
       'i': images.map((image) => image.toJson(assets)).toList(),
     if (!quill.controller.document.isEmpty())
       'q': quill.controller.document.toDelta().toJson(),
+    if (textBoxes.any((box) => !box.isBlank))
+      'tb': [
+        for (final box in textBoxes)
+          if (!box.isBlank) box.toJson(),
+      ],
     if (backgroundImage != null) 'b': backgroundImage?.toJson(assets),
   };
 
@@ -319,12 +355,14 @@ class EditorPage extends ChangeNotifier implements HasSize {
     List<Stroke>? strokes,
     List<EditorImage>? images,
     QuillStruct? quill,
+    List<TextBox>? textBoxes,
     EditorImage? backgroundImage,
   }) => EditorPage(
     size: size ?? this.size,
     strokes: strokes ?? this.strokes,
     images: images ?? this.images,
     quill: quill ?? this.quill,
+    textBoxes: textBoxes ?? this.textBoxes,
     backgroundImage: backgroundImage ?? this.backgroundImage,
   );
 

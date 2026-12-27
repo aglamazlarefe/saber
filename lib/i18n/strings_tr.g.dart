@@ -231,6 +231,7 @@ class _Translations$editor$tr extends Translations$editor$en {
 	@override late final _Translations$editor$readOnlyBanner$tr readOnlyBanner = _Translations$editor$readOnlyBanner$tr._(_root);
 	@override late final _Translations$editor$versionTooNew$tr versionTooNew = _Translations$editor$versionTooNew$tr._(_root);
 	@override late final _Translations$editor$quill$tr quill = _Translations$editor$quill$tr._(_root);
+	@override late final _Translations$editor$textBox$tr textBox = _Translations$editor$textBox$tr._(_root);
 	@override late final _Translations$editor$hud$tr hud = _Translations$editor$hud$tr._(_root);
 	@override String get pages => 'Sayfalar';
 	@override String get untitled => 'İsimsiz';
@@ -872,6 +873,22 @@ class _Translations$editor$quill$tr extends Translations$editor$quill$en {
 
 	// Translations
 	@override String get typeSomething => 'Buraya bir şey yaz…';
+}
+
+// Path: editor.textBox
+class _Translations$editor$textBox$tr extends Translations$editor$textBox$en {
+	_Translations$editor$textBox$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get move => 'Metin kutusunu taşı';
+	@override String get resize => 'Genişliği değiştir';
+	@override String get smaller => 'Yazıyı küçült';
+	@override String get larger => 'Yazıyı büyüt';
+	@override String get color => 'Yazı rengi';
+	@override String get bold => 'Kalın';
+	@override String get delete => 'Metin kutusunu sil';
 }
 
 // Path: editor.hud
