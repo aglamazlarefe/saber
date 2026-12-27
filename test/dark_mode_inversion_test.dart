@@ -48,7 +48,15 @@ void main() {
 
   test('old PDF page with `v: true` is not inverted by default', () {
     final image = EditorImage.fromJson(
-      {'id': 0, 'e': '.pdf', 'a': 0, 'pdfi': 0, 'v': true},
+      {
+        'id': 0,
+        'e': '.pdf',
+        'a': 0,
+        'pdfi': 0,
+        'v': true,
+        'nw': 595.0,
+        'nh': 842.0,
+      },
       inlineAssets: [Uint8List(0)],
       sbnPath: '/test',
       assetCache: AssetCache(),
