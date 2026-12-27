@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/pencil_shader.dart';
 import 'package:saber/components/theming/dynamic_material_app.dart';
+import 'package:saber/components/toolbar/drag_handle.dart';
 import 'package:saber/components/toolbar/editor_menu_button.dart';
 import 'package:saber/components/toolbar/tool_card.dart';
 import 'package:saber/components/toolbar/tool_slots.dart';
@@ -34,6 +35,9 @@ void main() {
         stows.editorToolbarAlignment.defaultValue;
     stows.lastEraserSize.value = stows.lastEraserSize.defaultValue;
     stows.pinnedColors.value = [];
+    stows.favouritePens.value = [];
+    stows.showFavouritePens.value = false;
+    Pen.straightLine = false;
   });
 
   Future<EditorState> pumpEditor(
@@ -176,6 +180,72 @@ void main() {
     expect(find.byTooltip(t.editor.selectionBar.delete), findsNothing);
   });
 
+  testWidgets('a favorite pen is saved, selected and removed', (tester) async {
+    final state = await pumpEditor(tester);
+    await tap(tester, key('tool-pen'));
+    await tap(tester, find.byTooltip(t.editor.pens.brushPen));
+    // the card stays open with the brush
+    await tap(tester, find.byTooltip(t.editor.penOptions.addFavourite));
+    await tap(tester, find.text(t.editor.penOptions.showFavourites));
+    await tester.tapAt(const Offset(1200, 700));
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.pumpAndSettle();
+
+    await tap(tester, key('tool-pencil'));
+    await tap(tester, key('favourite-0'));
+    expect(state.currentTool.toolId, ToolId.brushPen);
+
+    await tester.longPress(key('favourite-0'));
+    await tester.pumpAndSettle();
+    expect(key('favourite-0'), findsNothing);
+    state.cancelAutosaveAndMarkSaved();
+  });
+
+  testWidgets('picking a color keeps the opacity', (tester) async {
+    final state = await pumpEditor(tester);
+    final pen = state.currentTool as Pen;
+    await tap(tester, key('tool-pen'));
+    tester.widget<Slider>(find.byType(Slider)).onChanged!(0.5);
+    await tester.pumpAndSettle();
+    expect(pen.color.a, closeTo(0.5, 0.01));
+    await tester.tapAt(const Offset(1200, 700));
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.pumpAndSettle();
+
+    await tap(tester, key('color-1'));
+    expect(pen.color.a, closeTo(0.5, 0.01));
+    expect(pen.color.withAlpha(255).toARGB32(), Colors.red.toARGB32());
+    state.cancelAutosaveAndMarkSaved();
+  });
+
+  testWidgets('the toolbar is dragged to another edge', (tester) async {
+    final state = await pumpEditor(tester);
+    for (final (position, edge) in const [
+      (Offset(1270, 400), AxisDirection.right),
+      (Offset(640, 10), AxisDirection.up),
+      (Offset(640, 790), AxisDirection.down),
+      (Offset(10, 400), AxisDirection.left),
+    ]) {
+      final handle = find.byType(ToolbarDragHandle);
+      final gesture = await tester.startGesture(tester.getCenter(handle));
+      await tester.pump();
+      await gesture.moveTo(const Offset(640, 400));
+      await gesture.moveTo(position);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(stows.editorToolbarAlignment.value, edge);
+
+      final center = tester.getCenter(handle);
+      final screenEdge = ToolbarDragHandle.edgeFor(
+        center,
+        const Size(1280, 800),
+      );
+      // the editor has been laid out again
+      expect(screenEdge, edge);
+    }
+    state.cancelAutosaveAndMarkSaved();
+  });
+
   testWidgets('the menu holds the less used actions', (tester) async {
     final state = await pumpEditor(tester);
     await tap(tester, find.byType(EditorMenuButton));
@@ -224,6 +294,7 @@ void main() {
           'eraser',
           'select',
           'shape',
+          'pencil',
         ]) {
           final tool = key('tool-$name');
           await tap(tester, tool);

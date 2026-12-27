@@ -224,6 +224,7 @@ class _Translations$editor$tr extends Translations$editor$en {
 	@override late final _Translations$editor$toolbar$tr toolbar = _Translations$editor$toolbar$tr._(_root);
 	@override late final _Translations$editor$pens$tr pens = _Translations$editor$pens$tr._(_root);
 	@override late final _Translations$editor$penOptions$tr penOptions = _Translations$editor$penOptions$tr._(_root);
+	@override late final _Translations$editor$lasso$tr lasso = _Translations$editor$lasso$tr._(_root);
 	@override late final _Translations$editor$colors$tr colors = _Translations$editor$colors$tr._(_root);
 	@override late final _Translations$editor$imageOptions$tr imageOptions = _Translations$editor$imageOptions$tr._(_root);
 	@override late final _Translations$editor$selectionBar$tr selectionBar = _Translations$editor$selectionBar$tr._(_root);
@@ -740,6 +741,7 @@ class _Translations$editor$toolbar$tr extends Translations$editor$toolbar$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override String get move => 'Araç çubuğunu taşımak için sürükle';
 	@override String get eraser => 'Silgi';
 	@override String get toggleColors => 'Renklere geç (Ctrl C)';
 	@override String get select => 'Seç';
@@ -763,6 +765,8 @@ class _Translations$editor$pens$tr extends Translations$editor$pens$en {
 	// Translations
 	@override String get fountainPen => 'Dolma kalem';
 	@override String get ballpointPen => 'Tükenmez kalem';
+	@override String get feltTipPen => 'Keçeli kalem';
+	@override String get brushPen => 'Fırça';
 	@override String get highlighter => 'İşaretleme kalemi';
 	@override String get pencil => 'Kalem';
 	@override String get shapePen => 'Şekil kalemi';
@@ -777,6 +781,22 @@ class _Translations$editor$penOptions$tr extends Translations$editor$penOptions$
 
 	// Translations
 	@override String get size => 'Boyut';
+	@override String get opacity => 'Saydamlık';
+	@override String get straightLine => 'Düz çizgi';
+	@override String get addFavourite => 'Favorilere ekle';
+	@override String get removeFavourite => 'Favorilerden çıkar';
+	@override String get showFavourites => 'Favori çubuğunu göster';
+	@override String favourite({required Object pen, required Object size}) => 'Favori ${pen}, boyut ${size}. Kaldırmak için basılı tut.';
+}
+
+// Path: editor.lasso
+class _Translations$editor$lasso$tr extends Translations$editor$lasso$en {
+	_Translations$editor$lasso$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get selectImages => 'Görselleri seç';
 }
 
 // Path: editor.colors

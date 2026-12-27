@@ -295,6 +295,7 @@ update:
   downloadNotAvailableYet: Bu indirme platformunuz için henüz hazır değil. Lütfen daha sonra tekrar deneyiniz.
 editor:
   toolbar:
+    move: Araç çubuğunu taşımak için sürükle
     eraser: Silgi
     toggleColors: Renklere geç (Ctrl C)
     select: Seç
@@ -310,12 +311,22 @@ editor:
   pens:
     fountainPen: Dolma kalem
     ballpointPen: Tükenmez kalem
+    feltTipPen: Keçeli kalem
+    brushPen: Fırça
     highlighter: İşaretleme kalemi
     pencil: Kalem
     shapePen: Şekil kalemi
     laserPointer: Lazer işaretçi
   penOptions:
     size: Boyut
+    opacity: Saydamlık
+    straightLine: Düz çizgi
+    addFavourite: Favorilere ekle
+    removeFavourite: Favorilerden çıkar
+    showFavourites: Favori çubuğunu göster
+    favourite: "Favori $pen, boyut $size. Kaldırmak için basılı tut."
+  lasso:
+    selectImages: Görselleri seç
   colors:
     colorPicker: Renk seçici
     customBrightnessHue: Seçili $b $h

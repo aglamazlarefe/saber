@@ -142,13 +142,15 @@ class ColorBar extends StatefulWidget {
   /// Returns whether the color is now pinned.
   static bool toggleColorPinned(String colorString, RecentColors recentColors) {
     final color = Color(int.parse(colorString));
-    if (stows.pinnedColors.value.contains(colorString)) {
-      stows.pinnedColors.value.remove(colorString);
+    final pinned = stows.pinnedColors.value;
+    // assign new lists: the pref isn't saved if its list is changed in place
+    if (pinned.contains(colorString)) {
+      stows.pinnedColors.value = [...pinned]..remove(colorString);
       recentColors.save(color);
       return false;
     } else {
       // add to pinned and remove from recent colors
-      stows.pinnedColors.value.add(colorString);
+      stows.pinnedColors.value = [...pinned, colorString];
       recentColors.remove(color);
       return true;
     }

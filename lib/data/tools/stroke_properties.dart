@@ -13,7 +13,7 @@ extension StrokeOptionsExtension on StrokeOptions {
   }
 }
 
-/// Streamline for new fountain and ballpoint strokes.
+/// Streamline for new strokes of the writing pens.
 ///
 /// The default streamline (0.5) makes the ink trail the nib by about half a
 /// stroke width when writing quickly. Only new strokes use this value: strokes
@@ -21,11 +21,34 @@ extension StrokeOptionsExtension on StrokeOptions {
 const handwritingStreamline = 0.15;
 
 extension HandwritingStrokeOptions on StrokeOptions {
-  /// Returns these options with [handwritingStreamline] for fountain and
-  /// ballpoint pens. Pencil, highlighter and shape pen share the pen code
-  /// path, so they keep their own streamline.
-  StrokeOptions forNewStroke(ToolId toolId) =>
-      toolId == ToolId.fountainPen || toolId == ToolId.ballpointPen
-      ? copyWith(streamline: handwritingStreamline)
-      : this;
+  /// Returns the options of a new stroke drawn with [toolId].
+  ///
+  /// Writing pens get [handwritingStreamline]; pencil, highlighter and shape
+  /// pen share the pen code path, so they keep their own streamline. The brush
+  /// also gets tapered ends, in proportion to its size.
+  StrokeOptions forNewStroke(ToolId toolId) {
+    final isBrush = toolId == ToolId.brushPen;
+    return copyWith(
+      streamline: switch (toolId) {
+        .fountainPen ||
+        .ballpointPen ||
+        .brushPen ||
+        .feltTipPen => handwritingStreamline,
+        _ => null,
+      },
+      // copies, so that straightening a stroke doesn't change the pen
+      start: StrokeEndOptions.start(
+        cap: start.cap,
+        taperEnabled: isBrush || start.taperEnabled,
+        customTaper: isBrush ? size * 1.5 : start.customTaper,
+        easing: start.easing,
+      ),
+      end: StrokeEndOptions.end(
+        cap: end.cap,
+        taperEnabled: isBrush || end.taperEnabled,
+        customTaper: isBrush ? size * 3 : end.customTaper,
+        easing: end.easing,
+      ),
+    );
+  }
 }

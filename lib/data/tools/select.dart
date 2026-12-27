@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
+import 'package:saber/data/prefs.dart';
 import 'package:saber/data/tools/_tool.dart';
 import 'package:sbn/tool_id.dart';
 
@@ -84,6 +85,7 @@ class Select extends Tool {
       }
     }
 
+    if (!stows.lassoSelectImages.value) return;
     for (int i = 0; i < images.length; i++) {
       final image = images[i];
       final percentInside = rectPercentInside(selectResult.path, image.dstRect);

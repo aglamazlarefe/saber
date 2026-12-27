@@ -16,7 +16,7 @@ import 'package:sbn/tool_id.dart';
 /// The pen objects (e.g. [Pen.currentPen]) are shared between editors,
 /// so this is the source of truth for their colors: see [applyTo].
 class NoteColors {
-  new({RecentColors? recent}) : recent = recent ?? RecentColors();
+  new({RecentColors? recent}) : recent = recent ?? _OpaqueRecentColors();
 
   /// The colors picked in this note.
   /// Pens that aren't listed use [defaultColor].
@@ -27,6 +27,8 @@ class NoteColors {
   static const _penTypes = <ToolId>[
     .fountainPen,
     .ballpointPen,
+    .brushPen,
+    .feltTipPen,
     .pencil,
     .shapePen,
   ];
@@ -57,7 +59,7 @@ class NoteColors {
     if (json is! Map) return NoteColors();
 
     final colors = NoteColors(
-      recent: RecentColors(
+      recent: _OpaqueRecentColors(
         positioned: _stringList(json['recent']),
         chronological: _stringList(json['oldest']),
       ),
@@ -100,4 +102,12 @@ class NoteColors {
       },
     };
   }
+}
+
+/// A pen's opacity isn't part of the color that's offered again later.
+class _OpaqueRecentColors extends RecentColors {
+  new({super.positioned, super.chronological});
+
+  @override
+  void save(Color color) => super.save(color.withValues(alpha: 1));
 }

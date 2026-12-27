@@ -48,6 +48,28 @@ class Pen extends Tool {
       color = Colors.black,
       toolId = .ballpointPen;
 
+  new brushPen()
+    : name = t.editor.pens.brushPen,
+      sizeMin = 1,
+      sizeMax = 25,
+      sizeStep = 1,
+      icon = brushPenIcon,
+      options = stows.lastBrushPenOptions.value,
+      pressureEnabled = true,
+      color = Colors.black,
+      toolId = .brushPen;
+
+  new feltTipPen()
+    : name = t.editor.pens.feltTipPen,
+      sizeMin = 1,
+      sizeMax = 25,
+      sizeStep = 1,
+      icon = feltTipPenIcon,
+      options = stows.lastFeltTipPenOptions.value,
+      pressureEnabled = false,
+      color = Colors.black,
+      toolId = .feltTipPen;
+
   final String name;
   final double sizeMin, sizeMax, sizeStep;
   late final int sizeStepsBetweenMinAndMax = ((sizeMax - sizeMin) / sizeStep)
@@ -60,7 +82,19 @@ class Pen extends Tool {
   static const fountainPenIcon = FontAwesomeIcons.penFancy;
   static const ballpointPenIcon = FontAwesomeIcons.pen;
 
+  static const brushPenIcon = FontAwesomeIcons.paintbrush;
+  static const feltTipPenIcon = FontAwesomeIcons.marker;
+
+  /// While true, every pen draws a straight line
+  /// from where it touched down to where it was lifted.
+  static var straightLine = false;
+
+  /// The pencil's shader ignores opacity,
+  /// and the highlighter's opacity is fixed.
+  bool get supportsOpacity => toolId != .pencil && toolId != .highlighter;
+
   static Stroke? currentStroke;
+  Offset _lineStart = .zero;
   Color color;
   bool pressureEnabled;
   StrokeOptions options;
@@ -69,6 +103,7 @@ class Pen extends Tool {
   static void selectDefaultPen() {
     stows.lastBallpointPenOptions.value = ballpointPenOptions;
     currentPen = Pen.ballpointPen();
+    straightLine = false;
   }
 
   static var _currentPen = Pen.ballpointPen();
@@ -96,11 +131,25 @@ class Pen extends Tool {
       page: page,
       toolId: toolId,
     );
+    _lineStart = position;
     onDragUpdate(position, pressure);
   }
 
   void onDragUpdate(Offset position, double? pressure) {
-    currentStroke?.addPoint(position, pressure);
+    final stroke = currentStroke;
+    if (stroke == null) return;
+
+    if (straightLine) {
+      // Keep just the two ends of the line. The canvas holds on to this
+      // stroke while it's being drawn, so it can't be replaced.
+      stroke.options.simulatePressure = false;
+      while (!stroke.isEmpty) {
+        stroke.popFirstPoint();
+      }
+      stroke.addPoint(_lineStart, pressure);
+    }
+
+    stroke.addPoint(position, pressure);
   }
 
   Stroke? onDragEnd() {
@@ -108,9 +157,11 @@ class Pen extends Tool {
     currentStroke = null;
     if (stroke == null) return null;
 
-    return stroke
+    stroke
       ..options.isComplete = true
       ..markPolygonNeedsUpdating();
+    if (straightLine) stroke.convertToLine();
+    return stroke;
   }
 
   /// The default stroke options.
@@ -123,6 +174,10 @@ class Pen extends Tool {
   static StrokeOptions get fountainPenOptions => defaultOptions.copyWith();
   static StrokeOptions get ballpointPenOptions =>
       defaultOptions.copyWith(size: 3);
+  static StrokeOptions get brushPenOptions =>
+      defaultOptions.copyWith(size: 10, thinning: 0.9);
+  static StrokeOptions get feltTipPenOptions =>
+      defaultOptions.copyWith(thinning: 0);
   static StrokeOptions get shapePenOptions =>
       defaultOptions.copyWith(smoothing: 0, streamline: 0);
   static StrokeOptions get highlighterOptions =>
