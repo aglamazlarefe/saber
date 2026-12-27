@@ -385,3 +385,11 @@ editor:
   pages: Sayfalar
   untitled: İsimsiz
   needsToSaveBeforeExiting: Değişiklikler kaydediliyor… kayıt tamamlandığında editörden güvenli biçimde çıkabilirsiniz.
+wordImport:
+  converting: Word belgesi dönüştürülüyor
+  errorTitle: Word dosyası içe aktarılamadı
+  unsupported: Word dosyaları bu cihazda açılamıyor.
+  busy: Başka bir Word dosyası hâlâ dönüştürülüyor. Lütfen bitmesini bekleyin.
+  timeout: Dönüştürme çok uzun sürdüğü için durduruldu.
+  crashed: Dönüştürücü beklenmedik şekilde durdu. Dosya bozuk veya çok büyük olabilir.
+  failed: Dosya dönüştürülemedi. Bozuk veya parola korumalı olabilir.

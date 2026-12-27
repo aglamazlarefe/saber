@@ -103,6 +103,26 @@
 
                 <data android:mimeType="application/pdf" />
             </intent-filter>
+
+            <!-- Support opening Word files -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="application/msword" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+            </intent-filter>
+            <!-- No path pattern: content URIs often don't end with the file name -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+
+                <data android:mimeType="application/msword" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+            </intent-filter>
         </activity>
 
         <activity
@@ -116,6 +136,12 @@
                 <data android:scheme="nc" />
             </intent-filter>
         </activity>
+
+       <!-- Converts Word files in its own process, so that a crash doesn't close the app -->
+       <service
+           android:name=".word.WordConversionService"
+           android:process=":word"
+           android:exported="false" />
 
        <!-- https://developer.android.com/guide/topics/resources/app-languages#android12-impl -->
        <service

@@ -2,10 +2,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:saber/components/editor/convert_word_to_pdf.dart';
 import 'package:saber/components/navbar/bottom_navbar.dart';
 import 'package:saber/components/theming/saber_theme.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/routes.dart';
+import 'package:saber/data/word_converter.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/editor/editor.dart';
 
@@ -112,6 +114,20 @@ class _NewNoteButtonState extends State<NewNoteButton> {
               if (!context.mounted) return;
 
               context.push(RoutePaths.editImportPdf(sbnFilePath, filePath));
+            } else if (WordConverter.instance.isSupported &&
+                WordConverter.isWordFile(filePath)) {
+              if (!Editor.canRasterPdf) return;
+              if (!context.mounted) return;
+
+              final route = await newNoteRouteFromWord(
+                context,
+                filePath,
+                fileName: fileName,
+                parentDir: widget.path,
+              );
+              if (route == null || !context.mounted) return;
+
+              context.push(route);
             } else {
               if (context.mounted) {
                 ScaffoldMessenger.of(

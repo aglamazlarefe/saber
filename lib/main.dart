@@ -14,6 +14,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_to_regexp/path_to_regexp.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:saber/components/canvas/pencil_shader.dart';
+import 'package:saber/components/editor/convert_word_to_pdf.dart';
 import 'package:saber/components/theming/dynamic_material_app.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/flavor_config.dart';
@@ -23,6 +24,7 @@ import 'package:saber/data/prefs.dart';
 import 'package:saber/data/routes.dart';
 import 'package:saber/data/sentry/sentry_init.dart';
 import 'package:saber/data/tools/stroke_properties.dart';
+import 'package:saber/data/word_converter.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/editor/editor.dart';
 import 'package:saber/pages/home/home.dart';
@@ -104,6 +106,7 @@ Future<void> appRunner(List<String> args) async {
   stows.locale.addListener(setLocale);
   stows.customDataDir.addListener(FileManager.migrateDataDir);
   pdfrxFlutterInitialize();
+  if (Platform.isAndroid) unawaited(deleteOldWordImports());
 
   LicenseRegistry.addLicense(() async* {
     for (final licenseFile in const [
@@ -293,6 +296,23 @@ class const App({super.key}) extends StatefulWidget {
         '/$fileNameWithoutExtension',
       );
       _router.push(RoutePaths.editImportPdf(sbnFilePath, filePath));
+    } else if (WordConverter.instance.isSupported &&
+        WordConverter.isWordFile(filePath) &&
+        Editor.canRasterPdf) {
+      // On a cold start, the file can arrive before the first frame
+      final navigatorKey = _router.routerDelegate.navigatorKey;
+      for (var i = 0; navigatorKey.currentContext == null && i < 60; i++) {
+        await WidgetsBinding.instance.endOfFrame;
+      }
+      final context = navigatorKey.currentContext;
+      if (context == null || !context.mounted) return;
+
+      final route = await newNoteRouteFromWord(
+        context,
+        filePath,
+        fileName: p.basename(filePath),
+      );
+      if (route != null) _router.push(route);
     } else {
       log.warning('openFile: Unsupported file type: $extension');
     }

@@ -23,6 +23,7 @@ import 'package:saber/components/canvas/canvas_gesture_detector.dart';
 import 'package:saber/components/canvas/canvas_image.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/components/canvas/save_indicator.dart';
+import 'package:saber/components/editor/convert_word_to_pdf.dart';
 import 'package:saber/components/editor/read_only_banner.dart';
 import 'package:saber/components/theming/adaptive_alert_dialog.dart';
 import 'package:saber/components/theming/adaptive_icon.dart';
@@ -50,6 +51,7 @@ import 'package:saber/data/tools/pen.dart';
 import 'package:saber/data/tools/pencil.dart';
 import 'package:saber/data/tools/select.dart';
 import 'package:saber/data/tools/shape_pen.dart';
+import 'package:saber/data/word_converter.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/home/whiteboard.dart';
 import 'package:sbn/change.dart';
@@ -1305,13 +1307,30 @@ class EditorState extends State<Editor> {
     if (coreInfo.readOnly) return false;
     if (!Editor.canRasterPdf) return false;
 
+    final isWordSupported = WordConverter.instance.isSupported;
     final file = await FilePicker.pickFile(
       type: FileType.custom,
-      allowedExtensions: ['pdf'],
+      allowedExtensions: [
+        'pdf',
+        if (isWordSupported) ...['doc', 'docx'],
+      ],
     );
     if (file == null) return false;
 
-    return importPdfFromFilePath(file.path!);
+    var path = file.path!;
+    if (isWordSupported && WordConverter.isWordFile(path)) {
+      if (!mounted) return false;
+      final pdfPath = await convertWordToPdf(
+        context,
+        path,
+        fileName: file.name,
+      );
+      // the editor may have been closed or locked while converting
+      if (pdfPath == null || !mounted || coreInfo.readOnly) return false;
+      path = pdfPath;
+    }
+
+    return importPdfFromFilePath(path);
   }
 
   Future<bool> importPdfFromFilePath(String path) async {

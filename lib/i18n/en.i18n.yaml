@@ -385,3 +385,11 @@ editor:
   pages: Pages
   untitled: Untitled
   needsToSaveBeforeExiting: Saving your changes… You can safely exit the editor when it's done
+wordImport:
+  converting: Converting Word document
+  errorTitle: Couldn't import Word file
+  unsupported: Word files can't be opened on this device.
+  busy: Another Word file is still being converted. Please wait for it to finish.
+  timeout: The conversion took too long and was stopped.
+  crashed: The converter stopped unexpectedly. The file may be damaged or too large.
+  failed: The file couldn't be converted. It may be damaged or password protected.

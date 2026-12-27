@@ -2,6 +2,7 @@ package com.adilhanney.saber
 
 import android.os.Bundle
 import android.view.KeyEvent
+import com.adilhanney.saber.word.WordConverterChannel
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import io.flutter.embedding.android.FlutterActivity
@@ -13,6 +14,7 @@ class MainActivity: FlutterActivity() {
     private var stylusChannel: MethodChannel? = null
     private var reportAllKeys = false
     private val doubleTapFilter = DuplicateKeyFilter()
+    private var wordConverterChannel: WordConverterChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -29,6 +31,16 @@ class MainActivity: FlutterActivity() {
                 }
             }
         }
+        wordConverterChannel = WordConverterChannel(
+            applicationContext,
+            flutterEngine.dartExecutor.binaryMessenger
+        )
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        wordConverterChannel?.dispose()
+        wordConverterChannel = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {

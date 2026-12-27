@@ -44,6 +44,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$appInfo$tr appInfo = _Translations$appInfo$tr._(_root);
 	@override late final _Translations$update$tr update = _Translations$update$tr._(_root);
 	@override late final _Translations$editor$tr editor = _Translations$editor$tr._(_root);
+	@override late final _Translations$wordImport$tr wordImport = _Translations$wordImport$tr._(_root);
 }
 
 // Path: common
@@ -234,6 +235,22 @@ class _Translations$editor$tr extends Translations$editor$en {
 	@override String get pages => 'Sayfalar';
 	@override String get untitled => 'İsimsiz';
 	@override String get needsToSaveBeforeExiting => 'Değişiklikler kaydediliyor… kayıt tamamlandığında editörden güvenli biçimde çıkabilirsiniz.';
+}
+
+// Path: wordImport
+class _Translations$wordImport$tr extends Translations$wordImport$en {
+	_Translations$wordImport$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get converting => 'Word belgesi dönüştürülüyor';
+	@override String get errorTitle => 'Word dosyası içe aktarılamadı';
+	@override String get unsupported => 'Word dosyaları bu cihazda açılamıyor.';
+	@override String get busy => 'Başka bir Word dosyası hâlâ dönüştürülüyor. Lütfen bitmesini bekleyin.';
+	@override String get timeout => 'Dönüştürme çok uzun sürdüğü için durduruldu.';
+	@override String get crashed => 'Dönüştürücü beklenmedik şekilde durdu. Dosya bozuk veya çok büyük olabilir.';
+	@override String get failed => 'Dosya dönüştürülemedi. Bozuk veya parola korumalı olabilir.';
 }
 
 // Path: home.tabs

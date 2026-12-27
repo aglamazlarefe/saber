@@ -46,6 +46,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$appInfo$en appInfo = Translations$appInfo$en.internal(_root);
 	late final Translations$update$en update = Translations$update$en.internal(_root);
 	late final Translations$editor$en editor = Translations$editor$en.internal(_root);
+	late final Translations$wordImport$en wordImport = Translations$wordImport$en.internal(_root);
 }
 
 // Path: common
@@ -326,6 +327,36 @@ class Translations$editor$en {
 
 	/// en: 'Saving your changes… You can safely exit the editor when it's done'
 	String get needsToSaveBeforeExiting => 'Saving your changes… You can safely exit the editor when it\'s done';
+}
+
+// Path: wordImport
+class Translations$wordImport$en {
+	Translations$wordImport$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Converting Word document'
+	String get converting => 'Converting Word document';
+
+	/// en: 'Couldn't import Word file'
+	String get errorTitle => 'Couldn\'t import Word file';
+
+	/// en: 'Word files can't be opened on this device.'
+	String get unsupported => 'Word files can\'t be opened on this device.';
+
+	/// en: 'Another Word file is still being converted. Please wait for it to finish.'
+	String get busy => 'Another Word file is still being converted. Please wait for it to finish.';
+
+	/// en: 'The conversion took too long and was stopped.'
+	String get timeout => 'The conversion took too long and was stopped.';
+
+	/// en: 'The converter stopped unexpectedly. The file may be damaged or too large.'
+	String get crashed => 'The converter stopped unexpectedly. The file may be damaged or too large.';
+
+	/// en: 'The file couldn't be converted. It may be damaged or password protected.'
+	String get failed => 'The file couldn\'t be converted. It may be damaged or password protected.';
 }
 
 // Path: home.tabs
