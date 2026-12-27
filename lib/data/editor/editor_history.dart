@@ -326,3 +326,73 @@ class HistoricTextBoxChange extends Historic {
     after: before,
   );
 }
+
+/// Strokes to put back into a page's stroke list at [index].
+typedef StrokeInsertion = ({int index, List<Stroke> strokes});
+
+/// One drag of the partial eraser: each of [removed] was cut into the pieces
+/// in [added], and [indices] and [counts] say where each one was.
+///
+/// [indices] are the positions of [removed] in their page before the drag.
+/// [counts] are how many strokes of [added] came from each of [removed]
+/// (0 if it was erased entirely). [added] is in the same order as [removed].
+class HistoricReplace extends Historic {
+  new({
+    required this.removed,
+    required this.added,
+    required this.indices,
+    required this.counts,
+  }) : _isRedo = false;
+
+  new _redo(HistoricReplace undo)
+    : removed = undo.removed,
+      added = undo.added,
+      indices = undo.indices,
+      counts = undo.counts,
+      _isRedo = true;
+
+  final List<Stroke> removed;
+  final List<Stroke> added;
+  final List<int> indices;
+  final List<int> counts;
+
+  /// Whether this is the redo direction, i.e. the pieces are shown.
+  final bool _isRedo;
+
+  /// The strokes to take out of their pages before [insertions] are applied.
+  List<Stroke> get toRemove => _isRedo ? removed : added;
+
+  /// The strokes to insert, in order, after [toRemove] has been taken out.
+  List<StrokeInsertion> get insertions {
+    final result = <StrokeInsertion>[];
+    if (!_isRedo) {
+      for (int i = 0; i < removed.length; i++) {
+        result.add((index: indices[i], strokes: [removed[i]]));
+      }
+      return result;
+    }
+
+    // Earlier originals are replaced by their pieces, so later indices shift.
+    int offset = 0;
+    int shift = 0;
+    for (int i = 0; i < removed.length; i++) {
+      result.add((
+        index: indices[i] + shift,
+        strokes: added.sublist(offset, offset + counts[i]),
+      ));
+      offset += counts[i];
+      shift += counts[i] - 1;
+    }
+    return result;
+  }
+
+  @override
+  HistoricReplace reverse() => _isRedo
+      ? HistoricReplace(
+          removed: removed,
+          added: added,
+          indices: indices,
+          counts: counts,
+        )
+      : HistoricReplace._redo(this);
+}
