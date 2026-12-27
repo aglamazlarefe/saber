@@ -95,6 +95,18 @@ jobs:
           name: Saber-test-failures
           path: test/failures
 
+      # Goldens must be made on this machine, since they differ between platforms
+      - name: Generate the app's current screenshots
+        if: failure()
+        run: flutter test --no-pub --update-goldens test/screenshot_goldens_test.dart
+
+      - name: Upload the app's current screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Saber-current-screenshots
+          path: metadata/en-US/images/*/*.png
+
       - name: Run static analysis
         run: flutter analyze --no-pub
 
