@@ -45,7 +45,9 @@ Future<void> setupDemoFiles() async {
           final bytes = await file.readAsBytes();
           final dstFile = FileManager.getFile(fileName);
           await dstFile.create(recursive: true);
-          return dstFile.writeAsBytes(bytes);
+          await dstFile.writeAsBytes(bytes);
+          // the date is shown on the home screen
+          await dstFile.setLastModified(DateTime(2025, 5, 1, 12));
         }),
   );
   stows.recentFiles.value = [...demoFiles, ...fillerFiles..sort()];
