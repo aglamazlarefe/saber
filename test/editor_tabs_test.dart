@@ -18,6 +18,12 @@ var _run = 0;
 
 String title(String path) => path.substring(1);
 
+/// The tab of [path]; its name is also in the title field above the tabs.
+Finder tabOf(String path) => find.descendant(
+  of: find.byType(EditorTabStrip),
+  matching: find.text(title(path)),
+);
+
 void main() {
   late String a;
   late String b;
@@ -25,10 +31,12 @@ void main() {
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
     setupMockPathProvider();
+    setupMockWindowManager();
     FlavorConfig.setup();
   });
 
   setUp(() async {
+    EditorState.forgetFinalSavesForTest();
     _run++;
     a = '/tabs-a-$_run';
     b = '/tabs-b-$_run';
@@ -39,7 +47,7 @@ void main() {
 
   /// Lets real file IO finish, which fake async can't do by itself.
   Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 15; i++) {
+    for (var i = 0; i < 40; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );
@@ -95,7 +103,7 @@ void main() {
   bool onDisk(String path) => EditorState.noteFileExists(path);
 
   Future<void> tapTab(WidgetTester tester, String path) async {
-    await tester.tap(find.text(title(path)));
+    await tester.tap(tabOf(path));
     await settle(tester);
   }
 
@@ -144,9 +152,9 @@ void main() {
     await drawStroke(tester);
 
     // no settling between the taps
-    await tester.tap(find.text(title(b)));
-    await tester.tap(find.text(title(a)));
-    await tester.tap(find.text(title(b)));
+    await tester.tap(tabOf(b));
+    await tester.tap(tabOf(a));
+    await tester.tap(tabOf(b));
     await settle(tester);
 
     expect(OpenNotes.instance.activePath, b);
@@ -227,7 +235,7 @@ void main() {
     await settle(tester);
 
     expect(OpenNotes.instance.activePath, newPath);
-    expect(find.text(title(newPath)), findsOneWidget);
+    expect(tabOf(newPath), findsOneWidget);
     expect(onDisk(a), isFalse);
     expect(onDisk(newPath), isTrue);
   });
@@ -246,7 +254,7 @@ void main() {
     await settle(tester);
 
     expect(OpenNotes.instance.activePath, movedPath);
-    expect(find.text(title(movedPath)), findsOneWidget);
+    expect(tabOf(movedPath), findsOneWidget);
 
     // leaving must not write the old path again
     await tapTab(tester, movedPath);
@@ -308,6 +316,8 @@ void main() {
     );
     await settle(tester);
 
+    // the strip must not take the place of the page
+    expect(tester.getSize(find.byType(EditorTabStrip)).height, 40);
     await tester.tap(find.byTooltip(t.editor.tabs.closeTab));
     await settle(tester);
 

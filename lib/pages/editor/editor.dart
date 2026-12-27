@@ -156,6 +156,10 @@ class EditorState extends State<Editor> {
 
   static Future<void> waitForFinalSaves() => Future.wait(_finalSaves.toList());
 
+  /// Saves started in one widget test can never finish in the next one.
+  @visibleForTesting
+  static void forgetFinalSavesForTest() => _finalSaves.clear();
+
   /// Whether the file has been written at least once, so it should exist.
   late bool _writtenOnce = !widget.isNew;
   bool get hasBeenWritten => _writtenOnce;
@@ -347,7 +351,8 @@ class EditorState extends State<Editor> {
 
   Future<void> _initAsync() async {
     final filePath = await widget.initialPath;
-    await waitForFinalSaves();
+    // with tabs, a note can be opened again while it is still being saved
+    if (widget.tabListener != null) await waitForFinalSaves();
     filenameTextEditingController.text = p.basename(filePath);
 
     if (needsNaming) {
