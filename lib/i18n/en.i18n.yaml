@@ -455,6 +455,12 @@ editor:
   pages: Pages
   untitled: Untitled
   needsToSaveBeforeExiting: Saving your changes… You can safely exit the editor when it's done
+  tabs:
+    newNote: New note
+    closeTab: Close tab
+    saveFailed: Couldn't save this note, so it stays open. Check the storage and try again.
+    noteNotFound: This note no longer exists, so its tab was closed.
+    noteRemoved: This note was moved or deleted, so its tab was closed.
 wordImport:
   converting: Converting Word document
   errorTitle: Couldn't import Word file

@@ -240,6 +240,7 @@ class _Translations$editor$tr extends Translations$editor$en {
 	@override String get pages => 'Sayfalar';
 	@override String get untitled => 'İsimsiz';
 	@override String get needsToSaveBeforeExiting => 'Değişiklikler kaydediliyor… kayıt tamamlandığında editörden güvenli biçimde çıkabilirsiniz.';
+	@override late final _Translations$editor$tabs$tr tabs = _Translations$editor$tabs$tr._(_root);
 }
 
 // Path: wordImport
@@ -1007,6 +1008,20 @@ class _Translations$editor$hud$tr extends Translations$editor$hud$en {
 	@override String get lockSingleFingerPan => 'Tek parmakla kaydırmayı kilitle';
 	@override String get unlockAxisAlignedPan => 'Yatay ve dikey hareket kilidini aç';
 	@override String get lockAxisAlignedPan => 'Yatay ve dikey hareketi kilitle';
+}
+
+// Path: editor.tabs
+class _Translations$editor$tabs$tr extends Translations$editor$tabs$en {
+	_Translations$editor$tabs$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get newNote => 'Yeni not';
+	@override String get closeTab => 'Sekmeyi kapat';
+	@override String get saveFailed => 'Bu not kaydedilemedi, bu yüzden açık kalıyor. Depolamayı kontrol edip tekrar deneyin.';
+	@override String get noteNotFound => 'Bu not artık yok, bu yüzden sekmesi kapatıldı.';
+	@override String get noteRemoved => 'Bu not taşındı veya silindi, bu yüzden sekmesi kapatıldı.';
 }
 
 // Path: sentry.consent.description

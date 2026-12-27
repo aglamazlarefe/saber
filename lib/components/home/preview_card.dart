@@ -15,6 +15,7 @@ import 'package:saber/data/prefs.dart';
 import 'package:saber/data/routes.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/editor/editor.dart';
+import 'package:saber/pages/editor/editor_tabs.dart';
 
 class PreviewCard extends StatefulWidget {
   new({
@@ -212,7 +213,8 @@ class _PreviewCardState extends State<PreviewCard> {
           closedElevation: 0,
           closedBuilder: (context, action) => card,
           openColor: colorScheme.surface,
-          openBuilder: (context, action) => Editor(path: widget.filePath),
+          openBuilder: (context, action) =>
+              EditorTabsHost(path: widget.filePath),
           transitionDuration: transitionDuration,
           routeSettings: RouteSettings(
             name: RoutePaths.editFilePath(widget.filePath),

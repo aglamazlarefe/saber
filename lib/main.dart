@@ -29,6 +29,7 @@ import 'package:saber/data/tools/stroke_properties.dart';
 import 'package:saber/data/word_converter.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/editor/editor.dart';
+import 'package:saber/pages/editor/editor_tabs.dart';
 import 'package:saber/pages/home/home.dart';
 import 'package:saber/pages/logs.dart';
 import 'package:saber/pages/user/login.dart';
@@ -257,7 +258,7 @@ class const App({super.key}) extends StatefulWidget {
       ),
       GoRoute(
         path: RoutePaths.edit,
-        builder: (context, state) => Editor(
+        builder: (context, state) => EditorTabsHost(
           path: state.uri.queryParameters['path'],
           pdfPath: state.uri.queryParameters['pdfPath'],
         ),

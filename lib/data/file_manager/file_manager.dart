@@ -13,6 +13,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:saber/components/home/sort_button.dart';
+import 'package:saber/data/editor/open_notes.dart';
 import 'package:saber/data/file_manager/favourites.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
@@ -925,6 +926,14 @@ class FileManager {
 
   static Future _renameReferences(String fromPath, String toPath) async {
     Favourites.onFileRenamed(fromPath, toPath);
+    // open tabs follow the note to its new path
+    if (fromPath.endsWith(Editor.extension) &&
+        toPath.endsWith(Editor.extension)) {
+      OpenNotes.instance.rename(
+        fromPath.substring(0, fromPath.length - Editor.extension.length),
+        toPath.substring(0, toPath.length - Editor.extension.length),
+      );
+    }
 
     // rename file in recently accessed
     bool replaced = false;

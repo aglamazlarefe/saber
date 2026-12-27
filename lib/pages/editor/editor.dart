@@ -63,17 +63,41 @@ import 'package:super_clipboard/super_clipboard.dart';
 class const _PhotoInfo(final Uint8List bytes, final String extension);
 
 class Editor extends StatefulWidget {
-  new({super.key, String? path, this.customTitle, this.pdfPath})
-    : initialPath = path != null
-          ? Future.value(path)
-          : FileManager.newFilePath('/'),
-      needsNaming = path == null;
+  new({
+    super.key,
+    String? path,
+    this.customTitle,
+    this.pdfPath,
+    this.isNew = false,
+    this.promptName = false,
+    this.tabBar,
+    this.initialViewport,
+    this.tabListener,
+  }) : initialPath = path != null
+           ? Future.value(path)
+           : FileManager.newFilePath('/'),
+       needsNaming = path == null || promptName;
 
   final Future<String> initialPath;
   final bool needsNaming;
 
   final String? customTitle;
   final String? pdfPath;
+
+  /// Whether the file doesn't exist yet and may be created by the first save.
+  final bool isNew;
+
+  /// Whether to ask for the name of the note as soon as it is opened.
+  final bool promptName;
+
+  /// Shown under the app bar, e.g. the tabs of open notes.
+  final PreferredSizeWidget? tabBar;
+
+  /// The scroll and zoom to show when the note is opened.
+  final Matrix4? initialViewport;
+
+  /// Notified about changes that the tabs need to follow.
+  final EditorTabListener? tabListener;
 
   /// The file extension used by the app.
   /// Files with this extension are
@@ -104,10 +128,52 @@ class Editor extends StatefulWidget {
   State<Editor> createState() => EditorState();
 }
 
+/// Called by an [Editor] that is shown in tabs.
+abstract interface class EditorTabListener {
+  /// The note was renamed or moved while it was open.
+  void onNotePathChanged(String oldPath, String newPath);
+
+  /// The current path of the note that was given to this editor.
+  /// Renames from elsewhere (e.g. folder moves) are only seen here.
+  String get currentPath;
+
+  /// The editor is going away; [viewport] can be restored later.
+  void onNoteLeft(String path, Matrix4 viewport);
+}
+
 class EditorState extends State<Editor> {
   final log = Logger('EditorState');
 
-  late var coreInfo = EditorCoreInfo.placeholder;
+  late final _placeholderCoreInfo = EditorCoreInfo.placeholder();
+  late var coreInfo = _placeholderCoreInfo;
+
+  /// The save that is currently being written, if any.
+  Future<void>? _inFlightSave;
+
+  /// Saves of editors that were closed. Notes are only loaded again once
+  /// these are done, so a file is never read while it is still being written.
+  static final _finalSaves = <Future<void>>{};
+
+  static Future<void> waitForFinalSaves() => Future.wait(_finalSaves.toList());
+
+  /// Whether the file has been written at least once, so it should exist.
+  late bool _writtenOnce = !widget.isNew;
+  bool get hasBeenWritten => _writtenOnce;
+
+  /// The future of loading the note, including any PDF import.
+  late final Future<void> _initFuture;
+
+  /// Whether a stroke, eraser drag or selection drag is in progress.
+  bool get _isBusy => _isDrawing || Pen.currentStroke != null;
+
+  /// Makes the tabs' path the path of the note, in case it was moved elsewhere.
+  void _syncPathFromTabs() {
+    final path = widget.tabListener?.currentPath;
+    if (path != null && path.isNotEmpty) coreInfo.filePath = path;
+  }
+
+  /// The scroll and zoom of this note, for restoring it later.
+  Matrix4 get viewport => _transformationController.value.clone();
 
   final _canvasGestureDetectorKey = GlobalKey<CanvasGestureDetectorState>();
   final _transformationController = TransformationController();
@@ -263,6 +329,9 @@ class EditorState extends State<Editor> {
   void initState() {
     Pen.selectDefaultPen();
     _currentTool = Pen.currentPen;
+    if (widget.initialViewport != null) {
+      _transformationController.value = widget.initialViewport!.clone();
+    }
 
     DynamicMaterialApp.addFullscreenListener(_setState);
     _transformationController.addListener(_onScroll);
@@ -270,14 +339,15 @@ class EditorState extends State<Editor> {
       (_) => _onStylusDoubleTap(),
     );
 
-    _initAsync();
+    _initFuture = _initAsync();
     _assignKeybindings();
 
     super.initState();
   }
 
-  void _initAsync() async {
+  Future<void> _initAsync() async {
     final filePath = await widget.initialPath;
+    await waitForFinalSaves();
     filenameTextEditingController.text = p.basename(filePath);
 
     if (needsNaming) {
@@ -341,7 +411,7 @@ class EditorState extends State<Editor> {
       // save cleared whiteboard
       await saveToFile();
       Whiteboard.needsToAutoClearWhiteboard = false;
-    } else {
+    } else if (mounted) {
       setState(() {});
     }
   }
@@ -1151,9 +1221,68 @@ class EditorState extends State<Editor> {
     history.markLastChangeAsSaved();
   }
 
-  Future<void> saveToFile() async {
-    if (coreInfo.readOnly) return;
+  /// Saves the note. If a save is already being written, waits for that one.
+  Future<void> saveToFile() {
+    if (coreInfo.readOnly) return Future.value();
+    return _inFlightSave ??= _saveToFileNow().whenComplete(
+      () => _inFlightSave = null,
+    );
+  }
 
+  /// Whether the note at [path] is on disk, including the old `.sbn` format.
+  static bool noteFileExists(String path) {
+    return FileManager.getFile(path + Editor.extension).existsSync() ||
+        FileManager.getFile(path + Editor.extensionOldJson).existsSync();
+  }
+
+  /// Waits until no stroke or drag is in progress. Returns false if one is
+  /// still going after a few seconds.
+  Future<bool> _waitUntilIdle() async {
+    for (var i = 0; i < 100 && _isBusy; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    return !_isBusy;
+  }
+
+  /// Saves everything before this note is left for another tab.
+  /// Returns false if the note could not be saved; it must then stay open.
+  Future<bool> flushForSwitch() async {
+    try {
+      // The initial load or a PDF import must finish first.
+      // Until then the placeholder is shown, which is read-only.
+      // If it failed, the note must still be possible to leave.
+      await _initFuture.catchError(
+        (Object e) => log.severe('Failed to open the note: $e', e),
+      );
+      if (coreInfo.readOnly) return true;
+      textBoxes.finish();
+      if (!await _waitUntilIdle()) return false;
+
+      _renameTimer?.cancel();
+      await _renameFileNow();
+
+      for (var attempt = 0; attempt < 3; attempt++) {
+        if (!await _waitUntilIdle()) return false;
+        await _inFlightSave;
+        if (!history.isCurrentStateSaved) {
+          // force a write, even if the save state says nothing has changed
+          if (savingState.value == .saved) savingState.value = .waitingToSave;
+          await saveToFile();
+        }
+        // checked again right before returning, with no await in between
+        if (history.isCurrentStateSaved && _inFlightSave == null && !_isBusy) {
+          return true;
+        }
+      }
+      return false;
+    } catch (e, st) {
+      log.severe('Failed to save before switching: $e', e, st);
+      return false;
+    }
+  }
+
+  Future<void> _saveToFileNow() async {
+    _syncPathFromTabs();
     switch (savingState.value) {
       case .saved:
         // avoid saving if nothing has changed
@@ -1200,6 +1329,7 @@ class EditorState extends State<Editor> {
         FileManager.removeUnusedAssets(filePath, numAssets: assets.length),
       ]);
       history.markAsSaved(savedChange);
+      _writtenOnce = true;
       if (history.isCurrentStateSaved) {
         savingState.value = .saved;
       } else if (mounted) {
@@ -1243,11 +1373,13 @@ class EditorState extends State<Editor> {
   }
 
   Future<void> _renameFileNow() async {
+    _syncPathFromTabs();
     final newName = filenameTextEditingController.text.trim();
     if (newName == coreInfo.fileName) return;
 
     if (_filenameFormKey.currentState?.validate() ??
         _validateFilenameTextField(newName) == null) {
+      final oldPath = coreInfo.filePath;
       coreInfo.filePath = await FileManager.moveFile(
         coreInfo.filePath + Editor.extension,
         newName.trim() + Editor.extension,
@@ -1257,6 +1389,7 @@ class EditorState extends State<Editor> {
         coreInfo.filePath.lastIndexOf(Editor.extension),
       );
       needsNaming = false;
+      widget.tabListener?.onNotePathChanged(oldPath, coreInfo.filePath);
     }
 
     final actualName = coreInfo.fileName;
@@ -1651,7 +1784,7 @@ class EditorState extends State<Editor> {
           page: coreInfo.pages[pageIndex],
           pageIndex: 0,
           textEditing: false,
-          coreInfo: EditorCoreInfo.placeholder,
+          coreInfo: _placeholderCoreInfo,
           currentStroke: null,
           currentStrokeDetectedShape: null,
           currentSelection: null,
@@ -1900,6 +2033,7 @@ class EditorState extends State<Editor> {
             ? null
             : AppBar(
                 toolbarHeight: kToolbarHeight,
+                bottom: widget.tabBar,
                 title: widget.customTitle != null
                     ? Text(widget.customTitle!)
                     : Form(
@@ -2329,7 +2463,11 @@ class EditorState extends State<Editor> {
 
   @override
   void dispose() {
-    unawaited(_cleanUpAsync());
+    _syncPathFromTabs();
+    widget.tabListener?.onNoteLeft(coreInfo.filePath, viewport);
+    final finalSave = _cleanUpAsync();
+    _finalSaves.add(finalSave);
+    unawaited(finalSave.whenComplete(() => _finalSaves.remove(finalSave)));
     textBoxes.dispose();
     _holdToEraseTimer?.cancel();
 
@@ -2355,14 +2493,30 @@ class EditorState extends State<Editor> {
     super.dispose();
   }
 
+  /// Saves what is left of this note after the editor was removed.
+  /// Never throws; a failed save is logged.
   Future<void> _cleanUpAsync() async {
     try {
+      await _initFuture.catchError((Object _) {});
       if (_renameTimer?.isActive ?? false) {
         _renameTimer!.cancel();
         await _renameFileNow();
         filenameTextEditingController.dispose();
       }
-      await saveToFile();
+      // a save that was already running may hold an older state, so save
+      // again until everything is written (bounded)
+      for (var attempt = 0; attempt < 3; attempt++) {
+        await _inFlightSave;
+        if (history.isCurrentStateSaved) break;
+        if (savingState.value == .saved) savingState.value = .waitingToSave;
+        await saveToFile();
+        if (history.isCurrentStateSaved) break;
+      }
+      if (!history.isCurrentStateSaved) {
+        log.severe('Failed to save note when leaving the editor');
+      }
+    } catch (e, st) {
+      log.severe('Failed to save note when leaving the editor: $e', e, st);
     } finally {
       coreInfo.dispose();
     }
