@@ -473,6 +473,21 @@ class EditorState extends State<Editor> {
           createPage(coreInfo.pages.indexOf(page));
         }
 
+      case (final HistoricReplace historic):
+        for (final stroke in historic.toRemove) {
+          coreInfo.pages[stroke.pageIndex].strokes.remove(stroke);
+        }
+        for (final insertion in historic.insertions) {
+          if (insertion.strokes.isEmpty) continue;
+          final pageIndex = insertion.strokes.first.pageIndex;
+          createPage(pageIndex);
+          final strokes = coreInfo.pages[pageIndex].strokes;
+          strokes.insertAll(
+            insertion.index.clamp(0, strokes.length),
+            insertion.strokes,
+          );
+        }
+
       case (final HistoricPageDelete historic):
         // make sure we already have a (blank/otherwise) page at this index
         createPage(historic.pageIndex - 1);
