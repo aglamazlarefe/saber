@@ -1,9 +1,11 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:saber/components/home/home_side_menu.dart';
 import 'package:saber/components/navbar/responsive_navbar.dart';
 import 'package:saber/components/settings/update_manager.dart';
 import 'package:saber/components/theming/dynamic_material_app.dart';
 import 'package:saber/pages/home/browse.dart';
+import 'package:saber/pages/home/favourites.dart';
 import 'package:saber/pages/home/recent_notes.dart';
 import 'package:saber/pages/home/settings.dart';
 import 'package:saber/pages/home/whiteboard.dart';
@@ -21,6 +23,9 @@ class HomePage extends StatefulWidget {
   static const browseSubpage = 'browse';
   static const whiteboardSubpage = 'whiteboard';
   static const settingsSubpage = 'settings';
+
+  /// Only in the side menu, so not one of [subpages].
+  static const favouritesSubpage = 'favourites';
   static const List<String> subpages = [
     recentSubpage,
     browseSubpage,
@@ -56,6 +61,7 @@ class _HomePageState extends State<HomePage> {
           HomePage.browseSubpage => BrowsePage(path: widget.path),
           HomePage.whiteboardSubpage => const Whiteboard(),
           HomePage.settingsSubpage => const SettingsPage(),
+          HomePage.favouritesSubpage => const FavouritesPage(),
           _ => const RecentPage(),
         },
       ),
@@ -71,7 +77,13 @@ class _HomePageState extends State<HomePage> {
     }
 
     return ResponsiveNavbar(
-      selectedIndex: HomePage.subpages.indexOf(widget.subpage),
+      // Favourites belong to the browse destination of the bottom navbar
+      selectedIndex: HomePage.subpages.indexOf(
+        widget.subpage == HomePage.favouritesSubpage
+            ? HomePage.browseSubpage
+            : widget.subpage,
+      ),
+      menuItem: HomeMenuItem.of(widget.subpage),
       body: body,
     );
   }

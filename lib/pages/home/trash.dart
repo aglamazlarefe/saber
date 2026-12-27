@@ -20,25 +20,6 @@ Future<void> showTrashError(BuildContext context, String message) => showDialog(
   ),
 );
 
-/// Opens [TrashPage]. Hidden while the trash is empty.
-class const TrashButton({super.key}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: TrashManager.changes,
-      builder: (context, _, _) {
-        if (!TrashManager.hasItems) return const SizedBox.shrink();
-        return IconButton(
-          tooltip: t.home.trash.title,
-          icon: const Icon(Icons.restore_from_trash),
-          onPressed: () => Navigator.of(context)
-              .push(MaterialPageRoute(builder: (context) => const TrashPage())),
-        );
-      },
-    );
-  }
-}
-
 /// Lists the deleted notes, which can be restored or deleted forever.
 class const TrashPage({super.key}) extends StatefulWidget {
   @override

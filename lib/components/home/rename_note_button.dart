@@ -8,6 +8,18 @@ import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/editor/editor.dart';
 
+Future<void> showRenameNoteDialog(
+  BuildContext context, {
+  required String existingPath,
+  required void Function() unselectNotes,
+}) => showDialog(
+  context: context,
+  builder: (context) => _RenameNoteDialog(
+    existingPath: existingPath,
+    unselectNotes: unselectNotes,
+  ),
+);
+
 class RenameNoteButton extends StatelessWidget {
   const new({
     super.key,
@@ -23,17 +35,11 @@ class RenameNoteButton extends StatelessWidget {
     return IconButton(
       padding: .zero,
       tooltip: t.home.renameNote.renameNote,
-      onPressed: () {
-        showDialog(
-          context: context,
-          builder: (BuildContext context) {
-            return _RenameNoteDialog(
-              existingPath: existingPath,
-              unselectNotes: unselectNotes,
-            );
-          },
-        );
-      },
+      onPressed: () => showRenameNoteDialog(
+        context,
+        existingPath: existingPath,
+        unselectNotes: unselectNotes,
+      ),
       icon: const Icon(Icons.edit_square),
     );
   }

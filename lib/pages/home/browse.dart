@@ -1,25 +1,13 @@
 import 'dart:async';
 
-import 'package:collapsible/collapsible.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
-import 'package:saber/components/home/delete_note_button.dart';
-import 'package:saber/components/home/export_note_button.dart';
-import 'package:saber/components/home/grid_folders.dart';
-import 'package:saber/components/home/home_layout_button.dart';
-import 'package:saber/components/home/masonry_files.dart';
-import 'package:saber/components/home/move_note_button.dart';
-import 'package:saber/components/home/new_note_button.dart';
 import 'package:saber/components/home/no_files.dart';
+import 'package:saber/components/home/notes_view.dart';
 import 'package:saber/components/home/path_components.dart';
-import 'package:saber/components/home/rename_note_button.dart';
-import 'package:saber/components/home/sort_button.dart';
-import 'package:saber/components/home/syncing_button.dart';
-import 'package:saber/components/theming/saber_theme.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
-import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/routes.dart';
 import 'package:saber/i18n/strings.g.dart';
@@ -41,8 +29,6 @@ class _BrowsePageState extends State<BrowsePage> {
 
   String? path;
 
-  final ValueNotifier<List<String>> selectedFiles = ValueNotifier([]);
-
   @override
   void initState() {
     path = widget.initialPath;
@@ -51,14 +37,22 @@ class _BrowsePageState extends State<BrowsePage> {
     fileWriteSubscription = FileManager.fileWriteStream.stream.listen(
       fileWriteListener,
     );
-    selectedFiles.addListener(_setState);
 
     super.initState();
   }
 
   @override
+  void didUpdateWidget(BrowsePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // e.g. "All notes" was chosen while inside a folder
+    if (widget.initialPath == oldWidget.initialPath) return;
+    if (widget.initialPath == path) return;
+    path = widget.initialPath;
+    findChildrenOfPath();
+  }
+
+  @override
   void dispose() {
-    selectedFiles.removeListener(_setState);
     fileWriteSubscription?.cancel();
     super.dispose();
   }
@@ -68,8 +62,6 @@ class _BrowsePageState extends State<BrowsePage> {
     if (!event.filePath.startsWith(path ?? '/')) return;
     findChildrenOfPath(fromFileListener: true);
   }
-
-  void _setState() => setState(() {});
 
   Future findChildrenOfPath({bool fromFileListener = false}) async {
     if (!mounted) return;
@@ -91,7 +83,6 @@ class _BrowsePageState extends State<BrowsePage> {
   }
 
   void onDirectoryTap(String folder) {
-    selectedFiles.value = [];
     if (folder == '..') {
       path = p.dirname(path ?? '/');
       if (path == '/') path = null;
@@ -103,7 +94,6 @@ class _BrowsePageState extends State<BrowsePage> {
   }
 
   void onPathComponentTap(String? newPath) {
-    selectedFiles.value = [];
     if (newPath == null || newPath.isEmpty || newPath == '/') {
       newPath = null;
     }
@@ -112,130 +102,26 @@ class _BrowsePageState extends State<BrowsePage> {
     findChildrenOfPath();
   }
 
-  Future<void> createFolder(String folderName) async {
-    final folderPath = '${path ?? ''}/$folderName';
-    await FileManager.createFolder(folderPath);
-    findChildrenOfPath();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
-    final platform = Theme.of(context).platform;
-    final crossAxisCount = MediaQuery.sizeOf(context).width ~/ 300 + 1;
-    useListenable(stows.homeLayout);
     useOnListenableChange(stows.browseSortMetric, findChildrenOfPath);
 
-    return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            collapsedHeight: kToolbarHeight,
-            expandedHeight: platform.isMaterialNative ? 200 - 8 : null,
-            pinned: true,
-            scrolledUnderElevation: 1,
-            flexibleSpace: FlexibleSpaceBar(
-              title: Text(
-                t.home.titles.browse,
-                style: TextStyle(color: colorScheme.onSurface),
-              ),
-              centerTitle: false,
-              titlePadding: const EdgeInsetsDirectional.only(
-                start: 16,
-                bottom: 8, // less than other pages for path components
-              ),
-            ),
-            actions: const [
-              BrowseSortButton(),
-              HomeLayoutButton(),
-              SyncingButton(),
-            ],
-          ),
-          SliverToBoxAdapter(
-            child: PathComponents(path, onPathComponentTap: onPathComponentTap),
-          ),
-          const SliverPadding(padding: .only(bottom: 16)),
-          GridFolders(
-            isAtRoot: path?.isEmpty ?? true,
-            crossAxisCount: crossAxisCount,
-            onTap: onDirectoryTap,
-            createFolder: createFolder,
-            doesFolderExist: (String folderName) {
-              return children?.directories.contains(folderName) ?? false;
-            },
-            renameFolder: (String oldName, String newName) async {
-              final oldPath = '${path ?? ''}/$oldName';
-              await FileManager.renameDirectory(oldPath, newName);
-              findChildrenOfPath();
-            },
-            isFolderEmpty: (String folderName) async {
-              final folderPath = '${path ?? ''}/$folderName';
-              final children = await FileManager.getChildrenOfDirectory(
-                folderPath,
-              );
-              return children?.isEmpty ?? true;
-            },
-            deleteFolder: (String folderName) async {
-              final folderPath = '${path ?? ''}/$folderName';
-              await TrashManager.trashDirectory(folderPath);
-              findChildrenOfPath();
-            },
-            folders: [
-              for (final directoryPath in children?.directories ?? const [])
-                directoryPath,
-            ],
-          ),
-          if (children == null) ...[
-            // loading
-          ] else if (children!.isEmpty) ...[
-            const SliverSafeArea(sliver: SliverToBoxAdapter(child: NoFiles())),
-          ] else ...[
-            SliverSafeArea(
-              top: false,
-              minimum: const .only(
-                top: 8,
-                // Allow space for the FloatingActionButton
-                bottom: 70,
-              ),
-              sliver: MasonryFiles(
-                crossAxisCount: crossAxisCount,
-                files: [
-                  for (final filePath in children?.files ?? const [])
-                    "${path ?? ""}/$filePath",
-                ],
-                selectedFiles: selectedFiles,
-              ),
-            ),
-          ],
-        ],
-      ),
-      floatingActionButton: NewNoteButton(
-        cupertino: platform.isCupertino,
-        path: path,
-      ),
-      persistentFooterButtons: selectedFiles.value.isEmpty
+    final isAtRoot = path?.isEmpty ?? true;
+    return NotesView(
+      menuItem: .allNotes,
+      title: isAtRoot ? t.home.library.allNotes : p.basename(path!),
+      folder: isAtRoot ? null : path,
+      header: isAtRoot
           ? null
-          : [
-              Collapsible(
-                axis: .vertical,
-                collapsed: selectedFiles.value.length != 1,
-                child: RenameNoteButton(
-                  existingPath: selectedFiles.value.isEmpty
-                      ? ''
-                      : selectedFiles.value.first,
-                  unselectNotes: () => selectedFiles.value = [],
-                ),
-              ),
-              MoveNoteButton(
-                filesToMove: selectedFiles.value,
-                unselectNotes: () => selectedFiles.value = [],
-              ),
-              DeleteNoteButton(
-                filesToDelete: selectedFiles.value,
-                unselectNotes: () => selectedFiles.value = [],
-              ),
-              ExportNoteButton(selectedFiles: selectedFiles.value),
-            ],
+          : PathComponents(path, onPathComponentTap: onPathComponentTap),
+      folders: children?.directories ?? const [],
+      files: children == null
+          ? null
+          : [for (final filePath in children!.files) "${path ?? ""}/$filePath"],
+      emptyChild: const NoFiles(),
+      onBack: isAtRoot ? null : () => onDirectoryTap('..'),
+      onFolderTap: onDirectoryTap,
+      onFoldersChanged: findChildrenOfPath,
     );
   }
 }

@@ -5,6 +5,20 @@ import 'package:saber/components/theming/adaptive_alert_dialog.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/home/trash.dart';
 
+Future<void> showDeleteFolderDialog(
+  BuildContext context, {
+  required String folderName,
+  required Future<void> Function(String) deleteFolder,
+  required Future<bool> Function(String) isFolderEmpty,
+}) => showDialog(
+  context: context,
+  builder: (context) => _DeleteFolderDialog(
+    folderName: folderName,
+    deleteFolder: deleteFolder,
+    isFolderEmpty: isFolderEmpty,
+  ),
+);
+
 class DeleteFolderButton extends StatelessWidget {
   const new({
     super.key,
@@ -22,16 +36,12 @@ class DeleteFolderButton extends StatelessWidget {
     return IconButton(
       padding: .zero,
       tooltip: t.home.deleteFolder.deleteFolder,
-      onPressed: () async {
-        await showDialog(
-          context: context,
-          builder: (context) => _DeleteFolderDialog(
-            folderName: folderName,
-            deleteFolder: deleteFolder,
-            isFolderEmpty: isFolderEmpty,
-          ),
-        );
-      },
+      onPressed: () => showDeleteFolderDialog(
+        context,
+        folderName: folderName,
+        deleteFolder: deleteFolder,
+        isFolderEmpty: isFolderEmpty,
+      ),
       icon: const Icon(Icons.delete),
     );
   }

@@ -5,10 +5,17 @@ import 'package:perfect_freehand/perfect_freehand.dart';
 import 'package:saber/components/canvas/_asset_cache.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
+import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/tools/select.dart';
 import 'package:sbn/has_size.dart';
 
+import 'utils/test_mock_channel_handlers.dart';
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setupMockPathProvider();
+  FlavorConfig.setup();
+
   group('Select tool', () {
     test('selects the right strokes', () async {
       final select = Select.currentSelect;

@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/routes.dart';
 import 'package:saber/main.dart';
+import 'package:saber/pages/home/browse.dart';
 import 'package:saber/pages/home/home.dart';
 
 void main() {
@@ -14,6 +16,8 @@ void main() {
         FlavorConfig.setup();
         stows.sentryConsent.value = .granted;
         stows.layoutSize.value = .phone;
+        BrowsePage.overrideChildren = DirectoryChildren(const [], const []);
+        addTearDown(() => BrowsePage.overrideChildren = null);
 
         final router = GoRouter(
           initialLocation: App.initialLocation,
@@ -43,7 +47,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
 
         expect(
-          [find.text('Welcome to Saber'), find.text('Logged out')],
+          [find.text('All notes'), find.text('Logged out')],
           [findsOneWidget, findsOneWidget],
         );
       });

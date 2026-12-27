@@ -20,6 +20,30 @@ home:
   create:
     newNote: Yeni not
     importNote: Notu içeri aktar
+  library:
+    myNotes: 'Notlarım'
+    allNotes: 'Tüm notlar'
+    recent: 'Son notlar'
+    favourites: 'Favoriler'
+    addFavourite: 'Favorilere ekle'
+    removeFavourite: 'Favorilerden çıkar'
+    noFavourites: 'Favori not yok'
+    search: 'Ara'
+    searchHint: 'Notları ada göre ara'
+    noResults: 'Eşleşen not yok'
+    more: 'Diğer seçenekler'
+    selectNotes: 'Not seç'
+    nSelected: '$n seçildi'
+    listView: 'Liste görünümü'
+    shelfView: 'Raf görünümü'
+    noteOptions: 'Not seçenekleri'
+    folderOptions: 'Klasör seçenekleri'
+    exportPdf: 'PDF olarak dışa aktar'
+    exportSba: 'Saber notu olarak dışa aktar'
+    importPdf: 'PDF içe aktar'
+    importWord: 'Word belgesi içe aktar'
+    importSaber: 'Saber notu içe aktar'
+    doubleTapHint: 'Hemen not oluşturmak için "+" işaretine çift dokunun'
   welcome: Saber'a hoş geldiniz
   invalidFormat: Seçtiğiniz dosya desteklenmiyor. Lütfen bir .sbn, .sbn2, .sba veya .pdf dosyası seçin.
   noFiles: Dosya yok

@@ -70,6 +70,7 @@ class _Translations$home$tr extends Translations$home$en {
 	@override late final _Translations$home$titles$tr titles = _Translations$home$titles$tr._(_root);
 	@override late final _Translations$home$tooltips$tr tooltips = _Translations$home$tooltips$tr._(_root);
 	@override late final _Translations$home$create$tr create = _Translations$home$create$tr._(_root);
+	@override late final _Translations$home$library$tr library = _Translations$home$library$tr._(_root);
 	@override String get welcome => 'Saber\'a hoş geldiniz';
 	@override String get invalidFormat => 'Seçtiğiniz dosya desteklenmiyor. Lütfen bir .sbn, .sbn2, .sba veya .pdf dosyası seçin.';
 	@override String get noFiles => 'Dosya yok';
@@ -307,6 +308,38 @@ class _Translations$home$create$tr extends Translations$home$create$en {
 	// Translations
 	@override String get newNote => 'Yeni not';
 	@override String get importNote => 'Notu içeri aktar';
+}
+
+// Path: home.library
+class _Translations$home$library$tr extends Translations$home$library$en {
+	_Translations$home$library$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get myNotes => 'Notlarım';
+	@override String get allNotes => 'Tüm notlar';
+	@override String get recent => 'Son notlar';
+	@override String get favourites => 'Favoriler';
+	@override String get addFavourite => 'Favorilere ekle';
+	@override String get removeFavourite => 'Favorilerden çıkar';
+	@override String get noFavourites => 'Favori not yok';
+	@override String get search => 'Ara';
+	@override String get searchHint => 'Notları ada göre ara';
+	@override String get noResults => 'Eşleşen not yok';
+	@override String get more => 'Diğer seçenekler';
+	@override String get selectNotes => 'Not seç';
+	@override String nSelected({required Object n}) => '${n} seçildi';
+	@override String get listView => 'Liste görünümü';
+	@override String get shelfView => 'Raf görünümü';
+	@override String get noteOptions => 'Not seçenekleri';
+	@override String get folderOptions => 'Klasör seçenekleri';
+	@override String get exportPdf => 'PDF olarak dışa aktar';
+	@override String get exportSba => 'Saber notu olarak dışa aktar';
+	@override String get importPdf => 'PDF içe aktar';
+	@override String get importWord => 'Word belgesi içe aktar';
+	@override String get importSaber => 'Saber notu içe aktar';
+	@override String get doubleTapHint => 'Hemen not oluşturmak için "+" işaretine çift dokunun';
 }
 
 // Path: home.newFolder
