@@ -46,6 +46,8 @@ class ToolbarIconButton extends StatelessWidget {
       padding: const WidgetStatePropertyAll(EdgeInsets.all(8)),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       minimumSize: const WidgetStatePropertyAll(Size.square(40)),
+      // the Yaru theme's maximum is smaller than the minimum above
+      maximumSize: const WidgetStatePropertyAll(Size.infinite),
       visualDensity: VisualDensity.standard,
     );
 

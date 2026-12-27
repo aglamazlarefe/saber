@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:saber/components/canvas/pencil_shader.dart';
 import 'package:saber/components/theming/dynamic_material_app.dart';
 import 'package:saber/components/toolbar/editor_menu_button.dart';
 import 'package:saber/components/toolbar/tool_card.dart';
@@ -26,7 +27,7 @@ void main() {
   FlavorConfig.setup();
 
   setUp(() async {
-    await FileManager.init();
+    await Future.wait([FileManager.init(), PencilShader.init()]);
     stows.editorToolbarAlignment.value =
         stows.editorToolbarAlignment.defaultValue;
     stows.lastEraserSize.value = stows.lastEraserSize.defaultValue;
