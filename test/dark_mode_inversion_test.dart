@@ -51,6 +51,21 @@ void main() {
     });
   });
 
+  test('dark theme keeps a white page and black ink by default', () {
+    expect(stows.editorAutoInvert.defaultValue, isFalse);
+    expect(isPageInverted(.dark, hasBackgroundImage: false), isFalse);
+    expect(isImageInverted(.dark, invertible: true), isFalse);
+
+    for (final penColor in [
+      stows.lastFountainPenColor,
+      stows.lastBallpointPenColor,
+      stows.lastPencilColor,
+      stows.lastShapePenColor,
+    ]) {
+      expect(penColor.defaultValue, 0xFF000000);
+    }
+  });
+
   test('old PDF page with `v: true` is not inverted by default', () {
     final image = EditorImage.fromJson(
       {
@@ -68,6 +83,10 @@ void main() {
     );
     expect(image.invertible, isTrue);
     expect(stows.editorInvertImports.defaultValue, isFalse);
+    stows.editorAutoInvert.value = true;
+    addTearDown(
+      () => stows.editorAutoInvert.value = stows.editorAutoInvert.defaultValue,
+    );
     expect(isImageInverted(.dark, invertible: image.invertible), isFalse);
     expect(isPageInverted(.dark, hasBackgroundImage: true), isFalse);
 

@@ -134,9 +134,13 @@ void main() {
         });
 
         testGoldens('(Dark)', (tester) async {
-          // The dark goldens include inverted images and PDFs
+          // The dark goldens include inverted pages, images and PDFs
+          stows.editorAutoInvert.value = true;
           stows.editorInvertImports.value = true;
-          addTearDown(() => stows.editorInvertImports.value = false);
+          addTearDown(() {
+            stows.editorAutoInvert.value = stows.editorAutoInvert.defaultValue;
+            stows.editorInvertImports.value = false;
+          });
 
           await tester.runAsync(
             () => _precacheImages(
@@ -238,7 +242,6 @@ void main() {
           // https://github.com/saber-notes/saber/issues/1877
           testGoldens('(Dark uninverted)', (tester) async {
             stows.editorAutoInvert.value = false;
-            addTearDown(() => stows.editorAutoInvert.value = true);
 
             await tester.runAsync(
               () => _precacheImages(

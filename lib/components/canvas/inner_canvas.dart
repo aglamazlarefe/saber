@@ -83,6 +83,16 @@ class _InnerCanvasState extends State<InnerCanvas> {
       invertColorScheme,
     );
 
+    // Quill takes the cursor, selection and checkbox colors from the theme
+    final quillTheme = invertColorScheme
+        ? theme.copyWith(
+            colorScheme: ColorScheme.light(
+              primary: primaryColor,
+              secondary: secondaryColor,
+            ),
+          )
+        : theme;
+
     final quillEditor = widget.coreInfo.pages.isNotEmpty
         ? QuillEditor(
             controller:
@@ -176,7 +186,16 @@ class _InnerCanvasState extends State<InnerCanvas> {
                   height: widget.height,
                   child: IgnorePointer(
                     ignoring: widget.coreInfo.readOnly || !widget.textEditing,
-                    child: quillEditor,
+                    child: Theme(
+                      data: quillTheme,
+                      // List bullets and numbers take the default text color
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(
+                          color: invertColorScheme ? Colors.black : null,
+                        ),
+                        child: quillEditor ?? const SizedBox(),
+                      ),
+                    ),
                   ),
                 ),
                 for (int i = 0; i < page.images.length; i++)
