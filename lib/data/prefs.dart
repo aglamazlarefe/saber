@@ -142,6 +142,13 @@ class Stows {
     true,
     volatile: !_isOnMainIsolate,
   );
+
+  /// Whether [editorAutoInvert] also applies to imported PDFs and images.
+  final editorInvertImports = PlainStow<bool>(
+    'editorInvertImports',
+    false,
+    volatile: !_isOnMainIsolate,
+  );
   final preferGreyscale = PlainStow(
     'preferGreyscale',
     false,

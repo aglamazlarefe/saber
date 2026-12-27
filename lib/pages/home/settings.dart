@@ -29,8 +29,10 @@ import 'package:saber/data/locales.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/routes.dart';
 import 'package:saber/data/sentry/sentry_init.dart';
+import 'package:saber/data/stylus_keys.dart';
 import 'package:saber/data/tools/shape_pen.dart';
 import 'package:saber/i18n/strings.g.dart';
+import 'package:saber/pages/pen_test.dart';
 import 'package:stow/stow.dart';
 
 class const SettingsPage({super.key}) extends StatefulWidget {
@@ -463,7 +465,29 @@ class _SettingsPageState extends State<SettingsPage> {
                     return b ? Icons.invert_colors_on : Icons.invert_colors_off;
                   },
                   pref: stows.editorAutoInvert,
+                  afterChange: (_) => setState(() {}),
                 ),
+                Collapsible(
+                  collapsed: !stows.editorAutoInvert.value,
+                  axis: .vertical,
+                  child: SettingsSwitch(
+                    title: t.settings.prefLabels.editorInvertImports,
+                    subtitle: t.settings.prefDescriptions.editorInvertImports,
+                    icon: Icons.picture_as_pdf,
+                    pref: stows.editorInvertImports,
+                  ),
+                ),
+                if (StylusKeys.isSupported)
+                  SettingsButton(
+                    title: t.settings.penTest.title,
+                    subtitle: t.settings.penTest.subtitle,
+                    icon: Icons.edit,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (context) => const PenTestPage(),
+                      ),
+                    ),
+                  ),
                 SettingsSwitch(
                   title: t.settings.prefLabels.editorPromptRename,
                   subtitle: t.settings.prefDescriptions.editorPromptRename,

@@ -143,6 +143,7 @@ class Translations$settings$en {
 		'Bottom',
 		'Left',
 	];
+	late final Translations$settings$penTest$en penTest = Translations$settings$penTest$en.internal(_root);
 	late final Translations$settings$reset$en reset = Translations$settings$reset$en.internal(_root);
 
 	/// en: 'Resync everything'
@@ -686,6 +687,9 @@ class Translations$settings$prefLabels$en {
 	/// en: 'Invert notes in dark mode'
 	String get editorAutoInvert => 'Invert notes in dark mode';
 
+	/// en: 'Also invert PDFs and images'
+	String get editorInvertImports => 'Also invert PDFs and images';
+
 	/// en: 'Prefer greyscale colors'
 	String get preferGreyscale => 'Prefer greyscale colors';
 
@@ -748,6 +752,9 @@ class Translations$settings$prefDescriptions$en {
 
 	/// en: 'For e-ink displays'
 	String get preferGreyscale => 'For e-ink displays';
+
+	/// en: 'When off, imported files keep their original colors'
+	String get editorInvertImports => 'When off, imported files keep their original colors';
 
 	/// en: 'Clears the whiteboard after you exit the app'
 	String get autoClearWhiteboardOnExit => 'Clears the whiteboard after you exit the app';
@@ -830,6 +837,27 @@ class Translations$settings$accentColorPicker$en {
 
 	/// en: 'Pick a color'
 	String get pickAColor => 'Pick a color';
+}
+
+// Path: settings.penTest
+class Translations$settings$penTest$en {
+	Translations$settings$penTest$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Pen test'
+	String get title => 'Pen test';
+
+	/// en: 'See the key codes sent by your pen'
+	String get subtitle => 'See the key codes sent by your pen';
+
+	/// en: 'Double tap your pen; every key event received appears below.'
+	String get instructions => 'Double tap your pen; every key event received appears below.';
+
+	/// en: 'Clear'
+	String get clear => 'Clear';
 }
 
 // Path: settings.reset

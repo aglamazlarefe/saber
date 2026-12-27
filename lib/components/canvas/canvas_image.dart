@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/canvas_image_dialog.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/components/theming/adaptive_alert_dialog.dart';
+import 'package:saber/data/editor/dark_mode_inversion.dart';
 import 'package:saber/data/extensions/change_notifier_extensions.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/i18n/strings.g.dart';
@@ -69,8 +70,6 @@ class _CanvasImageState extends State<CanvasImage> {
     }
   }
 
-  Brightness imageBrightness = .light;
-
   Rect panStartRect = .zero;
   Offset panStartPosition = .zero;
 
@@ -100,13 +99,12 @@ class _CanvasImageState extends State<CanvasImage> {
     useListenable(widget.image);
     if (widget.readOnly) active = false;
 
-    final currentBrightness = widget.image.invertible
-        ? Theme.brightnessOf(context)
-        : Brightness.light;
-
-    if (stows.editorAutoInvert.value && currentBrightness != imageBrightness) {
-      imageBrightness = currentBrightness;
-    }
+    useListenable(stows.editorAutoInvert);
+    useListenable(stows.editorInvertImports);
+    final invert = isImageInverted(
+      Theme.brightnessOf(context),
+      invertible: widget.image.invertible,
+    );
 
     final Widget unpositioned = IgnorePointer(
       ignoring: widget.readOnly,
@@ -197,7 +195,7 @@ class _CanvasImageState extends State<CanvasImage> {
                           context: context,
                           overrideBoxFit: widget.overrideBoxFit,
                           isBackground: widget.isBackground,
-                          invert: imageBrightness == .dark,
+                          invert: invert,
                         ),
                       ),
                     ),

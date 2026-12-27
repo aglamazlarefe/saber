@@ -112,6 +112,7 @@ settings:
     editorToolbarAlignment: Editör araç çubuğunun yerleşimi
     editorToolbarShowInFullscreen: Editör araç kutusunu tam ekranda göster
     editorAutoInvert: Karanlık temada notların rengini tersine çevir
+    editorInvertImports: PDF ve resimlerin rengini de tersine çevir
     preferGreyscale: Gri tonlamayı tercih et
     maxImageSize: Maksimum görsel boyutu
     autoClearWhiteboardOnExit: Uygulamadan çıkıldığında beyaz tahtayı temizle
@@ -131,6 +132,7 @@ settings:
     hyperlegibleFont: Atkinson Hyperlegible, görme sorunu yaşayanların okumasını kolaylaştıran bir fonttur
     allowInsecureConnections: (Önerilmez) Saber'ın kendinden imzalı/güvensiz sertifika kullanan sunuculara bağlanmasına izin verir
     preferGreyscale: E-mürekkep ekranlar için
+    editorInvertImports: Kapalıyken içe aktarılan dosyalar özgün renklerinde kalır
     autoClearWhiteboardOnExit: Diğer cihazlarınıza senkronize edilmeye devam edecek
     disableEraserAfterUse: Silgiyi kullandıktan sonra otomatik olarak kaleme geçer
     maxImageSize: Bundan daha büyük görseller sıkıştırılacak
@@ -166,6 +168,11 @@ settings:
   - Sağ
   - Aşağı
   - Sol
+  penTest:
+    title: Kalem testi
+    subtitle: Kalemin gönderdiği tuş kodlarını gör
+    instructions: Kalemine iki kez dokun; alınan her tuş olayı aşağıda görünür.
+    clear: Temizle
   reset:
     title: Ayarı sıfırlamak istiyor musunuz?
     button: Sıfırla

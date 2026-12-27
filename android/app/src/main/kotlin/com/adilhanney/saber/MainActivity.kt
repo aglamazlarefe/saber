@@ -1,12 +1,54 @@
 package com.adilhanney.saber
 
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 
 class MainActivity: FlutterActivity() {
+    private var stylusChannel: MethodChannel? = null
+    private var reportAllKeys = false
+    private val doubleTapFilter = DuplicateKeyFilter()
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        stylusChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.adilhanney.saber/stylus_keys"
+        ).apply {
+            setMethodCallHandler { call, result ->
+                if (call.method == "setTestMode") {
+                    reportAllKeys = call.arguments == true
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
+        }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (reportAllKeys) {
+            stylusChannel?.invokeMethod("keyEvent", mapOf(
+                "keyCode" to event.keyCode,
+                "action" to event.action,
+                "source" to event.source
+            ))
+        }
+
+        if (event.keyCode != STYLUS_DOUBLE_TAP_KEY_CODE) return super.dispatchKeyEvent(event)
+
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0
+            && doubleTapFilter.accept(event.eventTime)) {
+            stylusChannel?.invokeMethod("doubleTap", null)
+        }
+        return true
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         if (intent.getIntExtra("org.chromium.chrome.extra.TASK_ID", -1) == this.taskId) {
             this.finish()
@@ -19,5 +61,10 @@ class MainActivity: FlutterActivity() {
 
         val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
         windowInsetsController.isAppearanceLightNavigationBars = true
+    }
+
+    companion object {
+        /** Reported for an M-Pencil double tap on Huawei MatePad. */
+        private const val STYLUS_DOUBLE_TAP_KEY_CODE = 718
     }
 }

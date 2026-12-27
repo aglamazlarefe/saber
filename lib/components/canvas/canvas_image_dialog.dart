@@ -8,8 +8,8 @@ import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/components/theming/adaptive_icon.dart';
 import 'package:saber/components/theming/adaptive_switch.dart';
 import 'package:saber/components/theming/saber_theme.dart';
+import 'package:saber/data/editor/dark_mode_inversion.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
-import 'package:saber/data/prefs.dart';
 import 'package:saber/i18n/strings.g.dart';
 
 class CanvasImageDialog extends StatefulWidget {
@@ -46,14 +46,16 @@ class _CanvasImageDialogState extends State<CanvasImageDialog> {
   @override
   Widget build(BuildContext context) {
     final platform = Theme.of(context).platform;
+    // Whether the invertible switch currently has a visible effect
+    final canInvert = isImageInverted(.dark, invertible: true);
     final children = <Widget>[
       MergeSemantics(
         child: _CanvasImageDialogItem(
-          onTap: stows.editorAutoInvert.value ? setInvertible : null,
+          onTap: canInvert ? setInvertible : null,
           title: t.editor.imageOptions.invertible,
           child: AdaptiveSwitch(
             value: widget.image.invertible,
-            onChanged: stows.editorAutoInvert.value ? setInvertible : null,
+            onChanged: canInvert ? setInvertible : null,
             thumbIcon: WidgetStateProperty.all(
               widget.image.invertible
                   ? const Icon(Icons.invert_colors)

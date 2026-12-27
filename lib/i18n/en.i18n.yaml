@@ -112,6 +112,7 @@ settings:
     editorToolbarAlignment: Toolbar position
     editorToolbarShowInFullscreen: Show the toolbar in fullscreen mode
     editorAutoInvert: Invert notes in dark mode
+    editorInvertImports: Also invert PDFs and images
     preferGreyscale: Prefer greyscale colors
     maxImageSize: Maximum image size
     autoClearWhiteboardOnExit: Auto-clear the whiteboard
@@ -131,6 +132,7 @@ settings:
     hyperlegibleFont: Increases legibility for users with low vision
     allowInsecureConnections: (Not recommended) Allow Saber to connect to servers with self-signed/untrusted certificates
     preferGreyscale: For e-ink displays
+    editorInvertImports: When off, imported files keep their original colors
     autoClearWhiteboardOnExit: Clears the whiteboard after you exit the app
     disableEraserAfterUse: Automatically switches back to the pen after using the eraser
     maxImageSize: Larger images will be compressed
@@ -166,6 +168,11 @@ settings:
   - Right
   - Bottom
   - Left
+  penTest:
+    title: Pen test
+    subtitle: See the key codes sent by your pen
+    instructions: Double tap your pen; every key event received appears below.
+    clear: Clear
   reset:
     title: Reset this setting?
     button: Reset

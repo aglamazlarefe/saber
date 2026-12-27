@@ -134,6 +134,10 @@ void main() {
         });
 
         testGoldens('(Dark)', (tester) async {
+          // The dark goldens include inverted images and PDFs
+          stows.editorInvertImports.value = true;
+          addTearDown(() => stows.editorInvertImports.value = false);
+
           await tester.runAsync(
             () => _precacheImages(
               context: tester.binding.rootElement!,

@@ -33,6 +33,7 @@ class Toolbar extends StatefulWidget {
   const new({
     super.key,
     required this.readOnly,
+    required this.invert,
     required this.setTool,
     required this.currentTool,
     required this.setColor,
@@ -54,6 +55,9 @@ class Toolbar extends StatefulWidget {
   });
 
   final bool readOnly;
+
+  /// Whether the current page is color inverted.
+  final bool invert;
 
   final ValueChanged<Tool> setTool;
   final Tool currentTool;
@@ -82,13 +86,13 @@ class Toolbar extends StatefulWidget {
   final Future Function(BuildContext)? exportAsPng;
 
   @override
-  State<Toolbar> createState() => _ToolbarState();
+  State<Toolbar> createState() => ToolbarState();
 
   static const _buttonPaddingHorizontal = EdgeInsets.symmetric(horizontal: 6);
   static const _buttonPaddingVertical = EdgeInsets.symmetric(vertical: 6);
 }
 
-class _ToolbarState extends State<Toolbar> {
+class ToolbarState extends State<Toolbar> {
   ValueNotifier<bool> showExportOptions = ValueNotifier(false);
   ValueNotifier<bool> showColorOptions = ValueNotifier(false);
   ValueNotifier<ToolOptions> toolOptionsType = ValueNotifier(ToolOptions.hide);
@@ -175,9 +179,6 @@ class _ToolbarState extends State<Toolbar> {
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
 
-    final brightness = Theme.brightnessOf(context);
-    final invert = stows.editorAutoInvert.value && brightness == .dark;
-
     final isToolbarVertical =
         stows.editorToolbarAlignment.value == .left ||
         stows.editorToolbarAlignment.value == .right;
@@ -261,7 +262,7 @@ class _ToolbarState extends State<Toolbar> {
           axis: isToolbarVertical ? .vertical : .horizontal,
           setColor: widget.setColor,
           currentColor: currentColor,
-          invert: invert,
+          invert: widget.invert,
         ),
       ),
       ValueListenableBuilder(
@@ -395,7 +396,7 @@ class _ToolbarState extends State<Toolbar> {
                         height: 18,
                         decoration: BoxDecoration(
                           color: currentColor
-                              .withInversion(invert)
+                              .withInversion(widget.invert)
                               .withValues(alpha: 1),
                           shape: .circle,
                           border: Border.all(

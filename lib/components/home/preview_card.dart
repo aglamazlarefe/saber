@@ -7,6 +7,8 @@ import 'package:saber/components/canvas/inner_canvas.dart';
 import 'package:saber/components/canvas/invert_widget.dart';
 import 'package:saber/components/home/sync_indicator.dart';
 import 'package:saber/data/constants.dart';
+import 'package:saber/data/editor/dark_mode_inversion.dart';
+import 'package:saber/data/editor/first_page_background.dart';
 import 'package:saber/data/extensions/color_extensions.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/is_this_a_test.dart';
@@ -98,7 +100,14 @@ class _PreviewCardState extends State<PreviewCard> {
     final transitionDuration = Duration(
       milliseconds: disableAnimations ? 0 : 300,
     );
-    final invert = theme.brightness == .dark && stows.editorAutoInvert.value;
+    bool isInverted() => isPageInverted(
+      theme.brightness,
+      // Only read the file if it affects the result
+      hasBackgroundImage:
+          theme.brightness == .dark &&
+          !stows.editorInvertImports.value &&
+          thumbnail.hasBackgroundImage(widget.filePath),
+    );
 
     final borderWidth = MediaQuery.highContrastOf(context)
         ? kSaberBorderWidthAccessible
@@ -121,9 +130,12 @@ class _PreviewCardState extends State<PreviewCard> {
                     top: kSaberCardRadius,
                     left: borderWidth,
                     right: borderWidth,
-                    child: ColoredBox(
-                      color: InnerCanvas.defaultBackgroundColor.withInversion(
-                        invert,
+                    child: ListenableBuilder(
+                      listenable: thumbnail,
+                      builder: (context, _) => ColoredBox(
+                        color: InnerCanvas.defaultBackgroundColor.withInversion(
+                          isInverted(),
+                        ),
                       ),
                     ),
                   ),
@@ -153,7 +165,7 @@ class _PreviewCardState extends State<PreviewCard> {
                               ),
                             ),
                             child: InvertWidget(
-                              invert: invert,
+                              invert: isInverted(),
                               child: thumbnail.doesImageExist
                                   ? Image(
                                       image: thumbnail.image!,
@@ -280,7 +292,17 @@ class _ThumbnailState extends ChangeNotifier {
   var updateCount = 0;
   ImageProvider? _image;
 
+  bool? _hasBackgroundImage;
+
+  /// Whether the previewed page has a background image,
+  /// cached until the next [markAsChanged].
+  bool hasBackgroundImage(String filePath) =>
+      _hasBackgroundImage ??= firstPageHasBackgroundImage(
+        FileManager.getFile('$filePath${Editor.extension}'),
+      );
+
   void markAsChanged() {
+    _hasBackgroundImage = null;
     ++updateCount;
     notifyListeners();
   }

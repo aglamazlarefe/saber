@@ -116,6 +116,7 @@ class _Translations$settings$tr extends Translations$settings$en {
 		'Aşağı',
 		'Sol',
 	];
+	@override late final _Translations$settings$penTest$tr penTest = _Translations$settings$penTest$tr._(_root);
 	@override late final _Translations$settings$reset$tr reset = _Translations$settings$reset$tr._(_root);
 	@override String get resyncEverything => 'Her şeyi yeniden senkronize et';
 	@override String get openDataDir => 'Saber klasörünü aç';
@@ -446,6 +447,7 @@ class _Translations$settings$prefLabels$tr extends Translations$settings$prefLab
 	@override String get editorToolbarAlignment => 'Editör araç çubuğunun yerleşimi';
 	@override String get editorToolbarShowInFullscreen => 'Editör araç kutusunu tam ekranda göster';
 	@override String get editorAutoInvert => 'Karanlık temada notların rengini tersine çevir';
+	@override String get editorInvertImports => 'PDF ve resimlerin rengini de tersine çevir';
 	@override String get preferGreyscale => 'Gri tonlamayı tercih et';
 	@override String get maxImageSize => 'Maksimum görsel boyutu';
 	@override String get autoClearWhiteboardOnExit => 'Uygulamadan çıkıldığında beyaz tahtayı temizle';
@@ -473,6 +475,7 @@ class _Translations$settings$prefDescriptions$tr extends Translations$settings$p
 	@override String get hyperlegibleFont => 'Atkinson Hyperlegible, görme sorunu yaşayanların okumasını kolaylaştıran bir fonttur';
 	@override String get allowInsecureConnections => '(Önerilmez) Saber\'ın kendinden imzalı/güvensiz sertifika kullanan sunuculara bağlanmasına izin verir';
 	@override String get preferGreyscale => 'E-mürekkep ekranlar için';
+	@override String get editorInvertImports => 'Kapalıyken içe aktarılan dosyalar özgün renklerinde kalır';
 	@override String get autoClearWhiteboardOnExit => 'Diğer cihazlarınıza senkronize edilmeye devam edecek';
 	@override String get disableEraserAfterUse => 'Silgiyi kullandıktan sonra otomatik olarak kaleme geçer';
 	@override String get maxImageSize => 'Bundan daha büyük görseller sıkıştırılacak';
@@ -519,6 +522,19 @@ class _Translations$settings$accentColorPicker$tr extends Translations$settings$
 
 	// Translations
 	@override String get pickAColor => 'Bir renk seçin';
+}
+
+// Path: settings.penTest
+class _Translations$settings$penTest$tr extends Translations$settings$penTest$en {
+	_Translations$settings$penTest$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Kalem testi';
+	@override String get subtitle => 'Kalemin gönderdiği tuş kodlarını gör';
+	@override String get instructions => 'Kalemine iki kez dokun; alınan her tuş olayı aşağıda görünür.';
+	@override String get clear => 'Temizle';
 }
 
 // Path: settings.reset

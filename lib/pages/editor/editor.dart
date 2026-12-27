@@ -8,6 +8,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart' as flutter_quill;
 import 'package:keybinder/keybinder.dart';
@@ -30,6 +31,7 @@ import 'package:saber/components/theming/saber_theme.dart';
 import 'package:saber/components/toolbar/editor_bottom_sheet.dart';
 import 'package:saber/components/toolbar/editor_page_manager.dart';
 import 'package:saber/components/toolbar/toolbar.dart';
+import 'package:saber/data/editor/dark_mode_inversion.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
 import 'package:saber/data/editor/editor_history.dart';
@@ -39,6 +41,7 @@ import 'package:saber/data/extensions/matrix4_extensions.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
+import 'package:saber/data/stylus_keys.dart';
 import 'package:saber/data/tools/_tool.dart';
 import 'package:saber/data/tools/eraser.dart';
 import 'package:saber/data/tools/highlighter.dart';
@@ -180,9 +183,55 @@ class EditorState extends State<Editor> {
   /// If we add customized button bindings, we may have to separate this again.
   var stylusButtonWasPressed = false;
 
+  final _toolbarKey = GlobalKey<ToolbarState>();
+  StreamSubscription<void>? _doubleTapSubscription;
+  var _isDrawing = false;
+
+  /// The value of [_isCurrentPageInverted] in the last build.
+  var _builtInverted = false;
+
+  bool get _isCurrentPageInverted {
+    final brightness = Theme.brightnessOf(context);
+    if (!isPageInverted(brightness, hasBackgroundImage: false)) return false;
+
+    final pages = coreInfo.pages;
+    if (pages.isEmpty) return true;
+    final pageIndex = _canvasGestureDetectorKey.currentState == null
+        ? 0
+        : currentPageIndex.clamp(0, pages.length - 1);
+    return isPageInverted(
+      brightness,
+      hasBackgroundImage: pages[pageIndex].backgroundImage != null,
+    );
+  }
+
+  /// Rebuilds the toolbar when scrolling between inverted and
+  /// uninverted pages.
+  void _onScroll() {
+    if (!mounted) return;
+    if (SchedulerBinding.instance.schedulerPhase == .persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => _onScroll());
+    } else if (_isCurrentPageInverted != _builtInverted) {
+      setState(() {});
+    }
+  }
+
+  void _onStylusDoubleTap() {
+    if (!mounted || coreInfo.readOnly || _isDrawing) return;
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+
+    // The initial tool doesn't go through the [currentTool] setter
+    if (currentTool is! Eraser) _lastNonEraserTool = currentTool;
+    _toolbarKey.currentState?.toggleEraser();
+  }
+
   @override
   void initState() {
     DynamicMaterialApp.addFullscreenListener(_setState);
+    _transformationController.addListener(_onScroll);
+    _doubleTapSubscription = StylusKeys.doubleTaps.listen(
+      (_) => _onStylusDoubleTap(),
+    );
 
     _initAsync();
     _assignKeybindings();
@@ -562,6 +611,7 @@ class EditorState extends State<Editor> {
   static const changePageThreshold = 50.0;
 
   void onDrawStart(ScaleStartDetails details) {
+    _isDrawing = true;
     final page = coreInfo.pages[dragPageIndex!];
     final position = page.renderBox!.globalToLocal(details.focalPoint);
     history.canRedo = false;
@@ -759,6 +809,7 @@ class EditorState extends State<Editor> {
   }
 
   void onDrawEnd(ScaleEndDetails details) {
+    _isDrawing = false;
     if (dragPageIndex == null) {
       return;
     }
@@ -1487,7 +1538,9 @@ class EditorState extends State<Editor> {
       child: SafeArea(
         bottom: stows.editorToolbarAlignment.value != .up,
         child: Toolbar(
+          key: _toolbarKey,
           readOnly: coreInfo.readOnly,
+          invert: _builtInverted = _isCurrentPageInverted,
           setTool: (tool) {
             if (tool is Eraser && currentTool is Eraser) {
               // setTool(Eraser) is a special case to toggle the eraser on/off
@@ -1807,8 +1860,7 @@ class EditorState extends State<Editor> {
   }
 
   Widget bottomSheet(BuildContext context) {
-    final Brightness brightness = Theme.brightnessOf(context);
-    final invert = stows.editorAutoInvert.value && brightness == .dark;
+    final invert = _isCurrentPageInverted;
     final int currentPageIndex = this.currentPageIndex;
 
     return EditorBottomSheet(
@@ -2095,6 +2147,8 @@ class EditorState extends State<Editor> {
     unawaited(_cleanUpAsync());
 
     DynamicMaterialApp.removeFullscreenListener(_setState);
+    _transformationController.removeListener(_onScroll);
+    _doubleTapSubscription?.cancel();
 
     _delayedSaveTimer?.cancel();
     _watchServerTimer?.cancel();

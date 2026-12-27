@@ -7,9 +7,9 @@ import 'package:saber/components/canvas/_canvas_painter.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/canvas_image.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
+import 'package:saber/data/editor/dark_mode_inversion.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/extensions/color_extensions.dart';
-import 'package:saber/data/prefs.dart';
 import 'package:saber/data/tools/select.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:sbn/canvas_background_pattern.dart';
@@ -63,23 +63,25 @@ class _InnerCanvasState extends State<InnerCanvas> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final brightness = theme.brightness;
-    final invert = stows.editorAutoInvert.value && brightness == .dark;
-    final invertColorScheme =
-        !stows.editorAutoInvert.value && brightness == .dark;
-
     final Color backgroundColor =
         widget.coreInfo.backgroundColor ?? InnerCanvas.defaultBackgroundColor;
-
-    final primaryColor = colorScheme.primary.withInversion(invertColorScheme);
-    final secondaryColor = colorScheme.secondary.withInversion(
-      invertColorScheme,
-    );
 
     if (widget.coreInfo.pages.isEmpty) {
       return SizedBox(width: widget.width, height: widget.height);
     }
 
     final page = widget.coreInfo.pages[widget.pageIndex];
+
+    final invert = isPageInverted(
+      brightness,
+      hasBackgroundImage: page.backgroundImage != null,
+    );
+    // Theme colors are made for dark pages, so undo that on light pages
+    final invertColorScheme = brightness == .dark && !invert;
+    final primaryColor = colorScheme.primary.withInversion(invertColorScheme);
+    final secondaryColor = colorScheme.secondary.withInversion(
+      invertColorScheme,
+    );
 
     final quillEditor = widget.coreInfo.pages.isNotEmpty
         ? QuillEditor(
@@ -88,7 +90,7 @@ class _InnerCanvasState extends State<InnerCanvas> {
             config: QuillEditorConfig(
               customStyles: SaberQuillStyles.get(
                 invert: invert,
-                secondary: colorScheme.secondary,
+                secondary: secondaryColor,
                 lineHeight: widget.coreInfo.lineHeight,
               ),
               scrollable: false,
