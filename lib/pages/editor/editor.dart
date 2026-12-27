@@ -2348,6 +2348,8 @@ class EditorState extends State<Editor> {
     stows.lastBallpointPenOptions.notifyListeners();
     stows.lastHighlighterOptions.notifyListeners();
     stows.lastPencilOptions.notifyListeners();
+    stows.lastBrushPenOptions.notifyListeners();
+    stows.lastFeltTipPenOptions.notifyListeners();
     stows.lastShapePenOptions.notifyListeners();
 
     super.dispose();
