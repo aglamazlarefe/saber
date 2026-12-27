@@ -10,6 +10,53 @@ import 'package:saber/data/editor/editor_exporter.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/i18n/strings.g.dart';
 
+/// Saves or shares the notes as PDF or SBA files.
+Future<void> exportNotes(
+  BuildContext context,
+  List<String> notePaths, {
+  required bool exportPdf,
+}) async {
+  final files = <ArchiveFile>[];
+  for (final filePath in notePaths) {
+    final coreInfo = await EditorCoreInfo.loadFromFilePath(filePath);
+    if (!context.mounted) return;
+
+    final fileNameWithoutExtension = coreInfo.filePath.substring(
+      coreInfo.filePath.lastIndexOf('/') + 1,
+    );
+
+    if (exportPdf) {
+      final pdfDoc = await EditorExporter.generatePdf(coreInfo, context);
+      final pdfBytes = await pdfDoc.save();
+      files.add(
+        ArchiveFile('$fileNameWithoutExtension.pdf', pdfBytes.length, pdfBytes),
+      );
+    } else {
+      final sba = await coreInfo.saveToSba(currentPageIndex: null);
+      files.add(ArchiveFile('$fileNameWithoutExtension.sba', sba.length, sba));
+    }
+  }
+
+  if (!context.mounted) return;
+  if (notePaths.length == 1) {
+    await FileManager.exportFile(
+      files.single.name,
+      files.single.content,
+      context: context,
+    );
+  } else if (notePaths.length > 1) {
+    final archive = Archive();
+    for (final archiveFile in files) {
+      archive.addFile(archiveFile);
+    }
+    await FileManager.exportFile(
+      '${files.first.name}.zip',
+      Uint8List.fromList(ZipEncoder().encode(archive)),
+      context: context,
+    );
+  }
+}
+
 class ExportNoteButton extends StatefulWidget {
   const new({super.key, required this.selectedFiles});
 
@@ -25,54 +72,8 @@ class _ExportNoteButtonState extends State<ExportNoteButton> {
 
   Future exportFile(List<String> selectedFiles, bool exportPdf) async {
     setState(() => _currentlyExporting = true);
-
-    final files = <ArchiveFile>[];
-    for (final filePath in selectedFiles) {
-      final coreInfo = await EditorCoreInfo.loadFromFilePath(filePath);
-      if (!mounted) break;
-
-      final fileNameWithoutExtension = coreInfo.filePath.substring(
-        coreInfo.filePath.lastIndexOf('/') + 1,
-      );
-
-      if (exportPdf) {
-        final pdfDoc = await EditorExporter.generatePdf(coreInfo, context);
-        final pdfBytes = await pdfDoc.save();
-        files.add(
-          ArchiveFile(
-            '$fileNameWithoutExtension.pdf',
-            pdfBytes.length,
-            pdfBytes,
-          ),
-        );
-      } else {
-        final sba = await coreInfo.saveToSba(currentPageIndex: null);
-        files.add(
-          ArchiveFile('$fileNameWithoutExtension.sba', sba.length, sba),
-        );
-      }
-    }
-
-    if (!mounted) return;
-    if (selectedFiles.length == 1) {
-      await FileManager.exportFile(
-        files.single.name,
-        files.single.content,
-        context: context,
-      );
-    } else if (selectedFiles.length > 1) {
-      final archive = Archive();
-      for (final archiveFile in files) {
-        archive.addFile(archiveFile);
-      }
-      await FileManager.exportFile(
-        '${files.first.name}.zip',
-        Uint8List.fromList(ZipEncoder().encode(archive)),
-        context: context,
-      );
-    }
-
-    setState(() => _currentlyExporting = false);
+    await exportNotes(context, selectedFiles, exportPdf: exportPdf);
+    if (mounted) setState(() => _currentlyExporting = false);
   }
 
   @override

@@ -78,6 +78,7 @@ class Translations$home$en {
 	late final Translations$home$titles$en titles = Translations$home$titles$en.internal(_root);
 	late final Translations$home$tooltips$en tooltips = Translations$home$tooltips$en.internal(_root);
 	late final Translations$home$create$en create = Translations$home$create$en.internal(_root);
+	late final Translations$home$library$en library = Translations$home$library$en.internal(_root);
 
 	/// en: 'Welcome to Saber'
 	String get welcome => 'Welcome to Saber';
@@ -444,6 +445,84 @@ class Translations$home$create$en {
 
 	/// en: 'Import note'
 	String get importNote => 'Import note';
+}
+
+// Path: home.library
+class Translations$home$library$en {
+	Translations$home$library$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'My notes'
+	String get myNotes => 'My notes';
+
+	/// en: 'All notes'
+	String get allNotes => 'All notes';
+
+	/// en: 'Recent notes'
+	String get recent => 'Recent notes';
+
+	/// en: 'Favourites'
+	String get favourites => 'Favourites';
+
+	/// en: 'Add to favourites'
+	String get addFavourite => 'Add to favourites';
+
+	/// en: 'Remove from favourites'
+	String get removeFavourite => 'Remove from favourites';
+
+	/// en: 'There are no favourite notes'
+	String get noFavourites => 'There are no favourite notes';
+
+	/// en: 'Search'
+	String get search => 'Search';
+
+	/// en: 'Search notes by name'
+	String get searchHint => 'Search notes by name';
+
+	/// en: 'No matching notes'
+	String get noResults => 'No matching notes';
+
+	/// en: 'More options'
+	String get more => 'More options';
+
+	/// en: 'Select notes'
+	String get selectNotes => 'Select notes';
+
+	/// en: '$n selected'
+	String nSelected({required Object n}) => '${n} selected';
+
+	/// en: 'List view'
+	String get listView => 'List view';
+
+	/// en: 'Shelf view'
+	String get shelfView => 'Shelf view';
+
+	/// en: 'Note options'
+	String get noteOptions => 'Note options';
+
+	/// en: 'Folder options'
+	String get folderOptions => 'Folder options';
+
+	/// en: 'Export as PDF'
+	String get exportPdf => 'Export as PDF';
+
+	/// en: 'Export as Saber note'
+	String get exportSba => 'Export as Saber note';
+
+	/// en: 'Import PDF'
+	String get importPdf => 'Import PDF';
+
+	/// en: 'Import Word document'
+	String get importWord => 'Import Word document';
+
+	/// en: 'Import Saber note'
+	String get importSaber => 'Import Saber note';
+
+	/// en: 'Double-tap "+" to create a note right away'
+	String get doubleTapHint => 'Double-tap "+" to create a note right away';
 }
 
 // Path: home.newFolder

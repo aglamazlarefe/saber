@@ -6,6 +6,18 @@ import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/home/trash.dart';
 
+Future<void> showDeleteNoteDialog(
+  BuildContext context, {
+  required List<String> filesToDelete,
+  required void Function() unselectNotes,
+}) => showDialog(
+  context: context,
+  builder: (context) => _DeleteNoteDialog(
+    filesToDelete: filesToDelete,
+    unselectNotes: unselectNotes,
+  ),
+);
+
 class DeleteNoteButton extends StatelessWidget {
   const new({
     super.key,
@@ -21,15 +33,11 @@ class DeleteNoteButton extends StatelessWidget {
     return IconButton(
       padding: EdgeInsets.zero,
       tooltip: t.home.deleteNote,
-      onPressed: () async {
-        await showDialog(
-          context: context,
-          builder: (context) => _DeleteNoteDialog(
-            filesToDelete: filesToDelete,
-            unselectNotes: unselectNotes,
-          ),
-        );
-      },
+      onPressed: () => showDeleteNoteDialog(
+        context,
+        filesToDelete: filesToDelete,
+        unselectNotes: unselectNotes,
+      ),
       icon: const Icon(Icons.delete),
     );
   }

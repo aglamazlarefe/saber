@@ -20,6 +20,30 @@ home:
   create:
     newNote: New note
     importNote: Import note
+  library:
+    myNotes: 'My notes'
+    allNotes: 'All notes'
+    recent: 'Recent notes'
+    favourites: 'Favourites'
+    addFavourite: 'Add to favourites'
+    removeFavourite: 'Remove from favourites'
+    noFavourites: 'There are no favourite notes'
+    search: 'Search'
+    searchHint: 'Search notes by name'
+    noResults: 'No matching notes'
+    more: 'More options'
+    selectNotes: 'Select notes'
+    nSelected: '$n selected'
+    listView: 'List view'
+    shelfView: 'Shelf view'
+    noteOptions: 'Note options'
+    folderOptions: 'Folder options'
+    exportPdf: 'Export as PDF'
+    exportSba: 'Export as Saber note'
+    importPdf: 'Import PDF'
+    importWord: 'Import Word document'
+    importSaber: 'Import Saber note'
+    doubleTapHint: 'Double-tap "+" to create a note right away'
   welcome: Welcome to Saber
   invalidFormat: The file you selected is not supported. Please select an sbn, sbn2, sba, or pdf file.
   noFiles: No files found

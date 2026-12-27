@@ -2,10 +2,9 @@ import 'dart:async';
 
 import 'package:animations/animations.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/inner_canvas.dart';
-import 'package:saber/components/canvas/invert_widget.dart';
 import 'package:saber/components/home/sync_indicator.dart';
+import 'package:saber/components/home/thumbnail_image.dart';
 import 'package:saber/data/constants.dart';
 import 'package:saber/data/editor/dark_mode_inversion.dart';
 import 'package:saber/data/editor/first_page_background.dart';
@@ -23,12 +22,16 @@ class PreviewCard extends StatefulWidget {
     required this.toggleSelection,
     required this.selected,
     required this.isAnythingSelected,
+    required this.layout,
   }) : super(key: ValueKey('PreviewCard$filePath'));
 
   final String filePath;
   final bool selected;
   final bool isAnythingSelected;
   final void Function(String, bool) toggleSelection;
+
+  /// Arranges the thumbnail with the note's details.
+  final Widget Function(BuildContext context, Widget thumbnail) layout;
 
   @override
   State<PreviewCard> createState() => _PreviewCardState();
@@ -46,6 +49,12 @@ class _PreviewCardState extends State<PreviewCard> {
 
     expanded.value = widget.selected;
     super.initState();
+  }
+
+  @override
+  void didUpdateWidget(PreviewCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    expanded.value = widget.selected;
   }
 
   @override
@@ -109,125 +118,84 @@ class _PreviewCardState extends State<PreviewCard> {
           thumbnail.hasBackgroundImage(widget.filePath),
     );
 
-    final borderWidth = MediaQuery.highContrastOf(context)
-        ? kSaberBorderWidthAccessible
-        : kSaberBorderWidthInaccessible;
+    Widget buildImage(BoxFit fit) {
+      final invert = isInverted();
+      return ThumbnailImage(
+        image: thumbnail.image!,
+        invert: invert,
+        pageImages: invert ? thumbnail.pageImages(widget.filePath) : null,
+        fit: fit,
+      );
+    }
+
+    final selectionOverlay = Positioned.fill(
+      left: -1,
+      top: -1,
+      right: -1,
+      bottom: -1,
+      child: ValueListenableBuilder(
+        valueListenable: expanded,
+        builder: (context, expanded, child) => AnimatedOpacity(
+          opacity: expanded ? 1 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: IgnorePointer(ignoring: !expanded, child: child!),
+        ),
+        child: GestureDetector(
+          onTap: _toggleCardSelection,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: .topCenter,
+                end: .bottomCenter,
+                colors: [
+                  colorScheme.surface.withValues(alpha: 0.2),
+                  colorScheme.surface.withValues(alpha: 0.8),
+                  colorScheme.surface.withValues(alpha: 1),
+                ],
+              ),
+            ),
+            child: ColoredBox(
+              color: colorScheme.primary.withValues(alpha: 0.05),
+              child: Center(
+                child: Icon(Icons.check_circle, color: colorScheme.primary),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
 
     final Widget card = MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
+        behavior: .opaque,
         onTap: widget.isAnythingSelected ? _toggleCardSelection : null,
         onSecondaryTap: _toggleCardSelection,
         onLongPress: _toggleCardSelection,
-        child: Column(
-          mainAxisSize: stows.homeLayout.value.fillVertical ? .max : .min,
-          children: [
-            Flexible(
-              fit: stows.homeLayout.value.fillVertical ? .tight : .loose,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    top: kSaberCardRadius,
-                    left: borderWidth,
-                    right: borderWidth,
-                    child: ListenableBuilder(
-                      listenable: thumbnail,
-                      builder: (context, _) => ColoredBox(
-                        color: InnerCanvas.defaultBackgroundColor.withInversion(
-                          isInverted(),
-                        ),
-                      ),
-                    ),
+        child: widget.layout(
+          context,
+          Stack(
+            fit: .expand,
+            children: [
+              ListenableBuilder(
+                listenable: thumbnail,
+                builder: (context, _) => ColoredBox(
+                  color: InnerCanvas.defaultBackgroundColor.withInversion(
+                    isInverted(),
                   ),
-                  ListenableBuilder(
-                    listenable: thumbnail,
-                    builder: (context, _) => AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 300),
-                      child: ConstrainedBox(
-                        key: ValueKey(thumbnail.updateCount),
-                        constraints: const BoxConstraints(
-                          minWidth: double.infinity,
-                          minHeight: 100,
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.only(
-                            top: borderWidth,
-                            left: borderWidth,
-                            right: borderWidth,
-                          ),
-                          child: ClipRRect(
-                            borderRadius: .only(
-                              topLeft: .circular(
-                                kSaberCardRadius - borderWidth,
-                              ),
-                              topRight: .circular(
-                                kSaberCardRadius - borderWidth,
-                              ),
-                            ),
-                            child: InvertWidget(
-                              invert: isInverted(),
-                              child: thumbnail.doesImageExist
-                                  ? Image(
-                                      image: thumbnail.image!,
-                                      alignment: .topCenter,
-                                      fit: .cover,
-                                    )
-                                  : const _FallbackThumbnail(),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned.fill(
-                    left: -1,
-                    top: -1,
-                    right: -1,
-                    bottom: -1,
-                    child: ValueListenableBuilder(
-                      valueListenable: expanded,
-                      builder: (context, expanded, child) => AnimatedOpacity(
-                        opacity: expanded ? 1 : 0,
-                        duration: const Duration(milliseconds: 200),
-                        child: IgnorePointer(
-                          ignoring: !expanded,
-                          child: child!,
-                        ),
-                      ),
-                      child: GestureDetector(
-                        onTap: _toggleCardSelection,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: .topCenter,
-                              end: .bottomCenter,
-                              colors: [
-                                colorScheme.surface.withValues(alpha: 0.2),
-                                colorScheme.surface.withValues(alpha: 0.8),
-                                colorScheme.surface.withValues(alpha: 1),
-                              ],
-                            ),
-                          ),
-                          child: ColoredBox(
-                            color: colorScheme.primary.withValues(alpha: 0.05),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SyncIndicator(filePath: widget.filePath),
-                ],
+                  // fitWidth shows short previews at the top of the page
+                  child: thumbnail.doesImageExist
+                      ? KeyedSubtree(
+                          key: ValueKey(thumbnail.updateCount),
+                          child: buildImage(.fitWidth),
+                        )
+                      : const _CoverThumbnail(),
+                ),
               ),
-            ),
-            Padding(
-              padding: const .all(8),
-              child: Text(
-                widget.filePath.substring(widget.filePath.lastIndexOf('/') + 1),
-                maxLines: 2,
-                overflow: .ellipsis,
-              ),
-            ),
-          ],
+              selectionOverlay,
+              SyncIndicator(filePath: widget.filePath),
+            ],
+          ),
         ),
       ),
     );
@@ -238,14 +206,8 @@ class _PreviewCardState extends State<PreviewCard> {
         return OpenContainer(
           clipBehavior: Clip.none,
           closedColor: colorScheme.surface,
-          closedShape: RoundedRectangleBorder(
-            side: BorderSide(
-              color: expanded
-                  ? colorScheme.primary
-                  : colorScheme.onSurface.withValues(alpha: 0.12),
-              width: borderWidth,
-            ),
-            borderRadius: const .all(.circular(kSaberCardRadius)),
+          closedShape: const RoundedRectangleBorder(
+            borderRadius: .all(.circular(kSaberCardRadius)),
           ),
           closedElevation: 0,
           closedBuilder: (context, action) => card,
@@ -269,19 +231,24 @@ class _PreviewCardState extends State<PreviewCard> {
   }
 }
 
-class const _FallbackThumbnail() extends StatelessWidget {
+class const _CoverThumbnail() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: InnerCanvas.defaultBackgroundColor,
+    final colorScheme = ColorScheme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: .topLeft,
+          end: .bottomRight,
+          colors: [colorScheme.primaryContainer, colorScheme.tertiaryContainer],
+        ),
+      ),
       child: Center(
-        child: Text(
-          t.home.noPreviewAvailable,
-          style: TextTheme.of(context).bodyMedium?.copyWith(
-            color: Stroke.defaultColor.withValues(alpha: 0.7),
-            fontStyle: FontStyle.italic,
-          ),
-          textAlign: .center,
+        child: Icon(
+          Icons.edit_note,
+          size: 32,
+          color: colorScheme.onPrimaryContainer,
+          semanticLabel: t.home.noPreviewAvailable,
         ),
       ),
     );
@@ -301,8 +268,23 @@ class _ThumbnailState extends ChangeNotifier {
         FileManager.getFile('$filePath${Editor.extension}'),
       );
 
+  FirstPageImages? _pageImages;
+  var _readPageImages = false;
+
+  /// The images on the previewed page, cached like [hasBackgroundImage].
+  FirstPageImages? pageImages(String filePath) {
+    if (!_readPageImages) {
+      _readPageImages = true;
+      _pageImages = readFirstPageImages(
+        FileManager.getFile('$filePath${Editor.extension}'),
+      );
+    }
+    return _pageImages;
+  }
+
   void markAsChanged() {
     _hasBackgroundImage = null;
+    _readPageImages = false;
     ++updateCount;
     notifyListeners();
   }

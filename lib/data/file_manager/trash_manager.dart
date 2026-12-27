@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
+import 'package:saber/data/file_manager/favourites.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
@@ -407,6 +408,9 @@ class TrashManager {
     }
 
     if (moved.isEmpty) return;
+    for (var i = 0; i < groups.length; ++i) {
+      Favourites.onTrashed(ids[i], groups[i].last);
+    }
     stows.recentFiles.value.removeWhere(moved.contains);
     stows.recentFiles.notifyListeners();
     for (final path in moved) {
@@ -424,6 +428,18 @@ class TrashManager {
     } catch (e) {
       log.warning('Failed to check the trash: $e');
       return false;
+    }
+  }
+
+  /// The number of items in the trash.
+  static int get itemCount {
+    try {
+      return _itemIds()
+          .where((id) => _fileNames(_filesDir(id)).isNotEmpty)
+          .length;
+    } catch (e) {
+      log.warning('Failed to check the trash: $e');
+      return 0;
     }
   }
 
@@ -555,6 +571,7 @@ class TrashManager {
       syncer.uploader.enqueueRel(target);
     }
     stows.fileSyncAlreadyDeleted.notifyListeners();
+    Favourites.onRestored(id, targets[fileNames.last]!);
     changes.value++;
     return targets[fileNames.last];
   });
@@ -577,6 +594,7 @@ class TrashManager {
     // Guard against deleting anything outside of an item folder
     if (!_itemIds().contains(id)) return;
     await _itemDir(id).delete(recursive: true);
+    Favourites.onTrashItemDeleted(id);
   }
 
   /// How long ago [item] was deleted, or null if that can't be trusted.

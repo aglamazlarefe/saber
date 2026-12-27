@@ -322,7 +322,7 @@ class Stows {
 
   final homeLayout = PlainStow(
     'homeLayout',
-    HomeLayout.masonryGrid,
+    HomeLayout.shelf,
     codec: HomeLayout.codec,
     volatile: !_isOnMainIsolate,
   );
@@ -330,6 +330,18 @@ class Stows {
     'browseSortMetric',
     SortMetric.nameAToZ,
     codec: SortMetric.codec,
+    volatile: !_isOnMainIsolate,
+  );
+  final favouriteNotes = PlainStow(
+    'favouriteNotes',
+    <String>[],
+    volatile: !_isOnMainIsolate,
+  );
+
+  /// Ids of trash items which were favourites.
+  final trashedFavourites = PlainStow(
+    'trashedFavourites',
+    <String>[],
     volatile: !_isOnMainIsolate,
   );
   final recentFiles = PlainStow(

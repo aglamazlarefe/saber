@@ -13,6 +13,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:saber/components/home/sort_button.dart';
+import 'package:saber/data/file_manager/favourites.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
@@ -458,6 +459,7 @@ class FileManager {
     if (alsoUpload) syncer.uploader.enqueueRel(filePath);
 
     _removeReferences(filePath);
+    Favourites.onFileDeleted(filePath);
     broadcastFileWrite(FileOperationType.delete, filePath);
 
     if (alsoDeleteAssets && !assetFileRegex.hasMatch(filePath)) {
@@ -922,6 +924,8 @@ class FileManager {
   }
 
   static Future _renameReferences(String fromPath, String toPath) async {
+    Favourites.onFileRenamed(fromPath, toPath);
+
     // rename file in recently accessed
     bool replaced = false;
     for (int i = 0; i < stows.recentFiles.value.length; i++) {

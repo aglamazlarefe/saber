@@ -5,6 +5,20 @@ import 'package:saber/components/theming/adaptive_text_field.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/i18n/strings.g.dart';
 
+Future<void> showRenameFolderDialog(
+  BuildContext context, {
+  required String folderName,
+  required bool Function(String) doesFolderExist,
+  required Future<void> Function(String newName) renameFolder,
+}) => showDialog(
+  context: context,
+  builder: (context) => _RenameFolderDialog(
+    folderName: folderName,
+    doesFolderExist: doesFolderExist,
+    renameFolder: renameFolder,
+  ),
+);
+
 class RenameFolderButton extends StatelessWidget {
   const new({
     super.key,
@@ -22,18 +36,12 @@ class RenameFolderButton extends StatelessWidget {
     return IconButton(
       padding: .zero,
       tooltip: t.home.renameFolder.renameFolder,
-      onPressed: () {
-        showDialog(
-          context: context,
-          builder: (BuildContext context) {
-            return _RenameFolderDialog(
-              folderName: folderName,
-              doesFolderExist: doesFolderExist,
-              renameFolder: renameFolder,
-            );
-          },
-        );
-      },
+      onPressed: () => showRenameFolderDialog(
+        context,
+        folderName: folderName,
+        doesFolderExist: doesFolderExist,
+        renameFolder: renameFolder,
+      ),
       icon: const Icon(Icons.edit_square),
     );
   }

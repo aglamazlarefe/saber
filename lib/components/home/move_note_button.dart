@@ -7,6 +7,16 @@ import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/editor/editor.dart';
 
+Future<void> showMoveNoteDialog(
+  BuildContext context, {
+  required List<String> filesToMove,
+  required void Function() unselectNotes,
+}) => showDialog(
+  context: context,
+  builder: (context) =>
+      _MoveNoteDialog(filesToMove: filesToMove, unselectNotes: unselectNotes),
+);
+
 class MoveNoteButton extends StatelessWidget {
   const new({
     super.key,
@@ -22,17 +32,11 @@ class MoveNoteButton extends StatelessWidget {
     return IconButton(
       padding: .zero,
       tooltip: t.home.moveNote.moveNote,
-      onPressed: () {
-        showDialog(
-          context: context,
-          builder: (BuildContext context) {
-            return _MoveNoteDialog(
-              filesToMove: filesToMove,
-              unselectNotes: unselectNotes,
-            );
-          },
-        );
-      },
+      onPressed: () => showMoveNoteDialog(
+        context,
+        filesToMove: filesToMove,
+        unselectNotes: unselectNotes,
+      ),
       icon: const Icon(Icons.drive_file_move),
     );
   }

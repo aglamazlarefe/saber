@@ -6,16 +6,16 @@ import 'package:saber/data/prefs.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:stow_codecs/stow_codecs.dart';
 
-class const BrowseSortButton({super.key}) extends HookWidget {
-  void _openDialog(BuildContext context) async {
-    final selection = await showDialog<SortMetric>(
-      context: context,
-      builder: (context) => _SortDialog(selected: stows.browseSortMetric.value),
-    );
-    if (selection == null) return;
-    stows.browseSortMetric.value = selection;
-  }
+Future<void> showSortDialog(BuildContext context) async {
+  final selection = await showDialog<SortMetric>(
+    context: context,
+    builder: (context) => _SortDialog(selected: stows.browseSortMetric.value),
+  );
+  if (selection == null) return;
+  stows.browseSortMetric.value = selection;
+}
 
+class const BrowseSortButton({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final sortMetric = useValueListenable(stows.browseSortMetric);
@@ -25,7 +25,7 @@ class const BrowseSortButton({super.key}) extends HookWidget {
         minWidth: kMinInteractiveDimension,
         minHeight: kMinInteractiveDimension,
       ),
-      onPressed: () => _openDialog(context),
+      onPressed: () => showSortDialog(context),
       icon: sortMetric.icon,
     );
   }

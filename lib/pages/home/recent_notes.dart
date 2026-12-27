@@ -1,27 +1,16 @@
 import 'dart:async';
 
-import 'package:collapsible/collapsible.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:saber/components/home/delete_note_button.dart';
-import 'package:saber/components/home/export_note_button.dart';
-import 'package:saber/components/home/home_layout_button.dart';
-import 'package:saber/components/home/masonry_files.dart';
-import 'package:saber/components/home/move_note_button.dart';
-import 'package:saber/components/home/new_note_button.dart';
-import 'package:saber/components/home/rename_note_button.dart';
-import 'package:saber/components/home/syncing_button.dart';
+import 'package:saber/components/home/notes_view.dart';
 import 'package:saber/components/home/welcome.dart';
-import 'package:saber/components/theming/saber_theme.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/routes.dart';
 import 'package:saber/i18n/strings.g.dart';
-import 'package:saber/pages/home/trash.dart';
 
-class const RecentPage({super.key}) extends StatefulHookWidget {
+class const RecentPage({super.key}) extends StatefulWidget {
   @override
   State<RecentPage> createState() => _RecentPageState();
 }
@@ -29,8 +18,6 @@ class const RecentPage({super.key}) extends StatefulHookWidget {
 class _RecentPageState extends State<RecentPage> {
   final List<String> filePaths = [];
   var failed = false;
-
-  final ValueNotifier<List<String>> selectedFiles = ValueNotifier([]);
 
   final log = Logger('RecentPage');
 
@@ -68,7 +55,6 @@ class _RecentPageState extends State<RecentPage> {
     fileWriteSubscription = FileManager.fileWriteStream.stream.listen(
       fileWriteListener,
     );
-    selectedFiles.addListener(_setState);
 
     super.initState();
     moveIncorrectlyImportedFiles();
@@ -76,7 +62,6 @@ class _RecentPageState extends State<RecentPage> {
 
   @override
   void dispose() {
-    selectedFiles.removeListener(_setState);
     fileWriteSubscription?.cancel();
     super.dispose();
   }
@@ -85,8 +70,6 @@ class _RecentPageState extends State<RecentPage> {
   void fileWriteListener(FileOperation event) {
     findRecentlyAccessedNotes(fromFileListener: true);
   }
-
-  void _setState() => setState(() {});
 
   Future findRecentlyAccessedNotes({bool fromFileListener = false}) async {
     if (!mounted) return;
@@ -111,80 +94,12 @@ class _RecentPageState extends State<RecentPage> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
-    final platform = Theme.of(context).platform;
-    final crossAxisCount = MediaQuery.sizeOf(context).width ~/ 300 + 1;
-    useListenable(stows.homeLayout);
-
-    return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const .only(bottom: 8),
-            sliver: SliverAppBar(
-              collapsedHeight: kToolbarHeight,
-              expandedHeight: platform.isMaterialNative ? 200 : null,
-              pinned: true,
-              scrolledUnderElevation: 1,
-              flexibleSpace: FlexibleSpaceBar(
-                title: Text(
-                  t.home.titles.home,
-                  style: TextStyle(color: colorScheme.onSurface),
-                ),
-                centerTitle: false,
-                titlePadding: const EdgeInsetsDirectional.only(
-                  start: 16,
-                  bottom: 16,
-                ),
-              ),
-              actions: const [
-                TrashButton(),
-                HomeLayoutButton(),
-                SyncingButton(),
-              ],
-            ),
-          ),
-          if (failed) ...[
-            const SliverSafeArea(sliver: SliverToBoxAdapter(child: Welcome())),
-          ] else ...[
-            SliverSafeArea(
-              minimum: const .only(
-                // Allow space for the FloatingActionButton
-                bottom: 70,
-              ),
-              sliver: MasonryFiles(
-                crossAxisCount: crossAxisCount,
-                files: [for (final filePath in filePaths) filePath],
-                selectedFiles: selectedFiles,
-              ),
-            ),
-          ],
-        ],
-      ),
-      floatingActionButton: NewNoteButton(cupertino: platform.isCupertino),
-      persistentFooterButtons: selectedFiles.value.isEmpty
-          ? null
-          : [
-              Collapsible(
-                axis: .vertical,
-                collapsed: selectedFiles.value.length != 1,
-                child: RenameNoteButton(
-                  existingPath: selectedFiles.value.isEmpty
-                      ? ''
-                      : selectedFiles.value.first,
-                  unselectNotes: () => selectedFiles.value = [],
-                ),
-              ),
-              MoveNoteButton(
-                filesToMove: selectedFiles.value,
-                unselectNotes: () => selectedFiles.value = [],
-              ),
-              DeleteNoteButton(
-                filesToDelete: selectedFiles.value,
-                unselectNotes: () => selectedFiles.value = [],
-              ),
-              ExportNoteButton(selectedFiles: selectedFiles.value),
-            ],
+    return NotesView(
+      menuItem: .recent,
+      title: t.home.titles.home,
+      files: [...filePaths],
+      canSort: false,
+      emptyChild: failed ? const Welcome() : null,
     );
   }
 }
