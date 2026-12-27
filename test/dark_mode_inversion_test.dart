@@ -8,11 +8,16 @@ import 'package:saber/components/canvas/_asset_cache.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/data/editor/dark_mode_inversion.dart';
 import 'package:saber/data/editor/first_page_background.dart';
+import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/prefs.dart';
 
 import 'utils/test_mock_channel_handlers.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setupMockPathProvider();
+  FlavorConfig.setup();
+
   group('shouldInvertPage', () {
     bool invert({
       Brightness brightness = .dark,
