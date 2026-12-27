@@ -12,6 +12,7 @@ import 'package:path/path.dart' as p;
 import 'package:saber/components/canvas/_asset_cache.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
+import 'package:saber/data/editor/note_colors.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/flavor_config.dart';
@@ -74,6 +75,9 @@ class EditorCoreInfo {
 
   /// Stores the current page index so that it can be restored when the file is reloaded.
   int? initialPageIndex;
+
+  /// The pen colors and recent colors last used in this note.
+  var colors = NoteColors();
 
   static final placeholder =
       EditorCoreInfo._(
@@ -194,6 +198,7 @@ class EditorCoreInfo {
         initialPageIndex: json['c'] as int?,
         assetCache: assetCache,
       )
+      ..colors = NoteColors.fromJson(json['col'])
       .._migrateOldStrokesAndImages(
         fileVersion: fileVersion,
         strokesJson: json['s'] as List?,
@@ -482,6 +487,7 @@ class EditorCoreInfo {
       'lt': lineThickness,
       'z': pages.map((EditorPage page) => page.toJson(assets)).toList(),
       'c': initialPageIndex,
+      'col': ?colors.toJson(),
     };
 
     return (json, assets);
@@ -555,6 +561,6 @@ class EditorCoreInfo {
       pages: pages ?? this.pages,
       initialPageIndex: initialPageIndex,
       assetCache: assetCache,
-    );
+    )..colors = colors;
   }
 }

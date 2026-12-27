@@ -14,7 +14,7 @@ class Pencil extends Pen {
         icon: pencilIcon,
         options: stows.lastPencilOptions.value,
         pressureEnabled: true,
-        color: Color(stows.lastPencilColor.value),
+        color: Colors.black,
         toolId: .pencil,
       );
 

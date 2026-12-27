@@ -165,6 +165,15 @@ class EditorState extends State<Editor> {
     stows.lastTool.value = tool.toolId;
   }
 
+  /// The pens are shared between editors,
+  /// so give them this note's colors before they're shown or drawn with.
+  void _applyNoteColors() => coreInfo.colors.applyTo([
+    currentTool,
+    Pen.currentPen,
+    Pencil.currentPencil,
+    Highlighter.currentHighlighter,
+  ]);
+
   ValueNotifier<SavingState> savingState = ValueNotifier(SavingState.saved);
   Timer? _delayedSaveTimer;
   Timer? _watchServerTimer;
@@ -617,6 +626,7 @@ class EditorState extends State<Editor> {
     final page = coreInfo.pages[dragPageIndex!];
     final position = page.renderBox!.globalToLocal(details.focalPoint);
     history.canRedo = false;
+    _applyNoteColors();
 
     if (currentTool is Pen) {
       (currentTool as Pen).onDragStart(
@@ -1498,6 +1508,8 @@ class EditorState extends State<Editor> {
 
   @override
   Widget build(BuildContext context) {
+    _applyNoteColors();
+
     final colorScheme = ColorScheme.of(context);
     final platform = Theme.of(context).platform;
     final isToolbarVertical =
@@ -1644,16 +1656,19 @@ class EditorState extends State<Editor> {
               autosaveAfterDelay();
             });
           },
+          recentColors: coreInfo.colors.recent,
           setColor: (color) {
+            // e.g. the placeholder shared by editors that are still loading
+            if (coreInfo.readOnly) return;
             setState(() {
-              stows.recentColors.save(color);
+              coreInfo.colors.recent.save(color);
 
-              if (currentTool is Highlighter) {
-                (currentTool as Highlighter).color = color.withAlpha(
-                  Highlighter.alpha,
-                );
-              } else if (currentTool is Pen) {
-                (currentTool as Pen).color = color;
+              if (currentTool is Pen) {
+                final pen = currentTool as Pen;
+                pen.color = pen is Highlighter
+                    ? color.withAlpha(Highlighter.alpha)
+                    : color;
+                coreInfo.colors.pens[pen.toolId] = pen.color;
               } else if (currentTool is Select) {
                 // Changes color of selected strokes
                 final select = currentTool as Select;

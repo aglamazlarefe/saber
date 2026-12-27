@@ -33,7 +33,7 @@ class Pen extends Tool {
       icon = fountainPenIcon,
       options = stows.lastFountainPenOptions.value,
       pressureEnabled = true,
-      color = Color(stows.lastFountainPenColor.value),
+      color = Colors.black,
       toolId = .fountainPen;
 
   new ballpointPen()
@@ -44,7 +44,7 @@ class Pen extends Tool {
       icon = ballpointPenIcon,
       options = stows.lastBallpointPenOptions.value,
       pressureEnabled = false,
-      color = Color(stows.lastBallpointPenColor.value),
+      color = Colors.black,
       toolId = .ballpointPen;
 
   final String name;

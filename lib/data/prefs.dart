@@ -9,11 +9,9 @@ import 'package:saber/components/home/home_layout_button.dart';
 import 'package:saber/components/home/sort_button.dart';
 import 'package:saber/components/navbar/responsive_navbar.dart';
 import 'package:saber/data/codecs/base64_codec.dart';
-import 'package:saber/data/editor/recent_colors.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/quota.dart';
 import 'package:saber/data/sentry/sentry_consent.dart';
-import 'package:saber/data/tools/highlighter.dart';
 import 'package:saber/data/tools/pen.dart';
 import 'package:sbn/canvas_background_pattern.dart';
 import 'package:sbn/tool_id.dart';
@@ -28,12 +26,6 @@ var _isOnMainIsolate = false;
 final stows = Stows();
 
 class Stows {
-  new() {
-    recentColors.maxLength.addListener(() {
-      recentColors.truncate(recentColors.maxLength.value);
-    });
-  }
-
   /// Call this before [runApp] to set [_isOnMainIsolate] to true.
   static void markAsOnMainIsolate() {
     _isOnMainIsolate = true;
@@ -212,23 +204,15 @@ class Stows {
     volatile: !_isOnMainIsolate,
   );
 
-  final recentColors = RecentColors(
-    chronological: PlainStow(
-      'recentColorsChronological',
-      <String>[],
-      volatile: !_isOnMainIsolate,
-    ),
-    positioned: PlainStow(
-      'recentColorsPositioned',
-      <String>[],
-      volatile: !_isOnMainIsolate,
-    ),
-    dontSavePresets: PlainStow(
-      'dontSavePresetColors',
-      false,
-      volatile: !_isOnMainIsolate,
-    ),
-    maxLength: PlainStow('recentColorsLength', 5, volatile: !_isOnMainIsolate),
+  final dontSavePresetColors = PlainStow(
+    'dontSavePresetColors',
+    false,
+    volatile: !_isOnMainIsolate,
+  );
+  final recentColorsLength = PlainStow(
+    'recentColorsLength',
+    5,
+    volatile: !_isOnMainIsolate,
   );
 
   final pinnedColors = PlainStow(
@@ -273,31 +257,6 @@ class Stows {
         'lastShapePenProperties',
         Pen.shapePenOptions,
         fromJson: _strokeOptionsFromJson,
-        volatile: !_isOnMainIsolate,
-      );
-  final lastFountainPenColor = PlainStow(
-        'lastFountainPenColor',
-        Colors.black.toARGB32(),
-        volatile: !_isOnMainIsolate,
-      ),
-      lastBallpointPenColor = PlainStow(
-        'lastBallpointPenColor',
-        Colors.black.toARGB32(),
-        volatile: !_isOnMainIsolate,
-      ),
-      lastHighlighterColor = PlainStow(
-        'lastHighlighterColor',
-        Colors.yellow.withAlpha(Highlighter.alpha).toARGB32(),
-        volatile: !_isOnMainIsolate,
-      ),
-      lastPencilColor = PlainStow(
-        'lastPencilColor',
-        Colors.black.toARGB32(),
-        volatile: !_isOnMainIsolate,
-      ),
-      lastShapePenColor = PlainStow(
-        'lastShapePenColor',
-        Colors.black.toARGB32(),
         volatile: !_isOnMainIsolate,
       );
   final lastBackgroundPattern = PlainStow(

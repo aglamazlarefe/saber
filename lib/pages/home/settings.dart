@@ -505,12 +505,12 @@ class _SettingsPageState extends State<SettingsPage> {
                 SettingsSwitch(
                   title: t.settings.prefLabels.recentColorsDontSavePresets,
                   icon: Icons.palette,
-                  pref: stows.recentColors.dontSavePresets,
+                  pref: stows.dontSavePresetColors,
                 ),
                 SettingsSelection(
                   title: t.settings.prefLabels.recentColorsLength,
                   icon: Icons.history,
-                  pref: stows.recentColors.maxLength,
+                  pref: stows.recentColorsLength,
                   options: const [
                     ToggleButtonsOption(5, Text('5')),
                     ToggleButtonsOption(10, Text('10')),

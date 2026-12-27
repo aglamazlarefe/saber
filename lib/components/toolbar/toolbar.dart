@@ -18,6 +18,7 @@ import 'package:saber/components/toolbar/selection_bar.dart';
 import 'package:saber/components/toolbar/size_picker.dart';
 import 'package:saber/components/toolbar/toolbar_button.dart';
 import 'package:saber/data/editor/page.dart';
+import 'package:saber/data/editor/recent_colors.dart';
 import 'package:saber/data/extensions/color_extensions.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/tools/_tool.dart';
@@ -37,6 +38,7 @@ class Toolbar extends StatefulWidget {
     required this.setTool,
     required this.currentTool,
     required this.setColor,
+    required this.recentColors,
     required this.quillFocus,
     required this.textEditing,
     required this.toggleTextEditing,
@@ -62,6 +64,7 @@ class Toolbar extends StatefulWidget {
   final ValueChanged<Tool> setTool;
   final Tool currentTool;
   final ValueChanged<Color> setColor;
+  final RecentColors recentColors;
 
   final ValueNotifier<QuillStruct?> quillFocus;
   final bool textEditing;
@@ -262,6 +265,7 @@ class ToolbarState extends State<Toolbar> {
           axis: isToolbarVertical ? .vertical : .horizontal,
           setColor: widget.setColor,
           currentColor: currentColor,
+          recentColors: widget.recentColors,
           invert: widget.invert,
         ),
       ),

@@ -21,7 +21,7 @@ class ShapePen extends Pen {
         icon: shapePenIcon,
         options: stows.lastShapePenOptions.value,
         pressureEnabled: false,
-        color: Color(stows.lastShapePenColor.value),
+        color: Colors.black,
         toolId: .shapePen,
       );
 

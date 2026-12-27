@@ -4,6 +4,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/theming/adaptive_alert_dialog.dart';
 import 'package:saber/components/toolbar/color_option.dart';
+import 'package:saber/data/editor/recent_colors.dart';
 import 'package:saber/data/extensions/color_extensions.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/i18n/strings.g.dart';
@@ -16,12 +17,16 @@ class ColorBar extends StatefulWidget {
     required this.axis,
     required this.setColor,
     required this.currentColor,
+    required this.recentColors,
     required this.invert,
   });
 
   final Axis axis;
   final ValueChanged<Color> setColor;
   final Color? currentColor;
+
+  /// The recent colors of the open note.
+  final RecentColors recentColors;
   final bool invert;
 
   static List<NamedColor> get colorPresets =>
@@ -131,16 +136,16 @@ class ColorBar extends StatefulWidget {
   }
 
   /// Returns whether the color is now pinned.
-  static bool toggleColorPinned(String colorString) {
+  static bool toggleColorPinned(String colorString, RecentColors recentColors) {
     final color = Color(int.parse(colorString));
     if (stows.pinnedColors.value.contains(colorString)) {
       stows.pinnedColors.value.remove(colorString);
-      stows.recentColors.save(color);
+      recentColors.save(color);
       return false;
     } else {
       // add to pinned and remove from recent colors
       stows.pinnedColors.value.add(colorString);
-      stows.recentColors.remove(color);
+      recentColors.remove(color);
       return true;
     }
   }
@@ -156,6 +161,13 @@ class _ColorBarState extends State<ColorBar> {
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
 
+    widget.recentColors.truncate(stows.recentColorsLength.value);
+    // A color pinned in another note may still be in this note's recent colors
+    final recentColors = [
+      for (final colorString in widget.recentColors.positioned.reversed)
+        if (!stows.pinnedColors.value.contains(colorString)) colorString,
+    ];
+
     final children = <Widget>[
       // pinned colors
       if (stows.pinnedColors.value.isNotEmpty) ...[
@@ -167,8 +179,10 @@ class _ColorBarState extends State<ColorBar> {
                 int.parse(colorString),
             enabled: widget.currentColor != null,
             onTap: () => widget.setColor(Color(int.parse(colorString))),
-            onLongPress: () =>
-                setState(() => ColorBar.toggleColorPinned(colorString)),
+            onLongPress: () => setState(
+              () =>
+                  ColorBar.toggleColorPinned(colorString, widget.recentColors),
+            ),
             tooltip: ColorBar.findColorName(Color(int.parse(colorString))),
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -187,15 +201,16 @@ class _ColorBarState extends State<ColorBar> {
       const ColorOptionSeparatorIcon(icon: Icons.history),
 
       // recent colors
-      for (final colorString in stows.recentColors.positioned.value.reversed)
+      for (final colorString in recentColors)
         ColorOption(
           isSelected:
               widget.currentColor?.withAlpha(255).toARGB32() ==
               int.parse(colorString),
           enabled: widget.currentColor != null,
           onTap: () => widget.setColor(Color(int.parse(colorString))),
-          onLongPress: () =>
-              setState(() => ColorBar.toggleColorPinned(colorString)),
+          onLongPress: () => setState(
+            () => ColorBar.toggleColorPinned(colorString, widget.recentColors),
+          ),
           tooltip: ColorBar.findColorName(Color(int.parse(colorString))),
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -211,9 +226,7 @@ class _ColorBarState extends State<ColorBar> {
       // placeholders for `recentColorsLength` recent colors
       for (
         int i = 0;
-        i <
-            stows.recentColors.maxLength.value -
-                stows.recentColors.positioned.value.length;
+        i < stows.recentColorsLength.value - recentColors.length;
         ++i
       )
         ColorOption(

@@ -8,8 +8,10 @@ import 'package:saber/components/canvas/_asset_cache.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/data/editor/dark_mode_inversion.dart';
 import 'package:saber/data/editor/first_page_background.dart';
+import 'package:saber/data/editor/note_colors.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/prefs.dart';
+import 'package:sbn/tool_id.dart';
 
 import 'utils/test_mock_channel_handlers.dart';
 
@@ -56,13 +58,13 @@ void main() {
     expect(isPageInverted(.dark, hasBackgroundImage: false), isFalse);
     expect(isImageInverted(.dark, invertible: true), isFalse);
 
-    for (final penColor in [
-      stows.lastFountainPenColor,
-      stows.lastBallpointPenColor,
-      stows.lastPencilColor,
-      stows.lastShapePenColor,
+    for (final toolId in <ToolId>[
+      .fountainPen,
+      .ballpointPen,
+      .pencil,
+      .shapePen,
     ]) {
-      expect(penColor.defaultValue, 0xFF000000);
+      expect(NoteColors.defaultFor(toolId).toARGB32(), 0xFF000000);
     }
   });
 
