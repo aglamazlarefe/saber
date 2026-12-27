@@ -123,7 +123,6 @@ void main() {
     late TextBoxController controller;
 
     setUp(() {
-      TextBoxController.lastStyle = TextBoxController.defaultStyle;
       history = EditorHistory();
       page = EditorPage();
       controller = TextBoxController(

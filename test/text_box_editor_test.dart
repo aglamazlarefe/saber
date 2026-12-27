@@ -3,7 +3,6 @@ import 'package:flutter_quill/flutter_quill.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/save_indicator.dart';
-import 'package:saber/components/canvas/text_box/text_box_controller.dart';
 import 'package:saber/components/canvas/text_box/text_box_controls.dart';
 import 'package:saber/components/canvas/text_box/text_box_layer.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
@@ -25,7 +24,6 @@ void main() {
       FlavorConfig.setup();
       await FileManager.init();
       stows.lastTool.value = .fountainPen;
-      TextBoxController.lastStyle = TextBoxController.defaultStyle;
     });
 
     final field = find.descendant(

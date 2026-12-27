@@ -40,8 +40,8 @@ class TextBoxController extends ChangeNotifier {
     bold: false,
   );
 
-  /// The style last used, shared by all notes while the app is running.
-  static TextBoxStyle lastStyle = defaultStyle;
+  /// The style last used in this note.
+  TextBoxStyle lastStyle = defaultStyle;
 
   static const fontSizeStep = 4.0;
 
