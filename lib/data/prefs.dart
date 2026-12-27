@@ -280,12 +280,42 @@ class Stows {
         fromJson: _strokeOptionsFromJson,
         volatile: !_isOnMainIsolate,
       ),
+      lastBrushPenOptions = PlainStow.json(
+        'lastBrushPenProperties',
+        Pen.brushPenOptions,
+        fromJson: _strokeOptionsFromJson,
+        volatile: !_isOnMainIsolate,
+      ),
+      lastFeltTipPenOptions = PlainStow.json(
+        'lastFeltTipPenProperties',
+        Pen.feltTipPenOptions,
+        fromJson: _strokeOptionsFromJson,
+        volatile: !_isOnMainIsolate,
+      ),
       lastShapePenOptions = PlainStow.json(
         'lastShapePenProperties',
         Pen.shapePenOptions,
         fromJson: _strokeOptionsFromJson,
         volatile: !_isOnMainIsolate,
       );
+
+  /// Saved pens, each encoded by `FavouritePen.encode`.
+  final favouritePens = PlainStow(
+    'favouritePens',
+    <String>[],
+    volatile: !_isOnMainIsolate,
+  );
+  final showFavouritePens = PlainStow(
+    'showFavouritePens',
+    false,
+    volatile: !_isOnMainIsolate,
+  );
+  final lassoSelectImages = PlainStow(
+    'lassoSelectImages',
+    true,
+    volatile: !_isOnMainIsolate,
+  );
+
   final lastBackgroundPattern = PlainStow(
     'lastBackgroundPattern',
     CanvasBackgroundPattern.none,

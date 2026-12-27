@@ -3,7 +3,9 @@ import 'package:logging/logging.dart';
 import 'package:stow_codecs/stow_codecs.dart';
 
 /// An enum of all available tools.
-/// Note that the pens must be ordered in z-axis order,
+///
+/// [codec] stores the index, so only append new values.
+/// The z-order of strokes follows [id] instead (see `compareStrokes`),
 /// e.g. so that the highlighter is always below the rest.
 enum ToolId(final String id) {
   highlighter('Highlighter'),
@@ -14,7 +16,9 @@ enum ToolId(final String id) {
   eraser('Eraser'),
   select('Select'),
   textEditing('TextEditingTool'),
-  laserPointer('LaserPointer');
+  laserPointer('LaserPointer'),
+  brushPen('brushPen'),
+  feltTipPen('feltTipPen');
 
   static const codec = EnumCodec(values);
 

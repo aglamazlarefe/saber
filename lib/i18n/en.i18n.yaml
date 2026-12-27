@@ -295,6 +295,7 @@ update:
   downloadNotAvailableYet: The download isn't available yet for your platform. Please check back shortly.
 editor:
   toolbar:
+    move: Drag to move the toolbar
     eraser: Eraser
     toggleColors: Toggle colors (Ctrl C)
     select: Select
@@ -310,12 +311,22 @@ editor:
   pens:
     fountainPen: Fountain pen
     ballpointPen: Ballpoint pen
+    feltTipPen: Felt-tip pen
+    brushPen: Brush
     highlighter: Highlighter
     pencil: Pencil
     shapePen: Shape pen
     laserPointer: Laser pointer
   penOptions:
     size: Size
+    opacity: Opacity
+    straightLine: Straight line
+    addFavourite: Add to favorites
+    removeFavourite: Remove from favorites
+    showFavourites: Show favorites bar
+    favourite: "Favorite $pen, size $size. Long press to remove."
+  lasso:
+    selectImages: Select images
   colors:
     colorPicker: Color picker
     customBrightnessHue: Custom $b $h

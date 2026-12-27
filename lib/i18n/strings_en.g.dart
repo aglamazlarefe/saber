@@ -310,6 +310,7 @@ class Translations$editor$en {
 	late final Translations$editor$toolbar$en toolbar = Translations$editor$toolbar$en.internal(_root);
 	late final Translations$editor$pens$en pens = Translations$editor$pens$en.internal(_root);
 	late final Translations$editor$penOptions$en penOptions = Translations$editor$penOptions$en.internal(_root);
+	late final Translations$editor$lasso$en lasso = Translations$editor$lasso$en.internal(_root);
 	late final Translations$editor$colors$en colors = Translations$editor$colors$en.internal(_root);
 	late final Translations$editor$imageOptions$en imageOptions = Translations$editor$imageOptions$en.internal(_root);
 	late final Translations$editor$selectionBar$en selectionBar = Translations$editor$selectionBar$en.internal(_root);
@@ -1184,6 +1185,9 @@ class Translations$editor$toolbar$en {
 
 	// Translations
 
+	/// en: 'Drag to move the toolbar'
+	String get move => 'Drag to move the toolbar';
+
 	/// en: 'Eraser'
 	String get eraser => 'Eraser';
 
@@ -1235,6 +1239,12 @@ class Translations$editor$pens$en {
 	/// en: 'Ballpoint pen'
 	String get ballpointPen => 'Ballpoint pen';
 
+	/// en: 'Felt-tip pen'
+	String get feltTipPen => 'Felt-tip pen';
+
+	/// en: 'Brush'
+	String get brushPen => 'Brush';
+
 	/// en: 'Highlighter'
 	String get highlighter => 'Highlighter';
 
@@ -1258,6 +1268,36 @@ class Translations$editor$penOptions$en {
 
 	/// en: 'Size'
 	String get size => 'Size';
+
+	/// en: 'Opacity'
+	String get opacity => 'Opacity';
+
+	/// en: 'Straight line'
+	String get straightLine => 'Straight line';
+
+	/// en: 'Add to favorites'
+	String get addFavourite => 'Add to favorites';
+
+	/// en: 'Remove from favorites'
+	String get removeFavourite => 'Remove from favorites';
+
+	/// en: 'Show favorites bar'
+	String get showFavourites => 'Show favorites bar';
+
+	/// en: 'Favorite $pen, size $size. Long press to remove.'
+	String favourite({required Object pen, required Object size}) => 'Favorite ${pen}, size ${size}. Long press to remove.';
+}
+
+// Path: editor.lasso
+class Translations$editor$lasso$en {
+	Translations$editor$lasso$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Select images'
+	String get selectImages => 'Select images';
 }
 
 // Path: editor.colors

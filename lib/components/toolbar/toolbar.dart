@@ -11,9 +11,11 @@ import 'package:saber/components/theming/adaptive_icon.dart';
 import 'package:saber/components/theming/dynamic_material_app.dart';
 import 'package:saber/components/theming/uni_icon.dart';
 import 'package:saber/components/toolbar/color_bar.dart';
+import 'package:saber/components/toolbar/drag_handle.dart';
 import 'package:saber/components/toolbar/editor_menu_button.dart';
 import 'package:saber/components/toolbar/eraser_modal.dart';
 import 'package:saber/components/toolbar/export_bar.dart';
+import 'package:saber/components/toolbar/favourite_pen_button.dart';
 import 'package:saber/components/toolbar/pen_modal.dart';
 import 'package:saber/components/toolbar/selection_bar.dart';
 import 'package:saber/components/toolbar/tool_card.dart';
@@ -25,6 +27,7 @@ import 'package:saber/data/extensions/color_extensions.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/tools/_tool.dart';
 import 'package:saber/data/tools/eraser.dart';
+import 'package:saber/data/tools/favourite_pen.dart';
 import 'package:saber/data/tools/highlighter.dart';
 import 'package:saber/data/tools/pen.dart';
 import 'package:saber/data/tools/pencil.dart';
@@ -129,7 +132,7 @@ class ToolbarState extends State<Toolbar> {
   }
 
   static ToolOptions _optionsFor(Tool tool) => switch (tool.toolId) {
-    .fountainPen || .ballpointPen => .pen,
+    .fountainPen || .ballpointPen || .brushPen || .feltTipPen => .pen,
     .pencil => .pencil,
     .highlighter => .highlighter,
     .shapePen => .shape,
@@ -156,6 +159,35 @@ class ToolbarState extends State<Toolbar> {
       );
       _cardController.show();
     });
+  }
+
+  /// Sets the color of the current pen or selection,
+  /// keeping the opacity of the pen.
+  void _setColor(Color color) {
+    final tool = widget.currentTool;
+    widget.setColor(
+      tool is Pen && tool.supportsOpacity
+          ? color.withValues(alpha: tool.color.a)
+          : color,
+    );
+  }
+
+  void _dock(AxisDirection edge) {
+    if (edge == stows.editorToolbarAlignment.value) return;
+    setState(_hideCard);
+    stows.editorToolbarAlignment.value = edge;
+    // The editor lays out the toolbar but doesn't listen to the pref,
+    // so select the current tool again to rebuild it.
+    final tool = widget.currentTool;
+    widget.setTool(tool);
+    // selecting the eraser twice toggles it off and back on
+    if (tool is Eraser) widget.setTool(tool);
+  }
+
+  void _selectFavourite(FavouritePen favourite) {
+    setState(_hideCard);
+    widget.setTool(favourite.createPen());
+    widget.setColor(favourite.color);
   }
 
   Keybinding? _ctrlF;
@@ -264,7 +296,7 @@ class ToolbarState extends State<Toolbar> {
         },
         child: ColorBar(
           axis: isToolbarVertical ? .vertical : .horizontal,
-          setColor: widget.setColor,
+          setColor: _setColor,
           currentColor: _currentColor,
           recentColors: widget.recentColors,
           invert: widget.invert,
@@ -348,6 +380,7 @@ class ToolbarState extends State<Toolbar> {
         ? const SizedBox(width: 32, child: Divider(height: 9))
         : const SizedBox(height: 32, child: VerticalDivider(width: 9));
     final contextual = _buildContextual();
+    final favourites = _buildFavourites();
 
     final bar = SingleChildScrollView(
       scrollDirection: axis,
@@ -356,6 +389,7 @@ class ToolbarState extends State<Toolbar> {
         direction: axis,
         mainAxisSize: .min,
         children: [
+          ToolbarDragHandle(axis: axis, onDock: _dock),
           if (DynamicMaterialApp.isFullscreen) ...[
             EditorMenuButton(
               readOnly: widget.readOnly,
@@ -445,6 +479,19 @@ class ToolbarState extends State<Toolbar> {
               cupertinoIcon: CupertinoIcons.photo,
             ),
           ),
+          if (Pen.straightLine && !widget.readOnly)
+            ToolbarIconButton(
+              key: const ValueKey('straight-line'),
+              tooltip: t.editor.penOptions.straightLine,
+              selected: true,
+              onPressed: () => setState(() {
+                _hideCard();
+                Pen.straightLine = false;
+              }),
+              padding: Toolbar._buttonPadding,
+              child: const Icon(Icons.straighten),
+            ),
+          if (favourites.isNotEmpty) ...[divider, ...favourites],
           if (contextual.isNotEmpty) ...[divider, ...contextual],
         ],
       ),
@@ -494,6 +541,28 @@ class ToolbarState extends State<Toolbar> {
     );
   }
 
+  List<Widget> _buildFavourites() {
+    if (widget.readOnly || !stows.showFavouritePens.value) return const [];
+    final current = switch (widget.currentTool) {
+      final Pen pen => FavouritePen.of(pen),
+      _ => null,
+    };
+    return [
+      for (final (i, favourite) in FavouritePen.all.indexed)
+        Padding(
+          padding: Toolbar._buttonPadding,
+          child: FavouritePenButton(
+            key: ValueKey('favourite-$i'),
+            favourite: favourite,
+            selected: favourite == current,
+            invert: widget.invert,
+            onPressed: () => _selectFavourite(favourite),
+            onRemove: () => setState(() => FavouritePen.remove(favourite)),
+          ),
+        ),
+    ];
+  }
+
   /// The part of the toolbar that depends on the current tool.
   List<Widget> _buildContextual() {
     if (widget.readOnly) return const [];
@@ -532,7 +601,7 @@ class ToolbarState extends State<Toolbar> {
             selected: color.toARGB32() == current,
             diameter: 24,
             color: color.withInversion(widget.invert),
-            apply: () => widget.setColor(color),
+            apply: () => _setColor(color),
           ),
       ];
     }
@@ -602,7 +671,7 @@ class ToolbarState extends State<Toolbar> {
     final colorBar = ColorBar(
       axis: .horizontal,
       wrap: true,
-      setColor: widget.setColor,
+      setColor: _setColor,
       currentColor: _currentColor,
       recentColors: widget.recentColors,
       invert: widget.invert,
@@ -614,7 +683,8 @@ class ToolbarState extends State<Toolbar> {
         PenModal(
           pen: pen,
           setTool: widget.setTool,
-          onSizeChanged: () => setState(() {}),
+          onChanged: () => setState(() {}),
+          setColor: widget.setColor,
           invert: widget.invert,
           colorBar: colorBar,
         ),
@@ -631,17 +701,25 @@ class ToolbarState extends State<Toolbar> {
       ),
       Select(:final doneSelecting) => (
         t.editor.toolbar.select,
-        doneSelecting
-            ? Column(
-                children: [
-                  SelectionBar(
-                    duplicateSelection: widget.duplicateSelection,
-                    deleteSelection: widget.deleteSelection,
-                  ),
-                  if (_currentColor != null) colorBar,
-                ],
-              )
-            : Text(t.editor.selectionBar.hint, textAlign: .center),
+        Column(
+          children: [
+            if (doneSelecting) ...[
+              SelectionBar(
+                duplicateSelection: widget.duplicateSelection,
+                deleteSelection: widget.deleteSelection,
+              ),
+              if (_currentColor != null) colorBar,
+            ] else
+              Text(t.editor.selectionBar.hint, textAlign: .center),
+            SwitchListTile(
+              contentPadding: .zero,
+              title: Text(t.editor.lasso.selectImages),
+              value: stows.lassoSelectImages.value,
+              onChanged: (value) =>
+                  setState(() => stows.lassoSelectImages.value = value),
+            ),
+          ],
+        ),
       ),
       _ => ('', const SizedBox.shrink()),
     };

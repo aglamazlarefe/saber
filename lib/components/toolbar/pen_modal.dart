@@ -4,7 +4,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/toolbar/size_picker.dart';
 import 'package:saber/data/extensions/color_extensions.dart';
+import 'package:saber/data/prefs.dart';
+import 'package:saber/data/tools/favourite_pen.dart';
 import 'package:saber/data/tools/pen.dart';
+import 'package:saber/data/tools/shape_pen.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:sbn/tool_id.dart';
 
@@ -14,7 +17,8 @@ class PenModal extends StatelessWidget {
     super.key,
     required this.pen,
     required this.setTool,
-    required this.onSizeChanged,
+    required this.onChanged,
+    required this.setColor,
     required this.invert,
     required this.colorBar,
   });
@@ -23,21 +27,45 @@ class PenModal extends StatelessWidget {
 
   /// Sets a pen to be the current pen.
   final void Function(Pen) setTool;
-  final VoidCallback onSizeChanged;
+
+  /// Called after the size or a setting has changed.
+  final VoidCallback onChanged;
+
+  /// Sets the color of [pen], including its opacity.
+  final ValueChanged<Color> setColor;
   final bool invert;
   final Widget colorBar;
 
+  static const minOpacity = 0.1;
+
   @override
   Widget build(BuildContext context) {
+    final isWritingPen = FavouritePen.supports(pen);
+    final favourite = FavouritePen.of(pen);
+    final isFavourite = isWritingPen && FavouritePen.all.contains(favourite);
     return Column(
       mainAxisSize: .min,
       spacing: 8,
       children: [
-        if (pen.toolId == ToolId.ballpointPen ||
-            pen.toolId == ToolId.fountainPen)
-          Row(
-            mainAxisAlignment: .center,
-            spacing: 16,
+        if (isWritingPen) ...[
+          Align(
+            alignment: .centerRight,
+            child: IconButton(
+              tooltip: isFavourite
+                  ? t.editor.penOptions.removeFavourite
+                  : t.editor.penOptions.addFavourite,
+              onPressed: () {
+                isFavourite
+                    ? FavouritePen.remove(favourite)
+                    : FavouritePen.add(favourite);
+                onChanged();
+              },
+              icon: Icon(isFavourite ? Icons.star : Icons.star_border),
+            ),
+          ),
+          Wrap(
+            alignment: .center,
+            spacing: 4,
             children: [
               _PenSelector(
                 isSelected: pen.toolId == ToolId.ballpointPen,
@@ -51,8 +79,21 @@ class PenModal extends StatelessWidget {
                 tooltip: t.editor.pens.fountainPen,
                 asset: 'assets/images/scribble_fountain.svg',
               ),
+              _PenSelector(
+                isSelected: pen.toolId == ToolId.feltTipPen,
+                onPressed: () => setTool(Pen.feltTipPen()),
+                tooltip: t.editor.pens.feltTipPen,
+                asset: 'assets/images/scribble_felt.svg',
+              ),
+              _PenSelector(
+                isSelected: pen.toolId == ToolId.brushPen,
+                onPressed: () => setTool(Pen.brushPen()),
+                tooltip: t.editor.pens.brushPen,
+                asset: 'assets/images/scribble_brush.svg',
+              ),
             ],
           ),
+        ],
         _StrokePreview(
           color: pen.color.withInversion(invert),
           size: pen.options.size,
@@ -60,13 +101,48 @@ class PenModal extends StatelessWidget {
         ),
         FittedBox(
           fit: .scaleDown,
-          child: SizePicker(
-            axis: .horizontal,
-            pen: pen,
-            onChanged: onSizeChanged,
-          ),
+          child: SizePicker(axis: .horizontal, pen: pen, onChanged: onChanged),
         ),
+        if (pen.supportsOpacity)
+          Row(
+            children: [
+              Text('${(pen.color.a * 100).round()}%'),
+              Expanded(
+                child: Slider(
+                  value: pen.color.a.clamp(minOpacity, 1),
+                  min: minOpacity,
+                  max: 1,
+                  divisions: 18,
+                  semanticFormatterCallback: (value) =>
+                      '${t.editor.penOptions.opacity} '
+                      '${(value * 100).round()}%',
+                  onChanged: (value) =>
+                      setColor(pen.color.withValues(alpha: value)),
+                ),
+              ),
+            ],
+          ),
         colorBar,
+        if (pen is ShapePen || Pen.straightLine)
+          SwitchListTile(
+            contentPadding: .zero,
+            title: Text(t.editor.penOptions.straightLine),
+            value: Pen.straightLine,
+            onChanged: (value) {
+              Pen.straightLine = value;
+              onChanged();
+            },
+          ),
+        if (isWritingPen)
+          SwitchListTile(
+            contentPadding: .zero,
+            title: Text(t.editor.penOptions.showFavourites),
+            value: stows.showFavouritePens.value,
+            onChanged: (value) {
+              stows.showFavouritePens.value = value;
+              onChanged();
+            },
+          ),
       ],
     );
   }
