@@ -115,7 +115,7 @@ class Stows {
 
   final editorToolbarAlignment = PlainStow(
     'editorToolbarAlignment',
-    AxisDirection.down,
+    AxisDirection.left,
     codec: const EnumCodec(AxisDirection.values),
     volatile: !_isOnMainIsolate,
   );
@@ -182,6 +182,12 @@ class Stows {
   final autoClearWhiteboardOnExit = PlainStow(
     'autoClearWhiteboardOnExit',
     false,
+    volatile: !_isOnMainIsolate,
+  );
+
+  final lastEraserSize = PlainStow<double>(
+    'lastEraserSize',
+    10,
     volatile: !_isOnMainIsolate,
   );
 

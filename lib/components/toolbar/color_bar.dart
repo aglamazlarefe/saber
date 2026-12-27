@@ -19,9 +19,13 @@ class ColorBar extends StatefulWidget {
     required this.currentColor,
     required this.recentColors,
     required this.invert,
+    this.wrap = false,
   });
 
   final Axis axis;
+
+  /// Whether to wrap onto more lines instead of scrolling along [axis].
+  final bool wrap;
   final ValueChanged<Color> setColor;
   final Color? currentColor;
 
@@ -287,10 +291,18 @@ class _ColorBarState extends State<ColorBar> {
     return Center(
       child: Padding(
         padding: const .all(8),
-        child: SingleChildScrollView(
-          scrollDirection: widget.axis,
-          child: Flex(direction: widget.axis, children: children),
-        ),
+        child: widget.wrap
+            ? Wrap(
+                direction: widget.axis,
+                alignment: .center,
+                crossAxisAlignment: .center,
+                runSpacing: 8,
+                children: children,
+              )
+            : SingleChildScrollView(
+                scrollDirection: widget.axis,
+                child: Flex(direction: widget.axis, children: children),
+              ),
       ),
     );
   }

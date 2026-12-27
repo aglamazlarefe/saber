@@ -295,6 +295,7 @@ update:
   downloadNotAvailableYet: Bu indirme platformunuz için henüz hazır değil. Lütfen daha sonra tekrar deneyiniz.
 editor:
   toolbar:
+    eraser: Silgi
     toggleColors: Renklere geç (Ctrl C)
     select: Seç
     toggleEraser: Silgiyi aktifleştir (Ctrl E)
@@ -350,9 +351,11 @@ editor:
     removeAsBackground: Arkaplanı kaldır
     delete: Sil
   selectionBar:
+    hint: Seçmek için çevresini çizin
     delete: Sil
     duplicate: Çoğalt
   menu:
+    pageOptions: Sayfa seçenekleri
     clearPage: $page/$totalPages numaralı sayfayı temizle
     clearAllPages: Tüm sayfaları temizle
     insertPage: Aşağıya sayfa ekle

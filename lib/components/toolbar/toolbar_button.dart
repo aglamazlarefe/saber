@@ -45,6 +45,8 @@ class ToolbarIconButton extends StatelessWidget {
       iconSize: const WidgetStatePropertyAll(20),
       padding: const WidgetStatePropertyAll(EdgeInsets.all(8)),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      minimumSize: const WidgetStatePropertyAll(Size.square(40)),
+      visualDensity: VisualDensity.standard,
     );
 
     return Padding(

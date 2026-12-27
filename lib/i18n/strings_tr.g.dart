@@ -739,6 +739,7 @@ class _Translations$editor$toolbar$tr extends Translations$editor$toolbar$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override String get eraser => 'Silgi';
 	@override String get toggleColors => 'Renklere geç (Ctrl C)';
 	@override String get select => 'Seç';
 	@override String get toggleEraser => 'Silgiyi aktifleştir (Ctrl E)';
@@ -834,6 +835,7 @@ class _Translations$editor$selectionBar$tr extends Translations$editor$selection
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override String get hint => 'Seçmek için çevresini çizin';
 	@override String get delete => 'Sil';
 	@override String get duplicate => 'Çoğalt';
 }
@@ -845,6 +847,7 @@ class _Translations$editor$menu$tr extends Translations$editor$menu$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override String get pageOptions => 'Sayfa seçenekleri';
 	@override String clearPage({required Object page, required Object totalPages}) => '${page}/${totalPages} numaralı sayfayı temizle';
 	@override String get clearAllPages => 'Tüm sayfaları temizle';
 	@override String get insertPage => 'Aşağıya sayfa ekle';

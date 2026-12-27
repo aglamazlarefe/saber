@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:saber/components/canvas/_stroke.dart';
-
+import 'package:saber/data/prefs.dart';
 import 'package:saber/data/tools/_tool.dart';
 import 'package:sbn/tool_id.dart';
 
@@ -10,12 +10,14 @@ double sqrDistanceBetween(Offset p1, Offset p2) =>
     square(p1.dx - p2.dx) + square(p1.dy - p2.dy);
 
 class Eraser extends Tool {
-  final double size;
-  late final double sqrSize = square(size);
+  /// Null to follow the size chosen in the toolbar.
+  final double? _size;
+  double get size => _size ?? stows.lastEraserSize.value;
+  double get sqrSize => square(size);
 
   List<Stroke> _erased = [];
 
-  new({this.size = 10});
+  new({this._size});
 
   @override
   ToolId get toolId => .eraser;
@@ -26,6 +28,7 @@ class Eraser extends Tool {
     List<Stroke> strokes,
   ) {
     final List<Stroke> overlapping = [];
+    final sqrSize = this.sqrSize;
     for (int i = 0; i < strokes.length; i++) {
       final stroke = strokes[i];
       if (_shouldStrokeBeErased(eraserPos, stroke, sqrSize)) {

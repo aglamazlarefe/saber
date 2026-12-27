@@ -1183,6 +1183,9 @@ class Translations$editor$toolbar$en {
 
 	// Translations
 
+	/// en: 'Eraser'
+	String get eraser => 'Eraser';
+
 	/// en: 'Toggle colors (Ctrl C)'
 	String get toggleColors => 'Toggle colors (Ctrl C)';
 
@@ -1378,6 +1381,9 @@ class Translations$editor$selectionBar$en {
 
 	// Translations
 
+	/// en: 'Circle something to select it'
+	String get hint => 'Circle something to select it';
+
 	/// en: 'Delete'
 	String get delete => 'Delete';
 
@@ -1392,6 +1398,9 @@ class Translations$editor$menu$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: 'Page options'
+	String get pageOptions => 'Page options';
 
 	/// en: 'Clear page $page/$totalPages'
 	String clearPage({required Object page, required Object totalPages}) => 'Clear page ${page}/${totalPages}';

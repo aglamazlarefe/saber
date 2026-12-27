@@ -32,6 +32,7 @@ import 'package:saber/components/theming/adaptive_icon.dart';
 import 'package:saber/components/theming/dynamic_material_app.dart';
 import 'package:saber/components/theming/saber_theme.dart';
 import 'package:saber/components/toolbar/editor_bottom_sheet.dart';
+import 'package:saber/components/toolbar/editor_menu_button.dart';
 import 'package:saber/components/toolbar/editor_page_manager.dart';
 import 'package:saber/components/toolbar/toolbar.dart';
 import 'package:saber/data/editor/dark_mode_inversion.dart';
@@ -1583,6 +1584,31 @@ class EditorState extends State<Editor> {
     }
   }
 
+  void _setTool(Tool tool) {
+    if (tool is Eraser && currentTool is Eraser) {
+      // setTool(Eraser) is a special case to toggle the eraser on/off
+      tool = _lastNonEraserTool;
+    }
+
+    currentTool = tool;
+
+    if (tool is Highlighter) {
+      Highlighter.currentHighlighter = tool;
+    } else if (tool is Pencil) {
+      Pencil.currentPencil = tool;
+    } else if (tool is Pen && tool is! ShapePen) {
+      // the shape pen has its own button, so keep the writing pen
+      Pen.currentPen = tool;
+    }
+
+    if (mounted) setState(() {});
+  }
+
+  void _toggleFingerDrawing() {
+    stows.editorFingerDrawing.value = !stows.editorFingerDrawing.value;
+    lastSeenPointerCount = 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     _applyNoteColors();
@@ -1655,24 +1681,7 @@ class EditorState extends State<Editor> {
           key: _toolbarKey,
           readOnly: coreInfo.readOnly,
           invert: _builtInverted = _isCurrentPageInverted,
-          setTool: (tool) {
-            if (tool is Eraser && currentTool is Eraser) {
-              // setTool(Eraser) is a special case to toggle the eraser on/off
-              tool = _lastNonEraserTool;
-            }
-
-            currentTool = tool;
-
-            if (tool is Highlighter) {
-              Highlighter.currentHighlighter = tool;
-            } else if (tool is Pencil) {
-              Pencil.currentPencil = tool;
-            } else if (tool is Pen) {
-              Pen.currentPen = tool;
-            }
-
-            if (mounted) setState(() {});
-          },
+          setTool: _setTool,
           currentTool: currentTool,
           duplicateSelection: () {
             final select = currentTool as Select;
@@ -1804,10 +1813,7 @@ class EditorState extends State<Editor> {
           isUndoPossible: history.canUndo,
           redo: redo,
           isRedoPossible: history.canRedo,
-          toggleFingerDrawing: () {
-            stows.editorFingerDrawing.value = !stows.editorFingerDrawing.value;
-            lastSeenPointerCount = 0;
-          },
+          toggleFingerDrawing: _toggleFingerDrawing,
           pickPhoto: _pickPhotos,
           paste: paste,
           exportAsSba: exportAsSba,
@@ -1939,12 +1945,16 @@ class EditorState extends State<Editor> {
                       );
                     },
                   ),
-                  IconButton(
-                    icon: const AdaptiveIcon(
-                      icon: Icons.more_vert,
-                      cupertinoIcon: CupertinoIcons.ellipsis_vertical,
-                    ),
-                    onPressed: () {
+                  EditorMenuButton(
+                    readOnly: coreInfo.readOnly,
+                    currentTool: currentTool,
+                    setTool: _setTool,
+                    toggleFingerDrawing: _toggleFingerDrawing,
+                    toggleExportBar: () =>
+                        _toolbarKey.currentState?.toggleExportBar(),
+                    toggleFullscreen: () =>
+                        _toolbarKey.currentState?.toggleFullscreen(),
+                    openPageOptions: () {
                       showModalBottomSheet(
                         context: context,
                         builder: (context) => bottomSheet(context),

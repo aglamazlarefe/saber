@@ -295,6 +295,7 @@ update:
   downloadNotAvailableYet: The download isn't available yet for your platform. Please check back shortly.
 editor:
   toolbar:
+    eraser: Eraser
     toggleColors: Toggle colors (Ctrl C)
     select: Select
     toggleEraser: Toggle eraser (Ctrl E)
@@ -350,9 +351,11 @@ editor:
     removeAsBackground: Remove as background
     delete: Delete
   selectionBar:
+    hint: Circle something to select it
     delete: Delete
     duplicate: Duplicate
   menu:
+    pageOptions: Page options
     clearPage: Clear page $page/$totalPages
     clearAllPages: Clear all pages
     insertPage: Insert page below
