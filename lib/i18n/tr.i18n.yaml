@@ -57,6 +57,25 @@ home:
       one: Seçili notu kalıcı olarak sil?
       other: Seçili notları kalıcı olarak sil?
     delete: Sil
+  trash:
+    title: Son silinenler
+    empty: Silinen not yok
+    emptyTrash: Çöpü boşalt
+    restore: Geri yükle
+    deleteForever: Kalıcı olarak sil
+    confirmMove:
+      one: Seçili not Son silinenler'e taşınsın mı?
+      other: Seçili notlar Son silinenler'e taşınsın mı?
+    confirmDeleteForever: $name kalıcı olarak silinsin mi? Bu işlem geri alınamaz.
+    confirmEmpty: Son silinenler'deki her şey kalıcı olarak silinsin mi? Bu işlem geri alınamaz.
+    daysLeft:
+      one: $n gün kaldı
+      other: $n gün kaldı
+    keptUntilDeleted: Siz silene kadar saklanır
+    rootFolder: Ana klasör
+    moveFailed: Son silinenler'e taşınamadı. Hiçbir şey silinmedi.
+    restoreFailed: Not geri yüklenemedi. Hâlâ Son silinenler'de duruyor.
+    deleteFailed: Silinemedi. Lütfen tekrar deneyin.
   renameFolder:
     renameFolder: Klasörü adlandır
     folderName: Klasör ismi

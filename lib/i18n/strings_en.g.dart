@@ -105,6 +105,7 @@ class Translations$home$en {
 	String get deleteNote => 'Delete note';
 
 	late final Translations$home$deleteNoteDialog$en deleteNoteDialog = Translations$home$deleteNoteDialog$en.internal(_root);
+	late final Translations$home$trash$en trash = Translations$home$trash$en.internal(_root);
 	late final Translations$home$renameFolder$en renameFolder = Translations$home$renameFolder$en.internal(_root);
 	late final Translations$home$deleteFolder$en deleteFolder = Translations$home$deleteFolder$en.internal(_root);
 	late final Translations$home$sort$en sort = Translations$home$sort$en.internal(_root);
@@ -543,6 +544,63 @@ class Translations$home$deleteNoteDialog$en {
 
 	/// en: 'Delete'
 	String get delete => 'Delete';
+}
+
+// Path: home.trash
+class Translations$home$trash$en {
+	Translations$home$trash$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Recently deleted'
+	String get title => 'Recently deleted';
+
+	/// en: 'There are no deleted notes'
+	String get empty => 'There are no deleted notes';
+
+	/// en: 'Empty trash'
+	String get emptyTrash => 'Empty trash';
+
+	/// en: 'Restore'
+	String get restore => 'Restore';
+
+	/// en: 'Delete forever'
+	String get deleteForever => 'Delete forever';
+
+	/// en: '(one) {Move the selected note to Recently deleted?} (other) {Move the selected notes to Recently deleted?}'
+	String confirmMove({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Move the selected note to Recently deleted?',
+		other: 'Move the selected notes to Recently deleted?',
+	);
+
+	/// en: 'Permanently delete $name? This cannot be undone.'
+	String confirmDeleteForever({required Object name}) => 'Permanently delete ${name}? This cannot be undone.';
+
+	/// en: 'Permanently delete everything in Recently deleted? This cannot be undone.'
+	String get confirmEmpty => 'Permanently delete everything in Recently deleted? This cannot be undone.';
+
+	/// en: '(one) {$n day left} (other) {$n days left}'
+	String daysLeft({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} day left',
+		other: '${n} days left',
+	);
+
+	/// en: 'Kept until you delete it'
+	String get keptUntilDeleted => 'Kept until you delete it';
+
+	/// en: 'Main folder'
+	String get rootFolder => 'Main folder';
+
+	/// en: 'This could not be moved to Recently deleted. Nothing was deleted.'
+	String get moveFailed => 'This could not be moved to Recently deleted. Nothing was deleted.';
+
+	/// en: 'This note could not be restored. It is still in Recently deleted.'
+	String get restoreFailed => 'This note could not be restored. It is still in Recently deleted.';
+
+	/// en: 'Could not delete. Please try again.'
+	String get deleteFailed => 'Could not delete. Please try again.';
 }
 
 // Path: home.renameFolder

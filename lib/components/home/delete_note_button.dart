@@ -1,9 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/theming/adaptive_alert_dialog.dart';
-import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/i18n/strings.g.dart';
-import 'package:saber/pages/editor/editor.dart';
+import 'package:saber/pages/home/trash.dart';
 
 class DeleteNoteButton extends StatelessWidget {
   const new({
@@ -29,7 +30,7 @@ class DeleteNoteButton extends StatelessWidget {
           ),
         );
       },
-      icon: const Icon(Icons.delete_forever),
+      icon: const Icon(Icons.delete),
     );
   }
 }
@@ -70,9 +71,7 @@ class _DeleteNoteDialogState extends State<_DeleteNoteDialog> {
         value: deleteAllowed,
         onChanged: (value) => setState(() => deleteAllowed = value!),
         controlAffinity: .leading,
-        title: Text(
-          t.home.deleteNoteDialog.confirmDelete(n: widget.filesToDelete.length),
-        ),
+        title: Text(t.home.trash.confirmMove(n: widget.filesToDelete.length)),
       ),
       actions: [
         CupertinoDialogAction(
@@ -82,21 +81,16 @@ class _DeleteNoteDialogState extends State<_DeleteNoteDialog> {
         CupertinoDialogAction(
           onPressed: deleteAllowed
               ? () async {
-                  await Future.wait([
-                    for (final String filePath in widget.filesToDelete)
-                      Future.value(
-                        FileManager.doesFileExist(
-                          filePath + Editor.extensionOldJson,
-                        ),
-                      ).then(
-                        (oldExtension) => FileManager.deleteFile(
-                          filePath +
-                              (oldExtension
-                                  ? Editor.extensionOldJson
-                                  : Editor.extension),
-                        ),
-                      ),
-                  ]);
+                  setState(() => deleteAllowed = false);
+                  try {
+                    await TrashManager.trashNotes(widget.filesToDelete);
+                  } catch (e, st) {
+                    Logger('DeleteNoteButton').severe(e, e, st);
+                    if (context.mounted) {
+                      await showTrashError(context, t.home.trash.moveFailed);
+                    }
+                    return;
+                  }
                   if (context.mounted) Navigator.of(context).pop();
                   widget.unselectNotes();
                 }
