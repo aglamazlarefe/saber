@@ -241,12 +241,12 @@ void main() {
       radius: 20,
     );
 
-    final untouched = [circle];
+    final untouched = <Stroke>[circle];
     PartialEraser(5)
         .erase(const Offset(50, 50), const Offset(50, 50), untouched);
-    expect(untouched, [circle]);
+    expect(untouched, <Stroke>[circle]);
 
-    final touched = [circle];
+    final touched = <Stroke>[circle];
     final eraser = PartialEraser(5);
     expect(
       eraser.erase(const Offset(70, 50), const Offset(70, 50), touched),

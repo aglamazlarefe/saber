@@ -125,6 +125,7 @@ void main() {
             ),
           );
           await tester.loadAssets(alsoLoadTheseFonts: ['Dekko']);
+          page.redrawStrokes(); // the page indicator uses the loaded font
           await tester.pumpAndSettle();
 
           await expectLater(

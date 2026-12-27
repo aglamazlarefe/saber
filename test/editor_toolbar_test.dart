@@ -26,8 +26,10 @@ void main() {
   setupMockWindowManager();
   FlavorConfig.setup();
 
+  setUpAll(PencilShader.init);
+
   setUp(() async {
-    await Future.wait([FileManager.init(), PencilShader.init()]);
+    await FileManager.init();
     stows.editorToolbarAlignment.value =
         stows.editorToolbarAlignment.defaultValue;
     stows.lastEraserSize.value = stows.lastEraserSize.defaultValue;

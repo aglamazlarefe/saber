@@ -29,6 +29,8 @@ void main() {
       ),
     );
 
+    await tester.pumpAndSettle();
+
     final editorState = tester.state<EditorState>(find.byType(Editor));
     addTearDown(editorState.cancelAutosaveAndMarkSaved);
     final page = editorState.coreInfo.pages.first;
@@ -37,8 +39,9 @@ void main() {
     final tapAt = tester.getCenter(find.byType(Editor));
     final gesture = await tester.createGesture(kind: PointerDeviceKind.stylus);
     await gesture.down(tapAt);
+    await tester.pump(const Duration(milliseconds: 20));
     await gesture.up();
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
 
     expect(page.strokes, hasLength(1));
   });
