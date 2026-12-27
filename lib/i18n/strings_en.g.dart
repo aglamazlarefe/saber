@@ -318,6 +318,7 @@ class Translations$editor$en {
 	late final Translations$editor$readOnlyBanner$en readOnlyBanner = Translations$editor$readOnlyBanner$en.internal(_root);
 	late final Translations$editor$versionTooNew$en versionTooNew = Translations$editor$versionTooNew$en.internal(_root);
 	late final Translations$editor$quill$en quill = Translations$editor$quill$en.internal(_root);
+	late final Translations$editor$textBox$en textBox = Translations$editor$textBox$en.internal(_root);
 	late final Translations$editor$hud$en hud = Translations$editor$hud$en.internal(_root);
 
 	/// en: 'Pages'
@@ -1490,6 +1491,36 @@ class Translations$editor$quill$en {
 
 	/// en: 'Type something here…'
 	String get typeSomething => 'Type something here…';
+}
+
+// Path: editor.textBox
+class Translations$editor$textBox$en {
+	Translations$editor$textBox$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Move text box'
+	String get move => 'Move text box';
+
+	/// en: 'Change width'
+	String get resize => 'Change width';
+
+	/// en: 'Smaller text'
+	String get smaller => 'Smaller text';
+
+	/// en: 'Larger text'
+	String get larger => 'Larger text';
+
+	/// en: 'Text color'
+	String get color => 'Text color';
+
+	/// en: 'Bold'
+	String get bold => 'Bold';
+
+	/// en: 'Delete text box'
+	String get delete => 'Delete text box';
 }
 
 // Path: editor.hud

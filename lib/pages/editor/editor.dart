@@ -23,6 +23,8 @@ import 'package:saber/components/canvas/canvas_gesture_detector.dart';
 import 'package:saber/components/canvas/canvas_image.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/components/canvas/save_indicator.dart';
+import 'package:saber/components/canvas/text_box/text_box_controller.dart';
+import 'package:saber/components/canvas/text_box/text_box_controls.dart';
 import 'package:saber/components/editor/convert_word_to_pdf.dart';
 import 'package:saber/components/editor/read_only_banner.dart';
 import 'package:saber/components/theming/adaptive_alert_dialog.dart';
@@ -160,6 +162,7 @@ class EditorState extends State<Editor> {
   }();
   Tool get currentTool => _currentTool;
   set currentTool(Tool tool) {
+    if (tool != Tool.textEditing) textBoxes.finish();
     _currentTool = tool;
     if (tool is! Eraser) _lastNonEraserTool = tool;
     stows.lastTool.value = tool.toolId;
@@ -183,6 +186,31 @@ class EditorState extends State<Editor> {
   Timer? _lastSeenPointerCountTimer;
 
   ValueNotifier<QuillStruct?> quillFocus = ValueNotifier(null);
+
+  late final textBoxes = TextBoxController(
+    history: () => history,
+    lineHeight: () => coreInfo.lineHeight,
+    isReadOnly: () => coreInfo.readOnly,
+    createPage: createPage,
+    removeExcessPages: removeExcessPages,
+    onChanged: () {
+      if (!mounted) return;
+      setState(() {});
+      autosaveAfterDelay();
+    },
+    // hide the toolbar of the full-page text editor
+    onEditingStarted: () => quillFocus.value = null,
+  );
+
+  /// The full-page text editor is only used by pages that already have text.
+  void _focusQuillIfUsed(int pageIndex) {
+    final quill = coreInfo.pages[pageIndex].quill;
+    if (quill.controller.document.isEmpty()) {
+      quillFocus.value = null;
+    } else {
+      quillFocus.value = quill..focusNode.requestFocus();
+    }
+  }
 
   /// The last non-Eraser [currentTool] value.
   late Tool _lastNonEraserTool = Pen.currentPen;
@@ -269,6 +297,7 @@ class EditorState extends State<Editor> {
   }
 
   Future _loadCoreInfo(String filePath) async {
+    textBoxes.finish();
     coreInfo = await EditorCoreInfo.loadFromFilePath(filePath);
     if (coreInfo.readOnly) {
       log.info('Loaded file as read-only: ${coreInfo.readOnlyReason}');
@@ -302,8 +331,7 @@ class EditorState extends State<Editor> {
       }
       assert(pageIndex < coreInfo.pages.length);
 
-      quillFocus.value = coreInfo.pages[pageIndex].quill
-        ..focusNode.requestFocus();
+      _focusQuillIfUsed(pageIndex);
     }
 
     if (coreInfo.filePath == Whiteboard.filePath &&
@@ -402,6 +430,7 @@ class EditorState extends State<Editor> {
 
   void undo([Historic? historic]) {
     if (historic == null) {
+      textBoxes.finish();
       if (!history.canUndo) return;
 
       // if we disabled redo, re-enable it
@@ -423,6 +452,12 @@ class EditorState extends State<Editor> {
         for (final image in historic.images) {
           coreInfo.pages[image.pageIndex].images.remove(image);
         }
+        for (final placed in historic.textBoxes) {
+          _textBoxPage(
+            placed.page,
+            placed.pageIndex,
+          ).setTextBox(placed.box.id, null);
+        }
         removeExcessPages();
 
       case (final HistoricDelete historic):
@@ -434,6 +469,11 @@ class EditorState extends State<Editor> {
           createPage(image.pageIndex);
           coreInfo.pages[image.pageIndex].images.add(image);
           image.newImage = true;
+        }
+        for (final placed in historic.textBoxes) {
+          final page = _textBoxPage(placed.page, placed.pageIndex);
+          page.setTextBox(placed.box.id, placed.box);
+          createPage(coreInfo.pages.indexOf(page));
         }
 
       case (final HistoricPageDelete historic):
@@ -530,6 +570,15 @@ class EditorState extends State<Editor> {
         final quill = coreInfo.pages[historic.pageIndex].quill;
         quill.controller.redo();
 
+      case (final HistoricTextBoxChange historic):
+        final page = _textBoxPage(historic.page, historic.pageIndex);
+        page.setTextBox(historic.id, historic.before);
+        if (historic.before == null) {
+          removeExcessPages();
+        } else {
+          createPage(coreInfo.pages.indexOf(page));
+        }
+
       case (final HistoricColorChange historic):
         for (final entry in historic.colorChanges.entries) {
           entry.key.color = entry.value.previous;
@@ -548,7 +597,16 @@ class EditorState extends State<Editor> {
     autosaveAfterDelay();
   }
 
+  /// The page that a text box in the history belongs to.
+  /// [page] itself may have been removed for being empty.
+  EditorPage _textBoxPage(EditorPage page, int pageIndex) {
+    if (coreInfo.pages.contains(page)) return page;
+    createPage(pageIndex);
+    return coreInfo.pages[pageIndex];
+  }
+
   void redo() {
+    textBoxes.finish();
     if (!history.canRedo) return;
     final historic = history.redo();
     undo(historic.reverse());
@@ -1092,6 +1150,8 @@ class EditorState extends State<Editor> {
 
     await _renameFileNow();
 
+    // text may be typed while the file is being written
+    final savedChange = history.lastChange;
     final filePath = coreInfo.filePath + Editor.extension;
     final Uint8List bson;
     final OrderedAssetCache assets;
@@ -1118,8 +1178,12 @@ class EditorState extends State<Editor> {
               ),
         FileManager.removeUnusedAssets(filePath, numAssets: assets.length),
       ]);
-      savingState.value = .saved;
-      history.markLastChangeAsSaved();
+      history.markAsSaved(savedChange);
+      if (history.isCurrentStateSaved) {
+        savingState.value = .saved;
+      } else if (mounted) {
+        autosaveAfterDelay();
+      }
     } catch (e, st) {
       log.severe('Failed to save file: $e', e, st);
       savingState.value = .waitingToSave;
@@ -1349,6 +1413,7 @@ class EditorState extends State<Editor> {
       return false;
     }
 
+    textBoxes.finish();
     // insert before the empty page
     final startPageIndex = coreInfo.pages.length - 1;
     final newPages = <EditorPage>[];
@@ -1516,7 +1581,7 @@ class EditorState extends State<Editor> {
         stows.editorToolbarAlignment.value == .left ||
         stows.editorToolbarAlignment.value == .right;
 
-    final Widget canvas = CanvasGestureDetector(
+    final Widget canvasView = CanvasGestureDetector(
       key: _canvasGestureDetectorKey,
       filePath: coreInfo.filePath,
       isDrawGesture: isDrawGesture,
@@ -1551,6 +1616,12 @@ class EditorState extends State<Editor> {
         );
       },
       transformationController: _transformationController,
+    );
+
+    final Widget canvas = TextBoxHost(
+      controller: textBoxes,
+      transformation: _transformationController,
+      child: canvasView,
     );
 
     final readonlyBanner = ReadOnlyBanner(
@@ -1701,6 +1772,11 @@ class EditorState extends State<Editor> {
             if (currentTool == Tool.textEditing) {
               currentTool = Pen.currentPen;
               for (final page in coreInfo.pages) {
+                // moving the cursor of an unused editor would focus it
+                if (page.quill.controller.document.isEmpty() &&
+                    !page.quill.focusNode.hasFocus) {
+                  continue;
+                }
                 // unselect text, but maintain cursor position
                 page.quill.controller.moveCursorToPosition(
                   page.quill.controller.selection.extentOffset,
@@ -1709,8 +1785,7 @@ class EditorState extends State<Editor> {
               }
             } else {
               currentTool = Tool.textEditing;
-              quillFocus.value = coreInfo.pages[currentPageIndex].quill
-                ..focusNode.requestFocus();
+              _focusQuillIfUsed(currentPageIndex);
             }
           }),
           undo: undo,
@@ -1951,6 +2026,7 @@ class EditorState extends State<Editor> {
       getIsWatchingServer: () => _watchServerTimer?.isActive ?? false,
       setIsWatchingServer: (bool watch) {
         if (watch) {
+          textBoxes.finish();
           _watchServerTimer ??= Timer.periodic(
             const Duration(seconds: 5),
             (_) => _refreshCurrentNote(),
@@ -2024,6 +2100,7 @@ class EditorState extends State<Editor> {
       insertPageAfter: insertPageAfter,
       duplicatePage: (int pageIndex) => setState(() {
         if (coreInfo.readOnly) return;
+        textBoxes.finish();
         final page = coreInfo.pages[pageIndex];
         final newPage = page.copyWith(
           strokes: page.strokes
@@ -2041,6 +2118,7 @@ class EditorState extends State<Editor> {
             ),
             focusNode: FocusNode(debugLabel: 'Quill Focus Node'),
           ),
+          textBoxes: List.of(page.textBoxes),
           backgroundImage: page.backgroundImage?.copy()?..pageIndex += 1,
         );
         coreInfo.pages.insert(pageIndex + 1, newPage);
@@ -2053,6 +2131,7 @@ class EditorState extends State<Editor> {
       clearPage: clearPage,
       deletePage: (int pageIndex) => setState(() {
         if (coreInfo.readOnly) return;
+        textBoxes.finish();
         final page = coreInfo.pages.removeAt(pageIndex);
         createPage(pageIndex - 1);
         history.recordChange(
@@ -2066,6 +2145,7 @@ class EditorState extends State<Editor> {
 
   void insertPageAfter(int pageIndex) => setState(() {
     if (coreInfo.readOnly) return;
+    textBoxes.finish();
     final page = EditorPage();
     coreInfo.pages.insert(pageIndex + 1, page);
     listenToQuillChanges(page.quill, pageIndex + 1);
@@ -2075,17 +2155,32 @@ class EditorState extends State<Editor> {
     autosaveAfterDelay();
   });
 
+  List<PlacedTextBox> _placedTextBoxes(int pageIndex) {
+    final page = coreInfo.pages[pageIndex];
+    return [
+      for (final box in page.textBoxes)
+        (page: page, pageIndex: pageIndex, box: box),
+    ];
+  }
+
   void clearPage(int pageIndex) {
     if (coreInfo.readOnly) return;
+    textBoxes.finish();
     final page = coreInfo.pages[pageIndex];
     setState(() {
       final removedStrokes = page.strokes.toList();
       final removedImages = page.images.toList();
+      final removedTextBoxes = _placedTextBoxes(pageIndex);
       page.strokes.clear();
       page.images.clear();
+      page.textBoxes.clear();
       removeExcessPages();
       history.recordChange(
-        HistoricDelete(strokes: removedStrokes, images: removedImages),
+        HistoricDelete(
+          strokes: removedStrokes,
+          images: removedImages,
+          textBoxes: removedTextBoxes,
+        ),
       );
       autosaveAfterDelay();
     });
@@ -2093,18 +2188,27 @@ class EditorState extends State<Editor> {
 
   void clearAllPages() {
     if (coreInfo.readOnly) return;
+    textBoxes.finish();
     setState(() {
       final removedStrokes = <Stroke>[];
       final removedImages = <EditorImage>[];
-      for (final page in coreInfo.pages) {
+      final removedTextBoxes = <PlacedTextBox>[];
+      for (var i = 0; i < coreInfo.pages.length; ++i) {
+        final page = coreInfo.pages[i];
         removedStrokes.addAll(page.strokes);
         removedImages.addAll(page.images);
+        removedTextBoxes.addAll(_placedTextBoxes(i));
         page.strokes.clear();
         page.images.clear();
+        page.textBoxes.clear();
       }
       removeExcessPages();
       history.recordChange(
-        HistoricDelete(strokes: removedStrokes, images: removedImages),
+        HistoricDelete(
+          strokes: removedStrokes,
+          images: removedImages,
+          textBoxes: removedTextBoxes,
+        ),
       );
     });
     autosaveAfterDelay();
@@ -2179,6 +2283,7 @@ class EditorState extends State<Editor> {
   @override
   void dispose() {
     unawaited(_cleanUpAsync());
+    textBoxes.dispose();
 
     DynamicMaterialApp.removeFullscreenListener(_setState);
     _transformationController.removeListener(_onScroll);
