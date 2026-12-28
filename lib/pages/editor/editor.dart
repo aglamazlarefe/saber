@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:collapsible/collapsible.dart';
@@ -16,7 +15,6 @@ import 'package:keybinder/keybinder.dart';
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
-import 'package:pdfrx/pdfrx.dart';
 import 'package:saber/components/canvas/_asset_cache.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/canvas.dart';
@@ -44,6 +42,7 @@ import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/extensions/change_notifier_extensions.dart';
 import 'package:saber/data/extensions/matrix4_extensions.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/import/pdf_pages.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/routes.dart';
@@ -1589,38 +1588,17 @@ class EditorState extends State<Editor> {
     textBoxes.finish();
     // insert before the empty page
     final startPageIndex = coreInfo.pages.length - 1;
-    final newPages = <EditorPage>[];
-
-    for (final pdfPage in pdfDocument.pages) {
-      assert(pdfPage.pageNumber >= 1, 'pdfrx page numbers start at 1');
-
-      // Resize to a similar size to other pages
-      final pageSize = EditorPage.normalizePageSize(
-        pdfPage.width,
-        pdfPage.height,
-      );
-
-      final pageIndex = coreInfo.pages.length - 1;
-      final page = EditorPage(
-        size: pageSize,
-        backgroundImage: PdfEditorImage(
-          id: coreInfo.nextImageId++,
-          pdfBytes: null,
-          pdfFile: File(path),
-          pdfPage: pdfPage.pageNumber - 1,
-          pageIndex: pageIndex,
-          pageSize: pageSize,
-          naturalSize: pdfPage.size,
-          onMoveImage: onMoveImage,
-          onDeleteImage: onDeleteImage,
-          onMiscChange: autosaveAfterDelay,
-          onLoad: () => setState(() {}),
-          assetCache: coreInfo.assetCache,
-        ),
-      );
-      coreInfo.pages.insert(pageIndex, page);
-      listenToQuillChanges(page.quill, pageIndex);
-      newPages.add(page);
+    final newPages = insertPdfPages(
+      coreInfo,
+      pdfDocument,
+      path,
+      onMoveImage: onMoveImage,
+      onDeleteImage: onDeleteImage,
+      onMiscChange: autosaveAfterDelay,
+      onLoad: () => setState(() {}),
+    );
+    for (final (i, page) in newPages.indexed) {
+      listenToQuillChanges(page.quill, startPageIndex + i);
     }
 
     history.recordChange(

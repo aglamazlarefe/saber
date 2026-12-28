@@ -43,6 +43,8 @@ home:
     importPdf: 'Import PDF'
     importWord: 'Import Word document'
     importSaber: 'Import Saber note'
+    importFiles: 'Several files'
+    importFolder: 'Folder'
     doubleTapHint: 'Double-tap "+" to create a note right away'
   welcome: Welcome to Saber
   invalidFormat: The file you selected is not supported. Please select an sbn, sbn2, sba, or pdf file.
@@ -472,3 +474,50 @@ wordImport:
   corrupt: This file is damaged or isn't a supported Word document.
   noSpace: There isn't enough free storage space to convert the file. Free up some space and try again.
   failed: The file couldn't be converted. It may be damaged or password protected.
+bulkImport:
+  title: Add several files
+  targetFolder: 'Notes will be added to: $folder'
+  loading: Looking for files
+  pickFailed: The files couldn't be opened.
+  nothingFound: There are no files here that can be added.
+  truncated: There are too many files. Only the first $n are listed.
+  keepSubfolders: Keep subfolders
+  mode: PDF and Word files
+  separate: Separate notes
+  groups: Suggested groups
+  single: All in one note
+  noteName: Note name
+  otherFiles: Other files, as separate notes
+  fileOptions: File options
+  reorder: Drag to change the order
+  moveTo: 'Move to "$name"'
+  newGroup: Move to a new group
+  takeOut: Make it a separate note
+  notSupported: Can't be added
+  unsupportedType: This type of file isn't supported.
+  unsafeName: The file name isn't safe.
+  add: 'Create notes: $n'
+  adding: 'File $current of $total'
+  cancelling: Cancelling
+  finished: Finished
+  cancelled: Cancelled. The notes that were finished are kept.
+  added: 'Notes added: $n'
+  failed: 'Files that failed: $n'
+  skipped: 'Files skipped: $n'
+  notSelected: Not selected
+  errors:
+    unreadable: The file couldn't be read or saved.
+    corrupt: The file is damaged.
+    encrypted: The file is password protected. Remove the password, then try again.
+    empty: The file has no pages.
+    missingAssets: The images or PDFs of this note are missing. Export it as an .sba file instead.
+    tooNew: This note was made by a newer version of the app.
+    noSpace: There isn't enough free storage space.
+    failed: Something went wrong.
+mergeNotes:
+  merge: Merge
+  mergeIntoNew: Merge into a new note
+  hint: The selected notes won't change. The new note uses the paper style of the first note.
+  merging: Merging notes
+  merged: 'Created "$name"'
+  refused: 'No note was created, because these notes can''t be merged:'
