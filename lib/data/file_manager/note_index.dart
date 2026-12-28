@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:logging/logging.dart';
+import 'package:saber/components/home/thumbnail_image.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/pages/editor/editor.dart';
@@ -37,7 +38,7 @@ class NoteIndex {
 
   static void _onFileWrite(FileOperation event) {
     if (event.filePath.endsWith('.p')) {
-      FileImage(FileManager.getFile(event.filePath)).evict();
+      ThumbnailImage.evict(FileImage(FileManager.getFile(event.filePath)));
       previews.value++;
     } else if (!FileManager.assetFileRegex.hasMatch(event.filePath)) {
       unawaited(refresh());

@@ -27,6 +27,7 @@ class const MergeException(
 Future<String> mergeNotes(List<String> notePaths, String targetPath) async {
   // A note that was just closed may still be being written
   await EditorState.waitForFinalSaves();
+  await EditorState.waitForCovers();
 
   final notes = <EditorCoreInfo>[];
   final lastPage = EditorPage();

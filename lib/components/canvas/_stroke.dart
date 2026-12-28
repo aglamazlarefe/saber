@@ -22,6 +22,7 @@ class Stroke {
 
   bool get isEmpty => points.isEmpty;
   int get length => points.length;
+  Offset? get firstPoint => points.firstOrNull;
 
   int pageIndex;
   HasSize page;
