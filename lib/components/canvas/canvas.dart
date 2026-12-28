@@ -132,6 +132,7 @@ class Canvas extends StatelessWidget {
                       setAsBackground: setAsBackground,
                       currentToolIsSelect: currentTool.toolId == ToolId.select,
                       currentScale: currentScale,
+                      interactiveTapes: true,
                     ),
                   ),
                 )

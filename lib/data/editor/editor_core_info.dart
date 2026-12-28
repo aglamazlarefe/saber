@@ -350,8 +350,9 @@ class EditorCoreInfo {
   }
 
   void _sortStrokes() {
-    for (final page in pages) {
+    for (final (pageIndex, page) in pages.indexed) {
       page.sortStrokes();
+      for (final tape in page.tapes) tape.pageIndex = pageIndex;
     }
   }
 

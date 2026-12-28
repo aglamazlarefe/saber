@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:saber/data/mcp/mcp_proposals.dart';
 import 'package:saber/data/mcp/mcp_service.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/i18n/strings.g.dart';
@@ -173,6 +172,9 @@ class _McpSettingsPageState extends State<McpSettingsPage> {
     if (McpService.isRunning.value) {
       return t.mcp.statusOn(port: stows.mcpPort.value);
     }
+    if (McpService.stoppedWhenIdle.value) {
+      return t.mcp.statusIdle(n: McpService.defaultIdleLimit.inMinutes);
+    }
     return t.mcp.statusOff;
   }
 
@@ -185,6 +187,8 @@ class _McpSettingsPageState extends State<McpSettingsPage> {
           McpService.isRunning,
           McpService.lastRequest,
           McpService.startError,
+          McpService.stoppedWhenIdle,
+          McpService.pendingProposals,
           McpService.notificationsAllowed,
           stows.mcpPort,
           stows.mcpToken,
@@ -199,6 +203,19 @@ class _McpSettingsPageState extends State<McpSettingsPage> {
               subtitle: Text(t.mcp.enableSubtitle),
               value: McpService.isRunning.value,
               onChanged: _busy ? null : _toggle,
+            ),
+            ListTile(
+              leading: const Icon(Icons.drive_file_move),
+              title: Text(t.mcp.proposals),
+              subtitle: Text(
+                t.mcp.proposalsPending(n: McpService.pendingProposals.value),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (context) => const ProposalsPage(),
+                ),
+              ),
             ),
             ListTile(title: Text(t.mcp.status), subtitle: Text(_statusText)),
             ListTile(
@@ -316,26 +333,6 @@ class _McpSettingsPageState extends State<McpSettingsPage> {
             ListTile(
               leading: const Icon(Icons.battery_alert),
               title: Text(t.mcp.battery),
-            ),
-            const Divider(),
-            FutureBuilder<List<McpProposal>>(
-              future: McpService.proposals().then((store) => store.all()),
-              builder: (context, snapshot) {
-                final pending = (snapshot.data ?? const <McpProposal>[])
-                    .where((p) => p.status == McpProposalStatus.pending)
-                    .length;
-                return ListTile(
-                  leading: const Icon(Icons.drive_file_move),
-                  title: Text(t.mcp.proposals),
-                  subtitle: Text(t.mcp.proposalsPending(n: pending)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (context) => const ProposalsPage(),
-                    ),
-                  ),
-                );
-              },
             ),
           ],
         ),

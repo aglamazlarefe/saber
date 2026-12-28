@@ -263,6 +263,8 @@ class _Translations$editor$tr extends Translations$editor$en {
 	@override late final _Translations$editor$quill$tr quill = _Translations$editor$quill$tr._(_root);
 	@override late final _Translations$editor$eraserOptions$tr eraserOptions = _Translations$editor$eraserOptions$tr._(_root);
 	@override late final _Translations$editor$textBox$tr textBox = _Translations$editor$textBox$tr._(_root);
+	@override late final _Translations$editor$navigation$tr navigation = _Translations$editor$navigation$tr._(_root);
+	@override late final _Translations$editor$tape$tr tape = _Translations$editor$tape$tr._(_root);
 	@override late final _Translations$editor$hud$tr hud = _Translations$editor$hud$tr._(_root);
 	@override String get pages => 'Sayfalar';
 	@override String get untitled => 'İsimsiz';
@@ -297,10 +299,12 @@ class _Translations$mcp$tr extends Translations$mcp$en {
 
 	// Translations
 	@override String get title => 'Yapay zekâ bağlantısı';
+	@override String get menu => 'Yapay zekâ';
 	@override String get enable => 'Yapay zekâ bağlantısına izin ver';
 	@override String get enableSubtitle => 'Claude Code\'un izin verdiğiniz klasörlerdeki notları okumasını ve düzenlemesini sağlar. Varsayılan olarak kapalıdır.';
 	@override String get status => 'Durum';
 	@override String get statusOff => 'Kapalı';
+	@override String statusIdle({required Object n}) => 'Kapalı. Pil harcamamak için ${n} dakika istek gelmeyince kendiliğinden kapandı.';
 	@override String statusOn({required Object port}) => 'Açık, 127.0.0.1:${port} üzerinde dinliyor';
 	@override String errorPortUnavailable({required Object port}) => '${port} numarası meşgul. Başka bir port seçin.';
 	@override String get errorFailed => 'Bağlantı başlatılamadı.';
@@ -321,7 +325,7 @@ class _Translations$mcp$tr extends Translations$mcp$en {
 	@override String get newToken => 'Yeni anahtar';
 	@override String get newTokenConfirm => 'Mevcut anahtar hemen çalışmayı bırakır. Claude Code\'un yeni komuta ihtiyacı olacak.';
 	@override String get command => 'Claude Code için komut';
-	@override String get commandSubtitle => 'Bu tablette Termux içinde bir kez çalıştırın.';
+	@override String get commandSubtitle => 'Bu tablette, Claude Code\'un kurulu olduğu yerde bir kez çalıştırın (ör. Termux içindeki Ubuntu).';
 	@override String get copy => 'Kopyala';
 	@override String get copied => 'Kopyalandı';
 	@override String get privacy => 'Claude\'un okuduğu metin kullanıldığında Anthropic\'e gönderilir. Uygulamanın kendisi hiçbir yere bir şey göndermez.';
@@ -1297,6 +1301,44 @@ class _Translations$editor$textBox$tr extends Translations$editor$textBox$en {
 	@override String get color => 'Yazı rengi';
 	@override String get bold => 'Kalın';
 	@override String get delete => 'Metin kutusunu sil';
+}
+
+// Path: editor.navigation
+class _Translations$editor$navigation$tr extends Translations$editor$navigation$en {
+	_Translations$editor$navigation$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Yer imleri ve içindekiler';
+	@override String get bookmarks => 'Yer imleri';
+	@override String get contents => 'İçindekiler';
+	@override String get addBookmark => 'Bu sayfaya yer imi ekle';
+	@override String get removeBookmark => 'Yer imini kaldır';
+	@override String get renameBookmark => 'Yer imini yeniden adlandır';
+	@override String get bookmarkName => 'Ad (isteğe bağlı)';
+	@override String get noBookmarks => 'Bu notta henüz yer imi yok';
+	@override String page({required Object page}) => 'Sayfa ${page}';
+	@override String get goToPage => 'Sayfaya git';
+	@override String pageRange({required Object total}) => '1 ile ${total} arasında bir sayı girin';
+	@override String pdf({required Object n}) => 'PDF ${n}';
+	@override String get noContents => 'Bu PDF\'in içindekiler tablosu yok';
+	@override String get noPdf => 'Bu notta PDF yok';
+	@override String get loadFailed => 'İçindekiler tablosu okunamadı';
+}
+
+// Path: editor.tape
+class _Translations$editor$tape$tr extends Translations$editor$tape$en {
+	_Translations$editor$tape$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get tape => 'Bant';
+	@override String get color => 'Bant rengi';
+	@override String get hint => 'Bir şeyi kapatmak için sürükleyin. Açmak veya kapatmak için banda dokunun.';
+	@override String get coverAll => 'Tüm bantları kapat';
+	@override String get revealAll => 'Tüm bantları aç';
 }
 
 // Path: editor.hud

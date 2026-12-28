@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/data/editor/page.dart';
+import 'package:saber/data/editor/page_bookmark.dart';
 import 'package:saber/data/editor/text_box.dart';
 import 'package:sbn/canvas_background_pattern.dart';
 import 'package:sbn/change.dart';
@@ -325,6 +326,20 @@ class HistoricTextBoxChange extends Historic {
     before: after,
     after: before,
   );
+}
+
+/// A page's bookmark was added, renamed or removed.
+/// Not const, since [EditorHistory] compares items by identity.
+class HistoricBookmarkChange extends Historic {
+  new({required this.page, required this.before, required this.after});
+
+  final EditorPage page;
+  final PageBookmark? before;
+  final PageBookmark? after;
+
+  @override
+  HistoricBookmarkChange reverse() =>
+      .new(page: page, before: after, after: before);
 }
 
 /// Strokes to put back into a page's stroke list at [index].

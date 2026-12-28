@@ -550,6 +550,28 @@ editor:
     color: Text color
     bold: Bold
     delete: Delete text box
+  navigation:
+    title: Bookmarks and contents
+    bookmarks: Bookmarks
+    contents: Contents
+    addBookmark: Bookmark this page
+    removeBookmark: Remove bookmark
+    renameBookmark: Rename bookmark
+    bookmarkName: Name (optional)
+    noBookmarks: No bookmarks in this note yet
+    page: Page $page
+    goToPage: Go to page
+    pageRange: Enter a number from 1 to $total
+    pdf: PDF $n
+    noContents: This PDF has no table of contents
+    noPdf: This note has no PDF
+    loadFailed: The table of contents couldn't be read
+  tape:
+    tape: Tape
+    color: Tape color
+    hint: Drag to cover something. Tap a tape to reveal or cover it.
+    coverAll: Cover all tapes
+    revealAll: Reveal all tapes
   hud:
     unlockZoom: Unlock zoom
     lockZoom: Lock zoom
@@ -579,10 +601,12 @@ wordImport:
   failed: The file couldn't be converted. It may be damaged or password protected.
 mcp:
   title: AI connection
+  menu: AI (Claude)
   enable: Allow AI connection
   enableSubtitle: Lets Claude Code read and organise the folders you allow. Off by default.
   status: Status
   statusOff: Off
+  statusIdle: Off. It turned itself off after $n minutes without a request, to save the battery.
   statusOn: On, listening on 127.0.0.1:$port
   errorPortUnavailable: Port $port is busy. Choose another port.
   errorFailed: The connection couldn't be started.
@@ -603,7 +627,7 @@ mcp:
   newToken: New token
   newTokenConfirm: The current token stops working at once. Claude Code will need the new command.
   command: Command for Claude Code
-  commandSubtitle: Run this once in Termux on this tablet.
+  commandSubtitle: Run this once on this tablet, where Claude Code is installed (e.g. Ubuntu in Termux).
   copy: Copy
   copied: Copied
   privacy: Text Claude reads is sent to Anthropic when you use it. The app itself sends nothing anywhere.

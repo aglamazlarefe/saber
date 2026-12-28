@@ -550,6 +550,28 @@ editor:
     color: Yazı rengi
     bold: Kalın
     delete: Metin kutusunu sil
+  navigation:
+    title: Yer imleri ve içindekiler
+    bookmarks: Yer imleri
+    contents: İçindekiler
+    addBookmark: Bu sayfaya yer imi ekle
+    removeBookmark: Yer imini kaldır
+    renameBookmark: Yer imini yeniden adlandır
+    bookmarkName: Ad (isteğe bağlı)
+    noBookmarks: Bu notta henüz yer imi yok
+    page: Sayfa $page
+    goToPage: Sayfaya git
+    pageRange: 1 ile $total arasında bir sayı girin
+    pdf: PDF $n
+    noContents: Bu PDF'in içindekiler tablosu yok
+    noPdf: Bu notta PDF yok
+    loadFailed: İçindekiler tablosu okunamadı
+  tape:
+    tape: Bant
+    color: Bant rengi
+    hint: Bir şeyi kapatmak için sürükleyin. Açmak veya kapatmak için banda dokunun.
+    coverAll: Tüm bantları kapat
+    revealAll: Tüm bantları aç
   hud:
     unlockZoom: Yakınlaştırma kilidini aç
     lockZoom: Yakınlaştırmayı kilitle
@@ -579,10 +601,12 @@ wordImport:
   failed: Dosya dönüştürülemedi. Bozuk veya parola korumalı olabilir.
 mcp:
   title: Yapay zekâ bağlantısı
+  menu: Yapay zekâ
   enable: Yapay zekâ bağlantısına izin ver
   enableSubtitle: Claude Code'un izin verdiğiniz klasörlerdeki notları okumasını ve düzenlemesini sağlar. Varsayılan olarak kapalıdır.
   status: Durum
   statusOff: Kapalı
+  statusIdle: Kapalı. Pil harcamamak için $n dakika istek gelmeyince kendiliğinden kapandı.
   statusOn: Açık, 127.0.0.1:$port üzerinde dinliyor
   errorPortUnavailable: $port numarası meşgul. Başka bir port seçin.
   errorFailed: Bağlantı başlatılamadı.
@@ -603,7 +627,7 @@ mcp:
   newToken: Yeni anahtar
   newTokenConfirm: Mevcut anahtar hemen çalışmayı bırakır. Claude Code'un yeni komuta ihtiyacı olacak.
   command: Claude Code için komut
-  commandSubtitle: Bu tablette Termux içinde bir kez çalıştırın.
+  commandSubtitle: Bu tablette, Claude Code'un kurulu olduğu yerde bir kez çalıştırın (ör. Termux içindeki Ubuntu).
   copy: Kopyala
   copied: Kopyalandı
   privacy: Claude'un okuduğu metin kullanıldığında Anthropic'e gönderilir. Uygulamanın kendisi hiçbir yere bir şey göndermez.

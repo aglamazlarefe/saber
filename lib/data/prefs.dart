@@ -10,6 +10,7 @@ import 'package:saber/components/home/sort_button.dart';
 import 'package:saber/components/navbar/responsive_navbar.dart';
 import 'package:saber/data/backup/backup_policy.dart';
 import 'package:saber/data/codecs/base64_codec.dart';
+import 'package:saber/data/editor/tape_stroke.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/quota.dart';
 import 'package:saber/data/sentry/sentry_consent.dart';
@@ -274,6 +275,17 @@ class Stows {
   final lastHighlighterColor = PlainStow(
     'lastHighlighterColor',
     Colors.yellow.toARGB32(),
+    volatile: !_isOnMainIsolate,
+  );
+
+  final lastTapeThickness = PlainStow<double>(
+    'lastTapeThickness',
+    TapeStroke.defaultThickness,
+    volatile: !_isOnMainIsolate,
+  );
+  final lastTapeColor = PlainStow(
+    'lastTapeColor',
+    TapeStroke.defaultColor.toARGB32(),
     volatile: !_isOnMainIsolate,
   );
 

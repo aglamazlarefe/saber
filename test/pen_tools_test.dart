@@ -57,6 +57,7 @@ void main() {
       'LaserPointer',
       'brushPen',
       'feltTipPen',
+      'tape',
     ]);
   });
 

@@ -25,7 +25,9 @@ import 'package:saber/components/canvas/save_indicator.dart';
 import 'package:saber/components/canvas/text_box/text_box_controller.dart';
 import 'package:saber/components/canvas/text_box/text_box_controls.dart';
 import 'package:saber/components/editor/convert_word_to_pdf.dart';
+import 'package:saber/components/editor/navigation_panel.dart';
 import 'package:saber/components/editor/read_only_banner.dart';
+import 'package:saber/components/editor/tape_taps.dart';
 import 'package:saber/components/theming/adaptive_alert_dialog.dart';
 import 'package:saber/components/theming/adaptive_icon.dart';
 import 'package:saber/components/theming/dynamic_material_app.dart';
@@ -39,6 +41,10 @@ import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
 import 'package:saber/data/editor/editor_history.dart';
 import 'package:saber/data/editor/page.dart';
+import 'package:saber/data/editor/page_bookmark.dart';
+import 'package:saber/data/editor/pdf_outlines.dart';
+import 'package:saber/data/editor/tape_stroke.dart';
+import 'package:saber/data/editor/tape_tool.dart';
 import 'package:saber/data/extensions/change_notifier_extensions.dart';
 import 'package:saber/data/extensions/matrix4_extensions.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
@@ -140,6 +146,14 @@ abstract interface class EditorTabListener {
 
   /// The editor is going away; [viewport] can be restored later.
   void onNoteLeft(String path, Matrix4 viewport);
+}
+
+class _PendingDraw {
+  new(this.start, this.pressure);
+
+  final ScaleStartDetails start;
+  final double? pressure;
+  final updates = <(ScaleUpdateDetails, double?)>[];
 }
 
 class EditorState extends State<Editor> {
@@ -292,6 +306,126 @@ class EditorState extends State<Editor> {
     setState(() {});
   }
 
+  late final _tapeTaps = TapeTaps(
+    tapeAt: (position) {
+      final pageIndex = onWhichPageIsFocalPoint(position);
+      if (pageIndex == null) return null;
+      final page = coreInfo.pages[pageIndex];
+      return page.tapeAt(page.renderBox!.globalToLocal(position));
+    },
+    // Not a change to the note, so it's neither undoable nor saved
+    onTap: (tape) => _setTapesRevealed([tape], revealed: !tape.revealed),
+    onHeld: () {
+      if (_pendingDraw == null) return;
+      _startPendingDraw();
+      _holdToEraseTimer?.cancel();
+      _onPenHeldStill();
+    },
+    holdDelay: holdToEraseDelay,
+  );
+
+  /// A draw gesture that started on a tape,
+  /// waiting until it's clear that it isn't a tap on the tape.
+  _PendingDraw? _pendingDraw;
+
+  void _startPendingDraw() {
+    final pending = _pendingDraw;
+    if (pending == null) return;
+    _pendingDraw = null;
+
+    final pressure = currentPressure;
+    currentPressure = pending.pressure;
+    onDrawStart(pending.start);
+    for (final (details, pressure) in pending.updates) {
+      currentPressure = pressure;
+      onDrawUpdate(details);
+    }
+    currentPressure = pressure;
+  }
+
+  void _discardPendingDraw() {
+    _pendingDraw = null;
+    // Nothing was drawn, so a following zoom has no accidental stroke to undo
+    lastSeenPointerCount = 0;
+    if (!stylusButtonWasPressed) return;
+    stylusButtonWasPressed = false;
+    if (currentTool is Eraser) {
+      setState(() => currentTool = _lastNonEraserTool);
+    }
+  }
+
+  void _setTapesRevealed(Iterable<TapeStroke> tapes, {required bool revealed}) {
+    for (final tape in tapes) tape.revealed = revealed;
+    for (final page in coreInfo.pages) {
+      if (page.tapes.isNotEmpty) page.redrawStrokes();
+    }
+  }
+
+  late final TapeActions _tapeActions = (
+    hasTapes: () => coreInfo.pages.any((page) => page.tapes.isNotEmpty),
+    setRevealed: ({required revealed}) => _setTapesRevealed(
+      coreInfo.pages.expand((page) => page.tapes),
+      revealed: revealed,
+    ),
+  );
+
+  /// Kept for as long as the note is open. See [_openNavigationPanel].
+  PdfOutlines? _pdfOutlines;
+
+  void _openNavigationPanel() {
+    textBoxes.finish();
+    final coreInfo = this.coreInfo;
+    if (!identical(_pdfOutlines?.coreInfo, coreInfo)) {
+      _pdfOutlines = PdfOutlines(coreInfo);
+    }
+    final currentPageIndex = this.currentPageIndex;
+    showDialog<void>(
+      context: context,
+      builder: (context) => NavigationPanel(
+        pages: coreInfo.pages,
+        currentPageIndex: currentPageIndex,
+        outlines: _pdfOutlines!,
+        readOnly: coreInfo.readOnly,
+        goToPage: _goToPage,
+        setBookmark: _setBookmark,
+      ),
+    );
+  }
+
+  void _goToPage(int pageIndex) => CanvasGestureDetector.scrollToPage(
+    pageIndex: pageIndex,
+    pages: coreInfo.pages,
+    screenWidth: MediaQuery.sizeOf(context).width,
+    transformationController: _transformationController,
+  );
+
+  void _setBookmark(EditorPage page, PageBookmark? bookmark) {
+    if (coreInfo.readOnly || page.bookmark == bookmark) return;
+    textBoxes.finish();
+    setState(() {
+      history.recordChange(
+        HistoricBookmarkChange(
+          page: page,
+          before: page.bookmark,
+          after: bookmark,
+        ),
+      );
+      page.bookmark = bookmark;
+    });
+    autosaveAfterDelay();
+  }
+
+  void _toggleBookmark() {
+    final page = coreInfo.pages[currentPageIndex];
+    _setBookmark(page, page.bookmark == null ? const PageBookmark() : null);
+  }
+
+  /// The page shown as current in the last build, for the bookmark button.
+  var _builtPageIndex = 0;
+
+  int get _visiblePageIndex =>
+      _canvasGestureDetectorKey.currentState == null ? 0 : currentPageIndex;
+
   /// The value of [_isCurrentPageInverted] in the last build.
   var _builtInverted = false;
 
@@ -311,12 +445,13 @@ class EditorState extends State<Editor> {
   }
 
   /// Rebuilds the toolbar when scrolling between inverted and
-  /// uninverted pages.
+  /// uninverted pages, and the bookmark button when changing pages.
   void _onScroll() {
     if (!mounted) return;
     if (SchedulerBinding.instance.schedulerPhase == .persistentCallbacks) {
       SchedulerBinding.instance.addPostFrameCallback((_) => _onScroll());
-    } else if (_isCurrentPageInverted != _builtInverted) {
+    } else if (_isCurrentPageInverted != _builtInverted ||
+        _visiblePageIndex != _builtPageIndex) {
       setState(() {});
     }
   }
@@ -479,7 +614,7 @@ class EditorState extends State<Editor> {
     for (int i = coreInfo.pages.length - 1; i >= 1; --i) {
       final thisPage = coreInfo.pages[i];
       final prevPage = coreInfo.pages[i - 1];
-      if (thisPage.isEmpty && prevPage.isEmpty) {
+      if (thisPage.isEmpty && prevPage.isEmpty && thisPage.bookmark == null) {
         final page = coreInfo.pages.removeAt(i);
         page.dispose();
         removedAPage = true;
@@ -680,6 +815,9 @@ class EditorState extends State<Editor> {
           createPage(coreInfo.pages.indexOf(page));
         }
 
+      case (final HistoricBookmarkChange historic):
+        historic.page.bookmark = historic.before;
+
       case (final HistoricColorChange historic):
         for (final entry in historic.colorChanges.entries) {
           entry.key.color = entry.value.previous;
@@ -755,7 +893,9 @@ class EditorState extends State<Editor> {
       // is a zoom gesture, remove accidental stroke
       if (lastSeenPointerCount == 1 &&
           stows.editorFingerDrawing.value &&
-          (currentTool is Pen || currentTool is Eraser)) {
+          (currentTool is Pen ||
+              currentTool is Eraser ||
+              currentTool is TapeTool)) {
         final item = history.removeAccidentalStroke();
         if (item != null) undo(item);
       }
@@ -784,6 +924,11 @@ class EditorState extends State<Editor> {
 
   void onDrawStart(ScaleStartDetails details) {
     _isDrawing = true;
+    if (_tapeTaps.isPossible) {
+      _pendingDraw = _PendingDraw(details, currentPressure);
+      return;
+    }
+
     final page = coreInfo.pages[dragPageIndex!];
     final position = page.renderBox!.globalToLocal(details.focalPoint);
     history.canRedo = false;
@@ -815,6 +960,8 @@ class EditorState extends State<Editor> {
       }
     } else if (currentTool is LaserPointer) {
       (currentTool as LaserPointer).onDragStart(position, page, dragPageIndex!);
+    } else if (currentTool is TapeTool) {
+      (currentTool as TapeTool).onDragStart(position, page, dragPageIndex!);
     }
 
     previousPosition = position;
@@ -831,6 +978,13 @@ class EditorState extends State<Editor> {
   void onDrawUpdate(ScaleUpdateDetails details) {
     if (dragPageIndex == null) {
       return;
+    }
+    if (_pendingDraw case final pending?) {
+      if (_tapeTaps.isPossible) {
+        pending.updates.add((details, currentPressure));
+        return;
+      }
+      _startPendingDraw();
     }
     final page = coreInfo.pages[dragPageIndex!];
     Offset position = page.renderBox!.globalToLocal(details.focalPoint);
@@ -905,6 +1059,9 @@ class EditorState extends State<Editor> {
     } else if (currentTool is LaserPointer) {
       (currentTool as LaserPointer).onDragUpdate(position);
       page.redrawStrokes();
+    } else if (currentTool is TapeTool) {
+      (currentTool as TapeTool).onDragUpdate(position);
+      page.redrawLiveStroke();
     }
     previousPosition = position;
     moveOffset += offset;
@@ -982,6 +1139,7 @@ class EditorState extends State<Editor> {
 
   void onDrawEnd(ScaleEndDetails details) {
     _isDrawing = false;
+    if (_pendingDraw != null) return _discardPendingDraw();
     _holdToEraseTimer?.cancel();
     final toolBeforeHold = _toolBeforeHold;
     _toolBeforeHold = null;
@@ -1054,6 +1212,16 @@ class EditorState extends State<Editor> {
           },
         );
         if (newStroke != null) page.laserStrokes.add(newStroke);
+      } else if (currentTool is TapeTool) {
+        final tape = (currentTool as TapeTool).onDragEnd();
+        if (tape == null) {
+          shouldSave = false;
+          lastSeenPointerCount = 0; // see [_discardPendingDraw]
+          return;
+        }
+        createPage(tape.pageIndex);
+        page.insertStroke(tape);
+        history.recordChange(HistoricAdd(strokes: [tape], images: []));
       }
     });
 
@@ -1753,6 +1921,9 @@ class EditorState extends State<Editor> {
 
     final colorScheme = ColorScheme.of(context);
     final platform = Theme.of(context).platform;
+    _builtPageIndex = _visiblePageIndex;
+    final isBookmarked =
+        coreInfo.pages.elementAtOrNull(_builtPageIndex)?.bookmark != null;
     final isToolbarVertical =
         stows.editorToolbarAlignment.value == .left ||
         stows.editorToolbarAlignment.value == .right;
@@ -1958,6 +2129,7 @@ class EditorState extends State<Editor> {
           exportAsSba: exportAsSba,
           exportAsPdf: exportAsPdf,
           exportAsPng: exportAsPng,
+          tapeActions: _tapeActions,
         ),
       ),
     );
@@ -2041,6 +2213,30 @@ class EditorState extends State<Editor> {
                   onPressed: _saveAndLeave,
                 ),
                 actions: [
+                  // narrow screens only have it in the navigation panel
+                  if (MediaQuery.sizeOf(context).width >= 500)
+                    IconButton(
+                      icon: AdaptiveIcon(
+                        icon: isBookmarked
+                            ? Icons.bookmark
+                            : Icons.bookmark_border,
+                        cupertinoIcon: isBookmarked
+                            ? CupertinoIcons.bookmark_fill
+                            : CupertinoIcons.bookmark,
+                      ),
+                      tooltip: isBookmarked
+                          ? t.editor.navigation.removeBookmark
+                          : t.editor.navigation.addBookmark,
+                      onPressed: coreInfo.readOnly ? null : _toggleBookmark,
+                    ),
+                  IconButton(
+                    icon: const AdaptiveIcon(
+                      icon: Icons.toc,
+                      cupertinoIcon: CupertinoIcons.list_bullet,
+                    ),
+                    tooltip: t.editor.navigation.title,
+                    onPressed: _openNavigationPanel,
+                  ),
                   IconButton(
                     icon: const AdaptiveIcon(
                       icon: Icons.insert_page_break,
@@ -2084,6 +2280,7 @@ class EditorState extends State<Editor> {
                         _toolbarKey.currentState?.toggleExportBar(),
                     toggleFullscreen: () =>
                         _toolbarKey.currentState?.toggleFullscreen(),
+                    tapeActions: _tapeActions,
                     openPageOptions: () {
                       showModalBottomSheet(
                         context: context,
@@ -2235,7 +2432,7 @@ class EditorState extends State<Editor> {
     final currentStroke = Pen.currentStroke?.pageIndex == pageIndex
         ? Pen.currentStroke
         : null;
-    return Canvas(
+    final canvas = Canvas(
       path: coreInfo.filePath,
       page: page,
       pageIndex: pageIndex,
@@ -2269,6 +2466,7 @@ class EditorState extends State<Editor> {
       currentTool: currentTool,
       currentScale: _transformationController.value.approxScale,
     );
+    return _tapeTaps.wrap(child: canvas);
   }
 
   Widget pageManager(BuildContext context) {
@@ -2451,7 +2649,9 @@ class EditorState extends State<Editor> {
     final screenWidth = MediaQuery.sizeOf(context).width;
 
     return _lastCurrentPageIndex = getPageIndexFromScrollPosition(
-      scrollY: -scrollY,
+      // After jumping to a page, that page is the current one,
+      // even though the end of the previous one is still visible
+      scrollY: -scrollY + CanvasGestureDetector.scrollToPageMargin + 1,
       screenWidth: screenWidth,
       pages: coreInfo.pages,
     );
@@ -2487,6 +2687,7 @@ class EditorState extends State<Editor> {
     unawaited(finalSave.whenComplete(() => _finalSaves.remove(finalSave)));
     textBoxes.dispose();
     _holdToEraseTimer?.cancel();
+    _tapeTaps.cancel();
     _lifecycleListener.dispose();
     _isLeaving.dispose();
 

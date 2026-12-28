@@ -23,7 +23,14 @@ class _ProposalsPageState extends State<ProposalsPage> {
   @override
   void initState() {
     super.initState();
+    McpService.pendingProposals.addListener(_load);
     unawaited(_load());
+  }
+
+  @override
+  void dispose() {
+    McpService.pendingProposals.removeListener(_load);
+    super.dispose();
   }
 
   Future<void> _load() async {

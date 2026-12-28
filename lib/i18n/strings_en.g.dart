@@ -363,6 +363,8 @@ class Translations$editor$en {
 	late final Translations$editor$quill$en quill = Translations$editor$quill$en.internal(_root);
 	late final Translations$editor$eraserOptions$en eraserOptions = Translations$editor$eraserOptions$en.internal(_root);
 	late final Translations$editor$textBox$en textBox = Translations$editor$textBox$en.internal(_root);
+	late final Translations$editor$navigation$en navigation = Translations$editor$navigation$en.internal(_root);
+	late final Translations$editor$tape$en tape = Translations$editor$tape$en.internal(_root);
 	late final Translations$editor$hud$en hud = Translations$editor$hud$en.internal(_root);
 
 	/// en: 'Pages'
@@ -427,6 +429,9 @@ class Translations$mcp$en {
 	/// en: 'AI connection'
 	String get title => 'AI connection';
 
+	/// en: 'AI (Claude)'
+	String get menu => 'AI (Claude)';
+
 	/// en: 'Allow AI connection'
 	String get enable => 'Allow AI connection';
 
@@ -438,6 +443,9 @@ class Translations$mcp$en {
 
 	/// en: 'Off'
 	String get statusOff => 'Off';
+
+	/// en: 'Off. It turned itself off after $n minutes without a request, to save the battery.'
+	String statusIdle({required Object n}) => 'Off. It turned itself off after ${n} minutes without a request, to save the battery.';
 
 	/// en: 'On, listening on 127.0.0.1:$port'
 	String statusOn({required Object port}) => 'On, listening on 127.0.0.1:${port}';
@@ -499,8 +507,8 @@ class Translations$mcp$en {
 	/// en: 'Command for Claude Code'
 	String get command => 'Command for Claude Code';
 
-	/// en: 'Run this once in Termux on this tablet.'
-	String get commandSubtitle => 'Run this once in Termux on this tablet.';
+	/// en: 'Run this once on this tablet, where Claude Code is installed (e.g. Ubuntu in Termux).'
+	String get commandSubtitle => 'Run this once on this tablet, where Claude Code is installed (e.g. Ubuntu in Termux).';
 
 	/// en: 'Copy'
 	String get copy => 'Copy';
@@ -2343,6 +2351,84 @@ class Translations$editor$textBox$en {
 
 	/// en: 'Delete text box'
 	String get delete => 'Delete text box';
+}
+
+// Path: editor.navigation
+class Translations$editor$navigation$en {
+	Translations$editor$navigation$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Bookmarks and contents'
+	String get title => 'Bookmarks and contents';
+
+	/// en: 'Bookmarks'
+	String get bookmarks => 'Bookmarks';
+
+	/// en: 'Contents'
+	String get contents => 'Contents';
+
+	/// en: 'Bookmark this page'
+	String get addBookmark => 'Bookmark this page';
+
+	/// en: 'Remove bookmark'
+	String get removeBookmark => 'Remove bookmark';
+
+	/// en: 'Rename bookmark'
+	String get renameBookmark => 'Rename bookmark';
+
+	/// en: 'Name (optional)'
+	String get bookmarkName => 'Name (optional)';
+
+	/// en: 'No bookmarks in this note yet'
+	String get noBookmarks => 'No bookmarks in this note yet';
+
+	/// en: 'Page $page'
+	String page({required Object page}) => 'Page ${page}';
+
+	/// en: 'Go to page'
+	String get goToPage => 'Go to page';
+
+	/// en: 'Enter a number from 1 to $total'
+	String pageRange({required Object total}) => 'Enter a number from 1 to ${total}';
+
+	/// en: 'PDF $n'
+	String pdf({required Object n}) => 'PDF ${n}';
+
+	/// en: 'This PDF has no table of contents'
+	String get noContents => 'This PDF has no table of contents';
+
+	/// en: 'This note has no PDF'
+	String get noPdf => 'This note has no PDF';
+
+	/// en: 'The table of contents couldn't be read'
+	String get loadFailed => 'The table of contents couldn\'t be read';
+}
+
+// Path: editor.tape
+class Translations$editor$tape$en {
+	Translations$editor$tape$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Tape'
+	String get tape => 'Tape';
+
+	/// en: 'Tape color'
+	String get color => 'Tape color';
+
+	/// en: 'Drag to cover something. Tap a tape to reveal or cover it.'
+	String get hint => 'Drag to cover something. Tap a tape to reveal or cover it.';
+
+	/// en: 'Cover all tapes'
+	String get coverAll => 'Cover all tapes';
+
+	/// en: 'Reveal all tapes'
+	String get revealAll => 'Reveal all tapes';
 }
 
 // Path: editor.hud

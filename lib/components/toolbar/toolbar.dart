@@ -18,11 +18,14 @@ import 'package:saber/components/toolbar/export_bar.dart';
 import 'package:saber/components/toolbar/favourite_pen_button.dart';
 import 'package:saber/components/toolbar/pen_modal.dart';
 import 'package:saber/components/toolbar/selection_bar.dart';
+import 'package:saber/components/toolbar/tape_modal.dart';
 import 'package:saber/components/toolbar/tool_card.dart';
 import 'package:saber/components/toolbar/tool_slots.dart';
 import 'package:saber/components/toolbar/toolbar_button.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/editor/recent_colors.dart';
+import 'package:saber/data/editor/tape_stroke.dart';
+import 'package:saber/data/editor/tape_tool.dart';
 import 'package:saber/data/extensions/color_extensions.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/tools/_tool.dart';
@@ -60,6 +63,7 @@ class Toolbar extends StatefulWidget {
     required this.exportAsSba,
     required this.exportAsPdf,
     required this.exportAsPng,
+    this.tapeActions,
   });
 
   final bool readOnly;
@@ -94,6 +98,8 @@ class Toolbar extends StatefulWidget {
   final Future Function(BuildContext)? exportAsSba;
   final Future Function(BuildContext)? exportAsPdf;
   final Future Function(BuildContext)? exportAsPng;
+
+  final TapeActions? tapeActions;
 
   @override
   State<Toolbar> createState() => ToolbarState();
@@ -138,6 +144,7 @@ class ToolbarState extends State<Toolbar> {
     .shapePen => .shape,
     .eraser => .eraser,
     .select => .select,
+    .tape => .tape,
     _ => .hide,
   };
 
@@ -398,6 +405,7 @@ class ToolbarState extends State<Toolbar> {
               toggleFingerDrawing: widget.toggleFingerDrawing,
               toggleExportBar: toggleExportBar,
               toggleFullscreen: toggleFullscreen,
+              tapeActions: widget.tapeActions,
             ),
             divider,
           ],
@@ -468,6 +476,12 @@ class ToolbarState extends State<Toolbar> {
             tool: ShapePen.new,
             tooltip: t.editor.pens.shapePen,
             child: const FaIcon(ShapePen.shapePenIcon, size: 16),
+          ),
+          _toolButton(
+            options: .tape,
+            tool: () => TapeTool.currentTape,
+            tooltip: t.editor.tape.tape,
+            child: const FaIcon(TapeTool.tapeIcon, size: 16),
           ),
           ToolbarIconButton(
             tooltip: t.editor.toolbar.photo,
@@ -637,6 +651,32 @@ class ToolbarState extends State<Toolbar> {
               apply: () => setState(() => stows.lastEraserSize.value = size),
             ),
         ];
+      case TapeTool():
+        final current = stows.lastTapeThickness.value;
+        return [
+          for (final (i, size) in sizeSlots(const [
+            25,
+            40,
+            80,
+          ], current).indexed)
+            slot(
+              key: 'tape-thickness-$i',
+              tooltip: '${t.editor.penOptions.size}: ${size.round()}',
+              selected: size == current,
+              diameter: 10 + 6.0 * i,
+              apply: () => setState(() => stows.lastTapeThickness.value = size),
+            ),
+          for (final (i, color) in TapeTool.colors.indexed)
+            slot(
+              key: 'tape-color-$i',
+              tooltip: t.editor.tape.color,
+              selected: color.toARGB32() == stows.lastTapeColor.value,
+              diameter: 24,
+              color: color.withInversion(widget.invert),
+              apply: () =>
+                  setState(() => stows.lastTapeColor.value = color.toARGB32()),
+            ),
+        ];
       case Select(doneSelecting: true):
         return [
           ToolbarIconButton(
@@ -697,6 +737,14 @@ class ToolbarState extends State<Toolbar> {
             setState(_hideCard);
             widget.clearStrokes();
           },
+        ),
+      ),
+      TapeTool() => (
+        t.editor.tape.tape,
+        TapeModal(
+          onChanged: () => setState(() {}),
+          invert: widget.invert,
+          tapeActions: widget.tapeActions,
         ),
       ),
       Select(:final doneSelecting) => (
@@ -762,4 +810,4 @@ class ToolbarState extends State<Toolbar> {
   }
 }
 
-enum ToolOptions { hide, pen, highlighter, pencil, shape, eraser, select }
+enum ToolOptions { hide, pen, highlighter, pencil, shape, eraser, select, tape }
