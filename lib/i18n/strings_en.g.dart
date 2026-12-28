@@ -40,6 +40,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$home$en home = Translations$home$en.internal(_root);
 	late final Translations$sentry$en sentry = Translations$sentry$en.internal(_root);
 	late final Translations$settings$en settings = Translations$settings$en.internal(_root);
+	late final Translations$backup$en backup = Translations$backup$en.internal(_root);
 	late final Translations$logs$en logs = Translations$logs$en.internal(_root);
 	late final Translations$login$en login = Translations$login$en.internal(_root);
 	late final Translations$profile$en profile = Translations$profile$en.internal(_root);
@@ -162,6 +163,43 @@ class Translations$settings$en {
 
 	/// en: 'Never'
 	String get shapeRecognitionDisabled => 'Never';
+}
+
+// Path: backup
+class Translations$backup$en {
+	Translations$backup$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Backup and restore'
+	String get title => 'Backup and restore';
+
+	/// en: 'Keep copies of your notes on this device and in Google Drive'
+	String get subtitle => 'Keep copies of your notes on this device and in Google Drive';
+
+	/// en: 'OK'
+	String get ok => 'OK';
+
+	late final Translations$backup$status$en status = Translations$backup$status$en.internal(_root);
+
+	/// en: 'Back up now'
+	String get backUpNow => 'Back up now';
+
+	/// en: 'Recently deleted notes are not included'
+	String get backUpNowDescription => 'Recently deleted notes are not included';
+
+	/// en: 'Nothing has changed since the last backup, so it is still up to date.'
+	String get unchanged => 'Nothing has changed since the last backup, so it is still up to date.';
+
+	late final Translations$backup$phases$en phases = Translations$backup$phases$en.internal(_root);
+	late final Translations$backup$schedule$en schedule = Translations$backup$schedule$en.internal(_root);
+	late final Translations$backup$drive$en drive = Translations$backup$drive$en.internal(_root);
+	late final Translations$backup$list$en list = Translations$backup$list$en.internal(_root);
+	late final Translations$backup$restore$en restore = Translations$backup$restore$en.internal(_root);
+	late final Translations$backup$errors$en errors = Translations$backup$errors$en.internal(_root);
+	late final Translations$backup$driveErrors$en driveErrors = Translations$backup$driveErrors$en.internal(_root);
 }
 
 // Path: logs
@@ -1079,6 +1117,336 @@ class Translations$settings$customDataDir$en {
 
 	/// en: 'This feature is currently only for developers. Using it will likely result in data loss.'
 	String get unsupported => 'This feature is currently only for developers. Using it will likely result in data loss.';
+}
+
+// Path: backup.status
+class Translations$backup$status$en {
+	Translations$backup$status$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Last backup'
+	String get title => 'Last backup';
+
+	/// en: 'No backup has been made yet'
+	String get never => 'No backup has been made yet';
+
+	/// en: '(one) {$n note backed up} (other) {$n notes backed up}'
+	String complete({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} note backed up',
+		other: '${n} notes backed up',
+	);
+
+	/// en: 'Incomplete: some notes could not be read and are missing from this backup:'
+	String get incomplete => 'Incomplete: some notes could not be read and are missing from this backup:';
+
+	/// en: 'The last backup failed'
+	String get failed => 'The last backup failed';
+
+	/// en: 'Last complete backup: $date'
+	String lastComplete({required Object date}) => 'Last complete backup: ${date}';
+
+	/// en: 'and $n more'
+	String andMore({required Object n}) => 'and ${n} more';
+}
+
+// Path: backup.phases
+class Translations$backup$phases$en {
+	Translations$backup$phases$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Preparing…'
+	String get preparing => 'Preparing…';
+
+	/// en: 'Backing up and checking the notes…'
+	String get copying => 'Backing up and checking the notes…';
+
+	/// en: 'Uploading to Google Drive…'
+	String get uploading => 'Uploading to Google Drive…';
+
+	/// en: 'Downloading from Google Drive…'
+	String get downloading => 'Downloading from Google Drive…';
+
+	/// en: 'Restoring…'
+	String get restoring => 'Restoring…';
+}
+
+// Path: backup.schedule
+class Translations$backup$schedule$en {
+	Translations$backup$schedule$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Automatic backup'
+	String get title => 'Automatic backup';
+
+	/// en: 'Back up automatically'
+	String get label => 'Back up automatically';
+
+	/// en: 'Only if something has changed. If the system stops the app in the background, the backup is made the next time you open it.'
+	String get description => 'Only if something has changed. If the system stops the app in the background, the backup is made the next time you open it.';
+
+	/// en: 'Off'
+	String get disabled => 'Off';
+
+	/// en: 'Daily'
+	String get daily => 'Daily';
+
+	/// en: 'Weekly'
+	String get weekly => 'Weekly';
+
+	/// en: 'Upload only on Wi-Fi'
+	String get onlyOnWifi => 'Upload only on Wi-Fi';
+
+	/// en: 'Backups on this device don't need a connection'
+	String get onlyOnWifiDescription => 'Backups on this device don\'t need a connection';
+
+	/// en: 'Backups to keep'
+	String get keep => 'Backups to keep';
+
+	/// en: 'Older ones are deleted after a new backup has been checked'
+	String get keepDescription => 'Older ones are deleted after a new backup has been checked';
+}
+
+// Path: backup.drive
+class Translations$backup$drive$en {
+	Translations$backup$drive$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Google Drive'
+	String get title => 'Google Drive';
+
+	/// en: 'Google Drive is not set up in this build'
+	String get notConfigured => 'Google Drive is not set up in this build';
+
+	/// en: 'Backups are only kept on this device. Use "Save a copy" to store one somewhere else.'
+	String get notConfiguredDescription => 'Backups are only kept on this device. Use "Save a copy" to store one somewhere else.';
+
+	/// en: 'Sign in with Google'
+	String get signIn => 'Sign in with Google';
+
+	/// en: 'Opens your browser. New backups are then uploaded to your Google Drive.'
+	String get signInDescription => 'Opens your browser. New backups are then uploaded to your Google Drive.';
+
+	/// en: 'Finish signing in with your browser'
+	String get signingIn => 'Finish signing in with your browser';
+
+	/// en: 'Signed in'
+	String get signedInAs => 'Signed in';
+
+	/// en: 'Sign out'
+	String get signOut => 'Sign out';
+
+	/// en: 'Backups in Google Drive are kept'
+	String get signOutDescription => 'Backups in Google Drive are kept';
+
+	/// en: 'Backups in Google Drive are not encrypted by the app. Anyone with access to your Google account can read them.'
+	String get notEncrypted => 'Backups in Google Drive are not encrypted by the app. Anyone with access to your Google account can read them.';
+
+	/// en: 'Last upload: $date'
+	String lastUpload({required Object date}) => 'Last upload: ${date}';
+
+	/// en: 'Nothing has been uploaded yet'
+	String get neverUploaded => 'Nothing has been uploaded yet';
+
+	/// en: 'The last backup is waiting to be uploaded'
+	String get waiting => 'The last backup is waiting to be uploaded';
+
+	/// en: 'The last backup was not uploaded: $reason'
+	String uploadFailed({required Object reason}) => 'The last backup was not uploaded: ${reason}';
+
+	/// en: 'Upload now'
+	String get uploadNow => 'Upload now';
+
+	/// en: 'There is no Wi-Fi. The backup will be uploaded once there is.'
+	String get noWifi => 'There is no Wi-Fi. The backup will be uploaded once there is.';
+}
+
+// Path: backup.list
+class Translations$backup$list$en {
+	Translations$backup$list$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Backups on this device'
+	String get local => 'Backups on this device';
+
+	/// en: 'These are deleted if you uninstall the app or clear its data'
+	String get localDescription => 'These are deleted if you uninstall the app or clear its data';
+
+	/// en: 'There are no backups on this device'
+	String get noLocal => 'There are no backups on this device';
+
+	/// en: 'Backups in Google Drive'
+	String get remote => 'Backups in Google Drive';
+
+	/// en: 'There are no backups in Google Drive'
+	String get noRemote => 'There are no backups in Google Drive';
+
+	/// en: 'Loading…'
+	String get loading => 'Loading…';
+
+	/// en: 'Try again'
+	String get retry => 'Try again';
+
+	/// en: '(one) {$n note} (other) {$n notes}'
+	String notes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} note',
+		other: '${n} notes',
+	);
+
+	/// en: 'incomplete'
+	String get incomplete => 'incomplete';
+
+	/// en: 'Backup options'
+	String get options => 'Backup options';
+
+	/// en: 'Restore'
+	String get restore => 'Restore';
+
+	/// en: 'Save a copy'
+	String get saveCopy => 'Save a copy';
+
+	/// en: 'Delete'
+	String get delete => 'Delete';
+
+	/// en: 'Delete the backup from $date? Your notes are not affected.'
+	String confirmDelete({required Object date}) => 'Delete the backup from ${date}? Your notes are not affected.';
+
+	/// en: 'Restore from a file'
+	String get fromFile => 'Restore from a file';
+
+	/// en: 'Choose a backup ZIP saved earlier'
+	String get fromFileDescription => 'Choose a backup ZIP saved earlier';
+}
+
+// Path: backup.restore
+class Translations$backup$restore$en {
+	Translations$backup$restore$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Restore notes'
+	String get title => 'Restore notes';
+
+	/// en: 'Backup from $date'
+	String madeOn({required Object date}) => 'Backup from ${date}';
+
+	/// en: 'Your current notes are never replaced. A note you already have is skipped, and a different note with the same name is restored next to it with a number, e.g. "Note (2)".'
+	String get explanation => 'Your current notes are never replaced. A note you already have is skipped, and a different note with the same name is restored next to it with a number, e.g. "Note (2)".';
+
+	/// en: 'This backup is incomplete; these notes are missing from it'
+	String get incompleteBackup => 'This backup is incomplete; these notes are missing from it';
+
+	/// en: 'This backup contains no notes'
+	String get empty => 'This backup contains no notes';
+
+	/// en: 'Select all'
+	String get selectAll => 'Select all';
+
+	/// en: 'Restore all ($n)'
+	String restoreAll({required Object n}) => 'Restore all (${n})';
+
+	/// en: 'Restore selected ($n)'
+	String restoreSelected({required Object n}) => 'Restore selected (${n})';
+
+	/// en: 'Restore finished'
+	String get done => 'Restore finished';
+
+	/// en: 'Restored: $n'
+	String restored({required Object n}) => 'Restored: ${n}';
+
+	/// en: 'Restored with a new name: $n'
+	String renamed({required Object n}) => 'Restored with a new name: ${n}';
+
+	/// en: 'Already up to date: $n'
+	String identical({required Object n}) => 'Already up to date: ${n}';
+
+	/// en: 'Could not be restored: $n'
+	String failed({required Object n}) => 'Could not be restored: ${n}';
+}
+
+// Path: backup.errors
+class Translations$backup$errors$en {
+	Translations$backup$errors$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Another backup or restore is running. Please try again shortly.'
+	String get busy => 'Another backup or restore is running. Please try again shortly.';
+
+	/// en: 'There are no notes to back up.'
+	String get noNotes => 'There are no notes to back up.';
+
+	/// en: 'The notes folder could not be read.'
+	String get folderUnavailable => 'The notes folder could not be read.';
+
+	/// en: 'There is not enough free space on the device.'
+	String get noSpace => 'There is not enough free space on the device.';
+
+	/// en: 'The new backup turned out to be damaged and was discarded. Earlier backups were kept.'
+	String get verificationFailed => 'The new backup turned out to be damaged and was discarded. Earlier backups were kept.';
+
+	/// en: 'This file is not a Saber backup, or it is cut off.'
+	String get notABackup => 'This file is not a Saber backup, or it is cut off.';
+
+	/// en: 'This backup is damaged.'
+	String get damaged => 'This backup is damaged.';
+
+	/// en: 'This file contains unsafe file names, so it was not opened.'
+	String get unsafe => 'This file contains unsafe file names, so it was not opened.';
+
+	/// en: 'This backup is larger than allowed.'
+	String get tooLarge => 'This backup is larger than allowed.';
+
+	/// en: 'This backup was made by a newer version of the app. Please update the app first.'
+	String get newerVersion => 'This backup was made by a newer version of the app. Please update the app first.';
+
+	/// en: 'Something went wrong. The logs in the settings have more details.'
+	String get other => 'Something went wrong. The logs in the settings have more details.';
+}
+
+// Path: backup.driveErrors
+class Translations$backup$driveErrors$en {
+	Translations$backup$driveErrors$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Please sign in to Google again.'
+	String get signInNeeded => 'Please sign in to Google again.';
+
+	/// en: 'Cancelled.'
+	String get cancelled => 'Cancelled.';
+
+	/// en: 'Google Drive could not be reached. Check your internet connection.'
+	String get network => 'Google Drive could not be reached. Check your internet connection.';
+
+	/// en: 'Your Google Drive is full.'
+	String get quotaExceeded => 'Your Google Drive is full.';
+
+	/// en: 'The file was damaged on the way. Please try again.'
+	String get corrupted => 'The file was damaged on the way. Please try again.';
+
+	/// en: 'Google Drive reported an error. Please try again later.'
+	String get other => 'Google Drive reported an error. Please try again later.';
 }
 
 // Path: login.form

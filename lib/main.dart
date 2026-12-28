@@ -16,6 +16,7 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:saber/components/canvas/pencil_shader.dart';
 import 'package:saber/components/editor/convert_word_to_pdf.dart';
 import 'package:saber/components/theming/dynamic_material_app.dart';
+import 'package:saber/data/backup/backup_scheduler.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/flavor_config.dart';
@@ -131,6 +132,7 @@ Future<void> appRunner(List<String> args) async {
   runApp(SentryWidget(child: TranslationProvider(child: const App())));
   startSyncAfterLoaded();
   setupBackgroundSync();
+  unawaited(BackupScheduler.start(doBackgroundSync));
 }
 
 void startSyncAfterLoaded() async {
@@ -202,7 +204,11 @@ void setupBackgroundSync() {
 
 @pragma('vm:entry-point')
 void doBackgroundSync() {
-  Workmanager().executeTask((_, _) async {
+  Workmanager().executeTask((taskName, inputData) async {
+    if (taskName == BackupScheduler.taskName) {
+      return BackupScheduler.runInBackground(inputData);
+    }
+
     FlavorConfig.setupFromEnvironment();
     StrokeOptionsExtension.setDefaults();
     Editor.canRasterPdf = false;

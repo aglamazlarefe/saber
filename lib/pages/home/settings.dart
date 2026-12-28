@@ -32,6 +32,7 @@ import 'package:saber/data/sentry/sentry_init.dart';
 import 'package:saber/data/stylus_keys.dart';
 import 'package:saber/data/tools/shape_pen.dart';
 import 'package:saber/i18n/strings.g.dart';
+import 'package:saber/pages/backup/backup_page.dart';
 import 'package:saber/pages/pen_test.dart';
 import 'package:stow/stow.dart';
 
@@ -603,6 +604,16 @@ class _SettingsPageState extends State<SettingsPage> {
                 SettingsGroup(
                   title: t.settings.prefCategories.advanced,
                   children: [
+                    SettingsButton(
+                      title: t.backup.title,
+                      subtitle: t.backup.subtitle,
+                      icon: Icons.settings_backup_restore,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (context) => BackupPage(),
+                        ),
+                      ),
+                    ),
                     if (isSentryAvailable) const SettingsSentryConsent(),
                     if (Platform.isAndroid)
                       SettingsDirectorySelector(

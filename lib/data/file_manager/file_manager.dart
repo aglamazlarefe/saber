@@ -283,6 +283,46 @@ class FileManager {
     if (awaitWrite) await writeFuture;
   }
 
+  /// Copies [source] to [filePath], where it appears complete or not at all.
+  ///
+  /// Never replaces anything: throws if [filePath] already exists.
+  static Future<void> addFile(File source, String filePath) async {
+    filePath = _sanitisePath(filePath);
+    final target = getFile(filePath);
+    await _createFileDirectory(filePath);
+
+    // In the trash folder, which is on the same file system
+    // but hidden from listings and sync
+    final temp = File(
+      '$documentsDirectory${TrashManager.rootPath}/${p.basename(filePath)}.tmp',
+    );
+    try {
+      await temp.parent.create(recursive: true);
+      await source.copy(temp.path);
+      final opened = await temp.open(mode: FileMode.append);
+      try {
+        await opened.flush();
+      } finally {
+        await opened.close();
+      }
+      await temp.setLastModified(DateTime.now());
+      // No await in between, so that nothing can be written there meanwhile
+      if (target.existsSync()) {
+        throw FileSystemException('Refusing to overwrite', target.path);
+      }
+      temp.renameSync(target.path);
+    } finally {
+      if (temp.existsSync()) await temp.delete();
+    }
+
+    await _saveFileAsRecentlyAccessed(filePath);
+    if (stows.fileSyncAlreadyDeleted.value.remove(filePath)) {
+      stows.fileSyncAlreadyDeleted.notifyListeners();
+    }
+    broadcastFileWrite(FileOperationType.write, filePath);
+    unawaited(syncer.uploader.enqueueRel(filePath));
+  }
+
   static Future<void> createFolder(String folderPath) async {
     folderPath = _sanitisePath(folderPath);
     if (folderPath.split('/').any(TrashManager.isReservedName)) return;
@@ -348,6 +388,36 @@ class FileManager {
 
     // delete temp file if it isn't null
     await tempFile?.delete();
+  }
+
+  /// Like [exportFile], but for a [file] which may be too large for memory.
+  ///
+  /// Returns false if the user cancelled.
+  static Future<bool> exportLargeFile(
+    File file, {
+    required BuildContext context,
+  }) async {
+    if (FilePicker.supportsSaveFileFromStream) {
+      final saved = await FilePicker.saveFileFromStream(
+        fileName: p.basename(file.path),
+        data: file.openRead().map(
+          (chunk) => chunk is Uint8List ? chunk : Uint8List.fromList(chunk),
+        ),
+        mimeType: 'application/zip',
+      );
+      return saved != null;
+    }
+
+    final box = context.findRenderObject() as RenderBox?;
+    final result = await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path)],
+        sharePositionOrigin: box == null
+            ? null
+            : box.localToGlobal(Offset.zero) & box.size,
+      ),
+    );
+    return result.status != ShareResultStatus.dismissed;
   }
 
   static Future<bool> _requestPhotosPermission() async {

@@ -8,6 +8,7 @@ import 'package:perfect_freehand/perfect_freehand.dart';
 import 'package:saber/components/home/home_layout_button.dart';
 import 'package:saber/components/home/sort_button.dart';
 import 'package:saber/components/navbar/responsive_navbar.dart';
+import 'package:saber/data/backup/backup_policy.dart';
 import 'package:saber/data/codecs/base64_codec.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/quota.dart';
@@ -402,6 +403,27 @@ class Stows {
     'fileSyncResyncEverythingDate',
     DateTime.parse('2023-12-10T10:06:31.000Z'),
     codec: const DateTimeCodec(),
+    volatile: !_isOnMainIsolate,
+  );
+
+  final backupSchedule = PlainStow(
+    'backupSchedule',
+    BackupSchedule.off,
+    codec: const EnumCodec(BackupSchedule.values),
+    volatile: !_isOnMainIsolate,
+  );
+
+  /// Whether backups are only uploaded on Wi-Fi.
+  final backupOnlyOnWifi = PlainStow(
+    'backupOnlyOnWifi',
+    true,
+    volatile: !_isOnMainIsolate,
+  );
+
+  /// How many backups are kept on the device and in the remote store each.
+  final backupsToKeep = PlainStow(
+    'backupsToKeep',
+    5,
     volatile: !_isOnMainIsolate,
   );
 

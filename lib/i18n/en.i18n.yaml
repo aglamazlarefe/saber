@@ -229,6 +229,109 @@ settings:
     unsupported: This feature is currently only for developers. Using it will likely result in data loss.
   autosaveDisabled: Never
   shapeRecognitionDisabled: Never
+backup:
+  title: Backup and restore
+  subtitle: Keep copies of your notes on this device and in Google Drive
+  ok: OK
+  status:
+    title: Last backup
+    never: No backup has been made yet
+    complete:
+      one: $n note backed up
+      other: $n notes backed up
+    incomplete: "Incomplete: some notes could not be read and are missing from this backup:"
+    failed: The last backup failed
+    lastComplete: "Last complete backup: $date"
+    andMore: and $n more
+  backUpNow: Back up now
+  backUpNowDescription: Recently deleted notes are not included
+  unchanged: Nothing has changed since the last backup, so it is still up to date.
+  phases:
+    preparing: Preparing…
+    copying: Backing up and checking the notes…
+    uploading: Uploading to Google Drive…
+    downloading: Downloading from Google Drive…
+    restoring: Restoring…
+  schedule:
+    title: Automatic backup
+    label: Back up automatically
+    description: Only if something has changed. If the system stops the app in the background, the backup is made the next time you open it.
+    disabled: 'Off'
+    daily: Daily
+    weekly: Weekly
+    onlyOnWifi: Upload only on Wi-Fi
+    onlyOnWifiDescription: Backups on this device don't need a connection
+    keep: Backups to keep
+    keepDescription: Older ones are deleted after a new backup has been checked
+  drive:
+    title: Google Drive
+    notConfigured: Google Drive is not set up in this build
+    notConfiguredDescription: Backups are only kept on this device. Use "Save a copy" to store one somewhere else.
+    signIn: Sign in with Google
+    signInDescription: Opens your browser. New backups are then uploaded to your Google Drive.
+    signingIn: Finish signing in with your browser
+    signedInAs: Signed in
+    signOut: Sign out
+    signOutDescription: Backups in Google Drive are kept
+    notEncrypted: Backups in Google Drive are not encrypted by the app. Anyone with access to your Google account can read them.
+    lastUpload: "Last upload: $date"
+    neverUploaded: Nothing has been uploaded yet
+    waiting: The last backup is waiting to be uploaded
+    uploadFailed: "The last backup was not uploaded: $reason"
+    uploadNow: Upload now
+    noWifi: There is no Wi-Fi. The backup will be uploaded once there is.
+  list:
+    local: Backups on this device
+    localDescription: These are deleted if you uninstall the app or clear its data
+    noLocal: There are no backups on this device
+    remote: Backups in Google Drive
+    noRemote: There are no backups in Google Drive
+    loading: Loading…
+    retry: Try again
+    notes:
+      one: $n note
+      other: $n notes
+    incomplete: incomplete
+    options: Backup options
+    restore: Restore
+    saveCopy: Save a copy
+    delete: Delete
+    confirmDelete: Delete the backup from $date? Your notes are not affected.
+    fromFile: Restore from a file
+    fromFileDescription: Choose a backup ZIP saved earlier
+  restore:
+    title: Restore notes
+    madeOn: Backup from $date
+    explanation: Your current notes are never replaced. A note you already have is skipped, and a different note with the same name is restored next to it with a number, e.g. "Note (2)".
+    incompleteBackup: This backup is incomplete; these notes are missing from it
+    empty: This backup contains no notes
+    selectAll: Select all
+    restoreAll: Restore all ($n)
+    restoreSelected: Restore selected ($n)
+    done: Restore finished
+    restored: "Restored: $n"
+    renamed: "Restored with a new name: $n"
+    identical: "Already up to date: $n"
+    failed: "Could not be restored: $n"
+  errors:
+    busy: Another backup or restore is running. Please try again shortly.
+    noNotes: There are no notes to back up.
+    folderUnavailable: The notes folder could not be read.
+    noSpace: There is not enough free space on the device.
+    verificationFailed: The new backup turned out to be damaged and was discarded. Earlier backups were kept.
+    notABackup: This file is not a Saber backup, or it is cut off.
+    damaged: This backup is damaged.
+    unsafe: This file contains unsafe file names, so it was not opened.
+    tooLarge: This backup is larger than allowed.
+    newerVersion: This backup was made by a newer version of the app. Please update the app first.
+    other: Something went wrong. The logs in the settings have more details.
+  driveErrors:
+    signInNeeded: Please sign in to Google again.
+    cancelled: Cancelled.
+    network: Google Drive could not be reached. Check your internet connection.
+    quotaExceeded: Your Google Drive is full.
+    corrupted: The file was damaged on the way. Please try again.
+    other: Google Drive reported an error. Please try again later.
 logs:
   logs: Logs
   viewLogs: View logs

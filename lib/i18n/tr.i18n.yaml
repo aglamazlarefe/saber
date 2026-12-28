@@ -229,6 +229,109 @@ settings:
     unsupported: Bu özellik anlık olarak sadece geliştiriciler için. Kullanımı muhtemel veri kaybına sebep olur.
   autosaveDisabled: Asla
   shapeRecognitionDisabled: Asla
+backup:
+  title: Yedekleme ve geri yükleme
+  subtitle: Notlarınızın kopyalarını bu cihazda ve Google Drive'da saklayın
+  ok: Tamam
+  status:
+    title: Son yedek
+    never: Henüz yedek alınmadı
+    complete:
+      one: $n not yedeklendi
+      other: $n not yedeklendi
+    incomplete: "Eksik: bazı notlar okunamadı ve bu yedekte yok:"
+    failed: Son yedekleme başarısız oldu
+    lastComplete: "Son eksiksiz yedek: $date"
+    andMore: ve $n not daha
+  backUpNow: Şimdi yedekle
+  backUpNowDescription: Son silinenler yedeğe girmez
+  unchanged: Son yedekten beri hiçbir şey değişmedi, yedek hâlâ güncel.
+  phases:
+    preparing: Hazırlanıyor…
+    copying: Notlar yedekleniyor ve kontrol ediliyor…
+    uploading: Google Drive'a yükleniyor…
+    downloading: Google Drive'dan indiriliyor…
+    restoring: Geri yükleniyor…
+  schedule:
+    title: Otomatik yedekleme
+    label: Otomatik yedekle
+    description: Yalnızca bir şey değiştiyse. Sistem uygulamayı arka planda durdurursa yedek, uygulamayı bir sonraki açışınızda alınır.
+    disabled: Kapalı
+    daily: Günlük
+    weekly: Haftalık
+    onlyOnWifi: Yalnızca Wi-Fi'da yükle
+    onlyOnWifiDescription: Cihazdaki yedekler için bağlantı gerekmez
+    keep: Saklanacak yedek sayısı
+    keepDescription: Eskiler, yeni yedek kontrol edildikten sonra silinir
+  drive:
+    title: Google Drive
+    notConfigured: Google Drive bu sürümde ayarlanmamış
+    notConfiguredDescription: Yedekler yalnızca bu cihazda saklanır. Başka bir yere kaydetmek için "Kopyasını kaydet"i kullanın.
+    signIn: Google ile oturum aç
+    signInDescription: Tarayıcınızı açar. Sonraki yedekler Google Drive'ınıza yüklenir.
+    signingIn: Oturum açmayı tarayıcınızda tamamlayın
+    signedInAs: Oturum açık
+    signOut: Oturumu kapat
+    signOutDescription: Google Drive'daki yedekler silinmez
+    notEncrypted: Google Drive'daki yedekler uygulama tarafından şifrelenmez. Google hesabınıza erişebilen herkes onları okuyabilir.
+    lastUpload: "Son yükleme: $date"
+    neverUploaded: Henüz bir şey yüklenmedi
+    waiting: Son yedek yüklenmeyi bekliyor
+    uploadFailed: "Son yedek yüklenemedi: $reason"
+    uploadNow: Şimdi yükle
+    noWifi: Wi-Fi bağlantısı yok. Bağlantı kurulunca yedek yüklenecek.
+  list:
+    local: Bu cihazdaki yedekler
+    localDescription: Uygulamayı kaldırırsanız veya verilerini silerseniz bunlar da silinir
+    noLocal: Bu cihazda yedek yok
+    remote: Google Drive'daki yedekler
+    noRemote: Google Drive'da yedek yok
+    loading: Yükleniyor…
+    retry: Tekrar dene
+    notes:
+      one: $n not
+      other: $n not
+    incomplete: eksik
+    options: Yedek seçenekleri
+    restore: Geri yükle
+    saveCopy: Kopyasını kaydet
+    delete: Sil
+    confirmDelete: $date tarihli yedek silinsin mi? Notlarınız etkilenmez.
+    fromFile: Dosyadan geri yükle
+    fromFileDescription: Daha önce kaydedilmiş bir yedek ZIP'i seçin
+  restore:
+    title: Notları geri yükle
+    madeOn: $date tarihli yedek
+    explanation: Mevcut notlarınız hiçbir zaman değiştirilmez. Aynısı zaten varsa not atlanır; aynı adda farklı bir not varsa yedekteki, yanına numarayla eklenir, örneğin "Not (2)".
+    incompleteBackup: Bu yedek eksik; şu notlar içinde yok
+    empty: Bu yedekte hiç not yok
+    selectAll: Tümünü seç
+    restoreAll: Tümünü geri yükle ($n)
+    restoreSelected: Seçilenleri geri yükle ($n)
+    done: Geri yükleme bitti
+    restored: "Geri yüklenen: $n"
+    renamed: "Yeni adla geri yüklenen: $n"
+    identical: "Zaten güncel olan: $n"
+    failed: "Geri yüklenemeyen: $n"
+  errors:
+    busy: Başka bir yedekleme veya geri yükleme sürüyor. Birazdan tekrar deneyin.
+    noNotes: Yedeklenecek not yok.
+    folderUnavailable: Not klasörü okunamadı.
+    noSpace: Cihazda yeterli boş alan yok.
+    verificationFailed: Yeni yedek bozuk çıktı ve silindi. Önceki yedekler duruyor.
+    notABackup: Bu dosya bir Saber yedeği değil veya yarım kalmış.
+    damaged: Bu yedek bozuk.
+    unsafe: Bu dosyada güvenli olmayan dosya adları var, bu yüzden açılmadı.
+    tooLarge: Bu yedek izin verilenden büyük.
+    newerVersion: Bu yedek uygulamanın daha yeni bir sürümüyle alınmış. Önce uygulamayı güncelleyin.
+    other: Bir şeyler ters gitti. Ayrıntılar ayarlardaki günlüklerde.
+  driveErrors:
+    signInNeeded: Lütfen Google'da yeniden oturum açın.
+    cancelled: İptal edildi.
+    network: Google Drive'a ulaşılamadı. İnternet bağlantınızı kontrol edin.
+    quotaExceeded: Google Drive alanınız dolu.
+    corrupted: Dosya aktarılırken bozuldu. Lütfen tekrar deneyin.
+    other: Google Drive bir hata bildirdi. Daha sonra tekrar deneyin.
 logs:
   logs: Kayıtlar
   viewLogs: Kayıtları görüntüle

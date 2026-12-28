@@ -38,6 +38,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$home$tr home = _Translations$home$tr._(_root);
 	@override late final _Translations$sentry$tr sentry = _Translations$sentry$tr._(_root);
 	@override late final _Translations$settings$tr settings = _Translations$settings$tr._(_root);
+	@override late final _Translations$backup$tr backup = _Translations$backup$tr._(_root);
 	@override late final _Translations$logs$tr logs = _Translations$logs$tr._(_root);
 	@override late final _Translations$login$tr login = _Translations$login$tr._(_root);
 	@override late final _Translations$profile$tr profile = _Translations$profile$tr._(_root);
@@ -126,6 +127,29 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override late final _Translations$settings$customDataDir$tr customDataDir = _Translations$settings$customDataDir$tr._(_root);
 	@override String get autosaveDisabled => 'Asla';
 	@override String get shapeRecognitionDisabled => 'Asla';
+}
+
+// Path: backup
+class _Translations$backup$tr extends Translations$backup$en {
+	_Translations$backup$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Yedekleme ve geri yükleme';
+	@override String get subtitle => 'Notlarınızın kopyalarını bu cihazda ve Google Drive\'da saklayın';
+	@override String get ok => 'Tamam';
+	@override late final _Translations$backup$status$tr status = _Translations$backup$status$tr._(_root);
+	@override String get backUpNow => 'Şimdi yedekle';
+	@override String get backUpNowDescription => 'Son silinenler yedeğe girmez';
+	@override String get unchanged => 'Son yedekten beri hiçbir şey değişmedi, yedek hâlâ güncel.';
+	@override late final _Translations$backup$phases$tr phases = _Translations$backup$phases$tr._(_root);
+	@override late final _Translations$backup$schedule$tr schedule = _Translations$backup$schedule$tr._(_root);
+	@override late final _Translations$backup$drive$tr drive = _Translations$backup$drive$tr._(_root);
+	@override late final _Translations$backup$list$tr list = _Translations$backup$list$tr._(_root);
+	@override late final _Translations$backup$restore$tr restore = _Translations$backup$restore$tr._(_root);
+	@override late final _Translations$backup$errors$tr errors = _Translations$backup$errors$tr._(_root);
+	@override late final _Translations$backup$driveErrors$tr driveErrors = _Translations$backup$driveErrors$tr._(_root);
 }
 
 // Path: logs
@@ -647,6 +671,168 @@ class _Translations$settings$customDataDir$tr extends Translations$settings$cust
 	@override String get mustBeEmpty => 'Seçilen klasör boş olmalı';
 	@override String get mustBeDoneSyncing => 'Klasörü değiştirmeden önce senkronizasyonun tamamlandığından emin olun';
 	@override String get unsupported => 'Bu özellik anlık olarak sadece geliştiriciler için. Kullanımı muhtemel veri kaybına sebep olur.';
+}
+
+// Path: backup.status
+class _Translations$backup$status$tr extends Translations$backup$status$en {
+	_Translations$backup$status$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Son yedek';
+	@override String get never => 'Henüz yedek alınmadı';
+	@override String complete({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		one: '${n} not yedeklendi',
+		other: '${n} not yedeklendi',
+	);
+	@override String get incomplete => 'Eksik: bazı notlar okunamadı ve bu yedekte yok:';
+	@override String get failed => 'Son yedekleme başarısız oldu';
+	@override String lastComplete({required Object date}) => 'Son eksiksiz yedek: ${date}';
+	@override String andMore({required Object n}) => 've ${n} not daha';
+}
+
+// Path: backup.phases
+class _Translations$backup$phases$tr extends Translations$backup$phases$en {
+	_Translations$backup$phases$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get preparing => 'Hazırlanıyor…';
+	@override String get copying => 'Notlar yedekleniyor ve kontrol ediliyor…';
+	@override String get uploading => 'Google Drive\'a yükleniyor…';
+	@override String get downloading => 'Google Drive\'dan indiriliyor…';
+	@override String get restoring => 'Geri yükleniyor…';
+}
+
+// Path: backup.schedule
+class _Translations$backup$schedule$tr extends Translations$backup$schedule$en {
+	_Translations$backup$schedule$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Otomatik yedekleme';
+	@override String get label => 'Otomatik yedekle';
+	@override String get description => 'Yalnızca bir şey değiştiyse. Sistem uygulamayı arka planda durdurursa yedek, uygulamayı bir sonraki açışınızda alınır.';
+	@override String get disabled => 'Kapalı';
+	@override String get daily => 'Günlük';
+	@override String get weekly => 'Haftalık';
+	@override String get onlyOnWifi => 'Yalnızca Wi-Fi\'da yükle';
+	@override String get onlyOnWifiDescription => 'Cihazdaki yedekler için bağlantı gerekmez';
+	@override String get keep => 'Saklanacak yedek sayısı';
+	@override String get keepDescription => 'Eskiler, yeni yedek kontrol edildikten sonra silinir';
+}
+
+// Path: backup.drive
+class _Translations$backup$drive$tr extends Translations$backup$drive$en {
+	_Translations$backup$drive$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Google Drive';
+	@override String get notConfigured => 'Google Drive bu sürümde ayarlanmamış';
+	@override String get notConfiguredDescription => 'Yedekler yalnızca bu cihazda saklanır. Başka bir yere kaydetmek için "Kopyasını kaydet"i kullanın.';
+	@override String get signIn => 'Google ile oturum aç';
+	@override String get signInDescription => 'Tarayıcınızı açar. Sonraki yedekler Google Drive\'ınıza yüklenir.';
+	@override String get signingIn => 'Oturum açmayı tarayıcınızda tamamlayın';
+	@override String get signedInAs => 'Oturum açık';
+	@override String get signOut => 'Oturumu kapat';
+	@override String get signOutDescription => 'Google Drive\'daki yedekler silinmez';
+	@override String get notEncrypted => 'Google Drive\'daki yedekler uygulama tarafından şifrelenmez. Google hesabınıza erişebilen herkes onları okuyabilir.';
+	@override String lastUpload({required Object date}) => 'Son yükleme: ${date}';
+	@override String get neverUploaded => 'Henüz bir şey yüklenmedi';
+	@override String get waiting => 'Son yedek yüklenmeyi bekliyor';
+	@override String uploadFailed({required Object reason}) => 'Son yedek yüklenemedi: ${reason}';
+	@override String get uploadNow => 'Şimdi yükle';
+	@override String get noWifi => 'Wi-Fi bağlantısı yok. Bağlantı kurulunca yedek yüklenecek.';
+}
+
+// Path: backup.list
+class _Translations$backup$list$tr extends Translations$backup$list$en {
+	_Translations$backup$list$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get local => 'Bu cihazdaki yedekler';
+	@override String get localDescription => 'Uygulamayı kaldırırsanız veya verilerini silerseniz bunlar da silinir';
+	@override String get noLocal => 'Bu cihazda yedek yok';
+	@override String get remote => 'Google Drive\'daki yedekler';
+	@override String get noRemote => 'Google Drive\'da yedek yok';
+	@override String get loading => 'Yükleniyor…';
+	@override String get retry => 'Tekrar dene';
+	@override String notes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		one: '${n} not',
+		other: '${n} not',
+	);
+	@override String get incomplete => 'eksik';
+	@override String get options => 'Yedek seçenekleri';
+	@override String get restore => 'Geri yükle';
+	@override String get saveCopy => 'Kopyasını kaydet';
+	@override String get delete => 'Sil';
+	@override String confirmDelete({required Object date}) => '${date} tarihli yedek silinsin mi? Notlarınız etkilenmez.';
+	@override String get fromFile => 'Dosyadan geri yükle';
+	@override String get fromFileDescription => 'Daha önce kaydedilmiş bir yedek ZIP\'i seçin';
+}
+
+// Path: backup.restore
+class _Translations$backup$restore$tr extends Translations$backup$restore$en {
+	_Translations$backup$restore$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Notları geri yükle';
+	@override String madeOn({required Object date}) => '${date} tarihli yedek';
+	@override String get explanation => 'Mevcut notlarınız hiçbir zaman değiştirilmez. Aynısı zaten varsa not atlanır; aynı adda farklı bir not varsa yedekteki, yanına numarayla eklenir, örneğin "Not (2)".';
+	@override String get incompleteBackup => 'Bu yedek eksik; şu notlar içinde yok';
+	@override String get empty => 'Bu yedekte hiç not yok';
+	@override String get selectAll => 'Tümünü seç';
+	@override String restoreAll({required Object n}) => 'Tümünü geri yükle (${n})';
+	@override String restoreSelected({required Object n}) => 'Seçilenleri geri yükle (${n})';
+	@override String get done => 'Geri yükleme bitti';
+	@override String restored({required Object n}) => 'Geri yüklenen: ${n}';
+	@override String renamed({required Object n}) => 'Yeni adla geri yüklenen: ${n}';
+	@override String identical({required Object n}) => 'Zaten güncel olan: ${n}';
+	@override String failed({required Object n}) => 'Geri yüklenemeyen: ${n}';
+}
+
+// Path: backup.errors
+class _Translations$backup$errors$tr extends Translations$backup$errors$en {
+	_Translations$backup$errors$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get busy => 'Başka bir yedekleme veya geri yükleme sürüyor. Birazdan tekrar deneyin.';
+	@override String get noNotes => 'Yedeklenecek not yok.';
+	@override String get folderUnavailable => 'Not klasörü okunamadı.';
+	@override String get noSpace => 'Cihazda yeterli boş alan yok.';
+	@override String get verificationFailed => 'Yeni yedek bozuk çıktı ve silindi. Önceki yedekler duruyor.';
+	@override String get notABackup => 'Bu dosya bir Saber yedeği değil veya yarım kalmış.';
+	@override String get damaged => 'Bu yedek bozuk.';
+	@override String get unsafe => 'Bu dosyada güvenli olmayan dosya adları var, bu yüzden açılmadı.';
+	@override String get tooLarge => 'Bu yedek izin verilenden büyük.';
+	@override String get newerVersion => 'Bu yedek uygulamanın daha yeni bir sürümüyle alınmış. Önce uygulamayı güncelleyin.';
+	@override String get other => 'Bir şeyler ters gitti. Ayrıntılar ayarlardaki günlüklerde.';
+}
+
+// Path: backup.driveErrors
+class _Translations$backup$driveErrors$tr extends Translations$backup$driveErrors$en {
+	_Translations$backup$driveErrors$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get signInNeeded => 'Lütfen Google\'da yeniden oturum açın.';
+	@override String get cancelled => 'İptal edildi.';
+	@override String get network => 'Google Drive\'a ulaşılamadı. İnternet bağlantınızı kontrol edin.';
+	@override String get quotaExceeded => 'Google Drive alanınız dolu.';
+	@override String get corrupted => 'Dosya aktarılırken bozuldu. Lütfen tekrar deneyin.';
+	@override String get other => 'Google Drive bir hata bildirdi. Daha sonra tekrar deneyin.';
 }
 
 // Path: login.form
