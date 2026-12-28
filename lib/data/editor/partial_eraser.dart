@@ -6,6 +6,7 @@ import 'package:saber/components/canvas/_circle_stroke.dart';
 import 'package:saber/components/canvas/_rectangle_stroke.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/data/editor/editor_history.dart';
+import 'package:saber/data/editor/tape_stroke.dart';
 
 /// Erases parts of strokes. Erasing part of a stroke leaves the pieces
 /// that remain. One [PartialEraser] is used for one drag.
@@ -116,7 +117,9 @@ class PartialEraser {
   /// Streamline only moves points between earlier and later raw points,
   /// so the raw bounds contain the drawn points too.
   _Cache? _computeCache(Stroke stroke) {
-    if (stroke is CircleStroke || stroke is RectangleStroke) {
+    if (stroke is CircleStroke ||
+        stroke is RectangleStroke ||
+        stroke is TapeStroke) {
       final outline = stroke.lowQualityPolygon;
       if (outline.isEmpty) return null;
       return _Cache(
@@ -154,6 +157,9 @@ class PartialEraser {
   /// an empty list if it is erased entirely,
   /// or null if the eraser does not touch it.
   List<Stroke>? _cut(Stroke stroke, _Cache cache, Offset from, Offset to) {
+    if (stroke is TapeStroke) {
+      return stroke.isNear(from, to, radius) ? const [] : null;
+    }
     if (cache.isShape) {
       // Circles and rectangles are erased whole if the eraser touches them.
       final outline = stroke.lowQualityPolygon;
@@ -264,7 +270,7 @@ class _Cache {
   /// The area that the stroke can reach, including its width.
   final Rect bounds;
 
-  /// Circles and rectangles are erased whole, so they have no points.
+  /// Circles, rectangles and tapes are erased whole, so they have no points.
   final bool isShape;
 
   /// The points drawn for the stroke. Set once the stroke is first touched.

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
+import 'package:saber/data/editor/tape_stroke.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/tools/_tool.dart';
 import 'package:sbn/tool_id.dart';
@@ -85,14 +86,52 @@ class Select extends Tool {
       }
     }
 
-    if (!stows.lassoSelectImages.value) return;
-    for (int i = 0; i < images.length; i++) {
-      final image = images[i];
-      final percentInside = rectPercentInside(selectResult.path, image.dstRect);
-      if (percentInside >= minPercentInside) {
-        selectResult.images.add(image);
+    if (stows.lassoSelectImages.value) {
+      for (int i = 0; i < images.length; i++) {
+        final image = images[i];
+        final percentInside = rectPercentInside(
+          selectResult.path,
+          image.dstRect,
+        );
+        if (percentInside >= minPercentInside) {
+          selectResult.images.add(image);
+        }
       }
     }
+
+    _unselectHiddenContent();
+  }
+
+  /// If nothing but covered tapes can be seen in the selection, selects only
+  /// those tapes. Otherwise, deleting a tape would delete what it hides.
+  void _unselectHiddenContent() {
+    final SelectResult(:strokes, :images) = selectResult;
+    final covers = [
+      for (final stroke in strokes)
+        if (stroke is TapeStroke && !stroke.revealed) stroke,
+    ];
+    if (covers.isEmpty) return;
+
+    bool isHidden(List<Offset> polygon) =>
+        covers.any((tape) => polygon.every(tape.contains));
+    final onlyTapesVisible =
+        strokes.every(
+          (stroke) =>
+              stroke is TapeStroke || isHidden(stroke.lowQualityPolygon),
+        ) &&
+        images.every((image) {
+          final rect = image.dstRect;
+          return isHidden([
+            rect.topLeft,
+            rect.topRight,
+            rect.bottomRight,
+            rect.bottomLeft,
+          ]);
+        });
+    if (!onlyTapesVisible) return;
+
+    strokes.removeWhere((stroke) => stroke is! TapeStroke);
+    images.clear();
   }
 
   static double rectPercentInside(Path selection, Rect rect) {

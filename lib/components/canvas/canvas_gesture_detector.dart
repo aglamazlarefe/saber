@@ -98,6 +98,10 @@ class CanvasGestureDetector extends StatefulWidget {
     return top;
   }
 
+  /// How far above a page [scrollToPage] stops,
+  /// so that the page is not flush with the top of the screen.
+  static const scrollToPageMargin = 50.0;
+
   static void scrollToPage({
     required int pageIndex,
     required List<EditorPage> pages,
@@ -111,8 +115,7 @@ class CanvasGestureDetector extends StatefulWidget {
     );
     transformationController.value = Matrix4.translationValues(
       0,
-      // Slight upwards offset so that the page is not flush with the top of the screen
-      topOfPage + 50,
+      topOfPage + scrollToPageMargin,
       0,
     );
   }

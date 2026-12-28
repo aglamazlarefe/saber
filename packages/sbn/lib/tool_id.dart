@@ -6,7 +6,7 @@ import 'package:stow_codecs/stow_codecs.dart';
 ///
 /// [codec] stores the index, so only append new values.
 /// The z-order of strokes follows [id] instead (see `compareStrokes`),
-/// e.g. so that the highlighter is always below the rest.
+/// e.g. so that the highlighter is always below the rest and tape above it.
 enum ToolId(final String id) {
   highlighter('Highlighter'),
   fountainPen('fountainPen'),
@@ -18,7 +18,8 @@ enum ToolId(final String id) {
   textEditing('TextEditingTool'),
   laserPointer('LaserPointer'),
   brushPen('brushPen'),
-  feltTipPen('feltTipPen');
+  feltTipPen('feltTipPen'),
+  tape('tape');
 
   static const codec = EnumCodec(values);
 

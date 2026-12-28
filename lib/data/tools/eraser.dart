@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/data/editor/editor_history.dart';
 import 'package:saber/data/editor/partial_eraser.dart';
+import 'package:saber/data/editor/tape_stroke.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/tools/_tool.dart';
 import 'package:sbn/tool_id.dart';
@@ -28,11 +29,25 @@ class Eraser extends Tool {
   @override
   ToolId get toolId => .eraser;
 
-  static bool _isErasable(Stroke stroke) =>
-      !stows.eraserOnlyHighlighter.value || stroke.toolId == .highlighter;
+  /// Set once a drag touches a tape. The rest of the drag only erases tapes,
+  /// so that it can't erase what they hide.
+  var _onlyTapes = false;
+
+  bool _isErasable(Stroke stroke) => _onlyTapes
+      ? stroke is TapeStroke
+      : !stows.eraserOnlyHighlighter.value || stroke.toolId == .highlighter;
 
   /// Erases from [strokes] what is near the line from [from] to [to].
   void erase(Offset from, Offset to, List<Stroke> strokes) {
+    final tapes = strokes.whereType<TapeStroke>().where(
+      (tape) => tape.isNear(from, to, size),
+    );
+    if (stows.eraserOnlyHighlighter.value) {
+      if (tapes.any((tape) => !tape.revealed)) return;
+    } else if (tapes.isNotEmpty) {
+      _onlyTapes = true;
+    }
+
     if (_partial == null &&
         _erased.isEmpty &&
         !stows.eraserWholeStrokes.value) {
@@ -57,6 +72,7 @@ class Eraser extends Tool {
 
   /// Ends the drag, returning the change if anything was erased.
   Historic? finish() {
+    _onlyTapes = false;
     final partial = _partial;
     _partial = null;
     if (partial != null) {
@@ -99,6 +115,10 @@ class Eraser extends Tool {
     Stroke stroke,
     double sqrSize,
   ) {
+    if (stroke is TapeStroke) {
+      return square(stroke.distanceTo(eraserPos)) <= sqrSize;
+    }
+
     if (stroke.length <= 3) {
       if (stroke.lowQualityPath.contains(eraserPos)) return true;
     }

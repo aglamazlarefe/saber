@@ -82,6 +82,7 @@ void main() {
         t.editor.toolbar.select,
         t.editor.toolbar.text,
         t.editor.pens.shapePen,
+        t.editor.tape.tape,
         t.editor.toolbar.photo,
       ])
         tester.getCenter(find.byTooltip(tooltip)),
@@ -294,6 +295,7 @@ void main() {
           'eraser',
           'select',
           'shape',
+          'tape',
           'pencil',
         ]) {
           final tool = key('tool-$name');
