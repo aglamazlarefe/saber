@@ -17,6 +17,7 @@ class MainActivity: FlutterActivity() {
     private var reportAllKeys = false
     private val doubleTapFilter = DuplicateKeyFilter()
     private var wordConverterChannel: WordConverterChannel? = null
+    private var mcpServiceChannel: McpServiceChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -37,11 +38,17 @@ class MainActivity: FlutterActivity() {
             applicationContext,
             flutterEngine.dartExecutor.binaryMessenger
         )
+        mcpServiceChannel = McpServiceChannel(
+            applicationContext,
+            flutterEngine.dartExecutor.binaryMessenger
+        )
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         wordConverterChannel?.dispose()
         wordConverterChannel = null
+        mcpServiceChannel?.dispose()
+        mcpServiceChannel = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
