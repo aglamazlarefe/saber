@@ -14,6 +14,7 @@ import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/canvas_preview.dart';
 import 'package:saber/components/canvas/inner_canvas.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
+import 'package:saber/data/editor/tape_stroke.dart';
 import 'package:saber/data/is_this_a_test.dart';
 import 'package:screenshot/screenshot.dart';
 
@@ -89,9 +90,14 @@ abstract class EditorExporter {
                         InnerCanvas.defaultBackgroundColor.toARGB32(),
                   ).flatten();
 
-                  final strokes = page.strokes.where(
-                    (stroke) => !shouldRasterizeStroke(stroke),
-                  );
+                  final strokes = [
+                    for (final stroke in page.strokes)
+                      if (stroke is! TapeStroke &&
+                          !shouldRasterizeStroke(stroke))
+                        stroke,
+                    // tapes cover everything else
+                    ...page.tapes,
+                  ];
                   for (final stroke in strokes) {
                     final strokeColor = PdfColor.fromInt(
                       stroke.color.toARGB32(),

@@ -445,6 +445,28 @@ editor:
     color: Text color
     bold: Bold
     delete: Delete text box
+  navigation:
+    title: Bookmarks and contents
+    bookmarks: Bookmarks
+    contents: Contents
+    addBookmark: Bookmark this page
+    removeBookmark: Remove bookmark
+    renameBookmark: Rename bookmark
+    bookmarkName: Name (optional)
+    noBookmarks: No bookmarks in this note yet
+    page: Page $page
+    goToPage: Go to page
+    pageRange: Enter a number from 1 to $total
+    pdf: PDF $n
+    noContents: This PDF has no table of contents
+    noPdf: This note has no PDF
+    loadFailed: The table of contents couldn't be read
+  tape:
+    tape: Tape
+    color: Tape color
+    hint: Drag to cover something. Tap a tape to reveal or cover it.
+    coverAll: Cover all tapes
+    revealAll: Reveal all tapes
   hud:
     unlockZoom: Unlock zoom
     lockZoom: Lock zoom

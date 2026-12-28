@@ -11,6 +11,8 @@ import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/components/canvas/inner_canvas.dart';
 import 'package:saber/components/canvas/pencil_shader.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
+import 'package:saber/data/editor/page_bookmark.dart';
+import 'package:saber/data/editor/tape_stroke.dart';
 import 'package:saber/data/editor/text_box.dart';
 import 'package:saber/data/tools/laser_pointer.dart';
 import 'package:sbn/has_size.dart';
@@ -85,6 +87,16 @@ class EditorPage extends ChangeNotifier implements HasSize {
 
   EditorImage? backgroundImage;
 
+  /// Set if this page is bookmarked. Copies of the page aren't.
+  PageBookmark? bookmark;
+
+  /// The tapes among the [strokes], from bottom to top.
+  Iterable<TapeStroke> get tapes => strokes.whereType<TapeStroke>();
+
+  /// The topmost tape at [position], in page coordinates.
+  TapeStroke? tapeAt(Offset position) =>
+      tapes.where((tape) => tape.contains(position)).lastOrNull;
+
   bool get isEmpty =>
       strokes.isEmpty &&
       images.isEmpty &&
@@ -147,6 +159,7 @@ class EditorPage extends ChangeNotifier implements HasSize {
     QuillStruct? quill,
     List<TextBox>? textBoxes,
     this.backgroundImage,
+    this.bookmark,
   }) : assert(
          (size == null) || (width == null && height == null),
          "size and width/height shouldn't both be specified",
@@ -174,12 +187,15 @@ class EditorPage extends ChangeNotifier implements HasSize {
     final size = Size(json['w'] ?? defaultWidth, json['h'] ?? defaultHeight);
     return EditorPage(
       size: size,
-      strokes: parseStrokesJson(
-        json['s'] as List?,
-        page: HasSize(size),
-        onlyFirstPage: false,
-        fileVersion: fileVersion,
-      ),
+      strokes: [
+        ...parseStrokesJson(
+          json['s'] as List?,
+          page: HasSize(size),
+          onlyFirstPage: false,
+          fileVersion: fileVersion,
+        ),
+        ...TapeStroke.parseList(json['tp'], page: HasSize(size)),
+      ],
       images: parseImagesJson(
         json['i'] as List?,
         inlineAssets: inlineAssets,
@@ -207,14 +223,18 @@ class EditorPage extends ChangeNotifier implements HasSize {
               assetCache: assetCache,
             )
           : null,
+      bookmark: PageBookmark.fromJson(json['bm']),
     );
   }
 
   Map<String, dynamic> toJson(OrderedAssetCache assets) => {
     'w': size.width,
     'h': size.height,
-    if (strokes.isNotEmpty)
-      's': strokes.map((stroke) => stroke.toJson()).toList(),
+    if (strokes.any((stroke) => stroke is! TapeStroke))
+      's': [
+        for (final stroke in strokes)
+          if (stroke is! TapeStroke) stroke.toJson(),
+      ],
     if (images.isNotEmpty)
       'i': images.map((image) => image.toJson(assets)).toList(),
     if (!quill.controller.document.isEmpty())
@@ -225,6 +245,9 @@ class EditorPage extends ChangeNotifier implements HasSize {
           if (!box.isBlank) box.toJson(),
       ],
     if (backgroundImage != null) 'b': backgroundImage?.toJson(assets),
+    // Not in 's', since older versions would read tapes as ink there
+    if (tapes.isNotEmpty) 'tp': [for (final tape in tapes) tape.toJson()],
+    'bm': ?bookmark?.toJson(),
   };
 
   /// Compares two strokes by pen type, then highlighter color.

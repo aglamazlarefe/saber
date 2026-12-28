@@ -3,6 +3,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/theming/adaptive_icon.dart';
 import 'package:saber/components/theming/dynamic_material_app.dart';
+import 'package:saber/data/editor/tape_stroke.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/tools/_tool.dart';
 import 'package:saber/data/tools/laser_pointer.dart';
@@ -20,6 +21,7 @@ class EditorMenuButton extends StatelessWidget {
     required this.toggleExportBar,
     required this.toggleFullscreen,
     this.openPageOptions,
+    this.tapeActions,
   });
 
   final bool readOnly;
@@ -29,6 +31,7 @@ class EditorMenuButton extends StatelessWidget {
   final VoidCallback toggleExportBar;
   final VoidCallback toggleFullscreen;
   final VoidCallback? openPageOptions;
+  final TapeActions? tapeActions;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +71,18 @@ class EditorMenuButton extends StatelessWidget {
             enabled: !readOnly || isFullscreen,
             action: toggleFullscreen,
           ),
+          if (tapeActions case final actions? when actions.hasTapes()) ...[
+            _item(
+              icon: Icons.visibility_off,
+              label: t.editor.tape.coverAll,
+              action: () => actions.setRevealed(revealed: false),
+            ),
+            _item(
+              icon: Icons.visibility,
+              label: t.editor.tape.revealAll,
+              action: () => actions.setRevealed(revealed: true),
+            ),
+          ],
           if (openPageOptions case final openPageOptions?)
             _item(
               icon: Icons.tune,

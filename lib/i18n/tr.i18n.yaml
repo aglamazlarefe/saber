@@ -445,6 +445,28 @@ editor:
     color: Yazı rengi
     bold: Kalın
     delete: Metin kutusunu sil
+  navigation:
+    title: Yer imleri ve içindekiler
+    bookmarks: Yer imleri
+    contents: İçindekiler
+    addBookmark: Bu sayfaya yer imi ekle
+    removeBookmark: Yer imini kaldır
+    renameBookmark: Yer imini yeniden adlandır
+    bookmarkName: Ad (isteğe bağlı)
+    noBookmarks: Bu notta henüz yer imi yok
+    page: Sayfa $page
+    goToPage: Sayfaya git
+    pageRange: 1 ile $total arasında bir sayı girin
+    pdf: PDF $n
+    noContents: Bu PDF'in içindekiler tablosu yok
+    noPdf: Bu notta PDF yok
+    loadFailed: İçindekiler tablosu okunamadı
+  tape:
+    tape: Bant
+    color: Bant rengi
+    hint: Bir şeyi kapatmak için sürükleyin. Açmak veya kapatmak için banda dokunun.
+    coverAll: Tüm bantları kapat
+    revealAll: Tüm bantları aç
   hud:
     unlockZoom: Yakınlaştırma kilidini aç
     lockZoom: Yakınlaştırmayı kilitle

@@ -33,6 +33,7 @@ class InnerCanvas extends StatefulWidget {
     this.onRenderObjectChange,
     required this.currentToolIsSelect,
     required this.currentScale,
+    this.interactiveTapes = false,
   });
 
   final int pageIndex;
@@ -51,6 +52,9 @@ class InnerCanvas extends StatefulWidget {
   final bool currentToolIsSelect;
 
   final double currentScale;
+
+  /// See [CanvasPainter.interactiveTapes].
+  final bool interactiveTapes;
 
   static const defaultBackgroundColor = Color(0xFFFCFCFC);
 
@@ -168,6 +172,7 @@ class _InnerCanvasState extends State<InnerCanvas> {
               primaryColor: primaryColor,
               page: page,
               currentScale: widget.currentScale,
+              interactiveTapes: widget.interactiveTapes,
             ),
             isComplex: true,
             willChange: true,

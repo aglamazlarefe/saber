@@ -9,6 +9,7 @@ import 'package:saber/components/canvas/_circle_stroke.dart';
 import 'package:saber/components/canvas/_rectangle_stroke.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/data/editor/page.dart';
+import 'package:saber/data/editor/tape_stroke.dart';
 import 'package:saber/data/extensions/color_extensions.dart';
 import 'package:saber/data/tools/highlighter.dart';
 import 'package:saber/data/tools/laser_pointer.dart';
@@ -16,7 +17,7 @@ import 'package:saber/data/tools/select.dart';
 import 'package:saber/data/tools/shape_pen.dart';
 
 /// Draws the finished strokes of a page: highlighters, then other strokes,
-/// then laser trails.
+/// then tapes, then laser trails.
 ///
 /// The stroke being written is drawn by [CanvasLivePainter], on a layer above
 /// this one, so this layer is not repainted while a pen moves.
@@ -32,9 +33,14 @@ class CanvasPainter extends CustomPainter {
     required this.primaryColor,
     required this.page,
     required this.currentScale,
+    this.interactiveTapes = false,
   });
 
   final bool invert;
+
+  /// Whether tapes can be tapped and are see-through while revealed.
+  /// Otherwise (e.g. in previews and exports), all of them are covered.
+  final bool interactiveTapes;
 
   /// The page's strokes. This list is mutated in place.
   final List<Stroke> strokes;
@@ -60,10 +66,16 @@ class CanvasPainter extends CustomPainter {
 
     _drawHighlighterStrokes(canvas, canvasRect);
     _drawNonHighlighterStrokes(canvas);
+    _drawTapes(canvas);
     for (final stroke in laserStrokes) {
       _drawLaserStroke(canvas, stroke, invert, currentScale);
     }
   }
+
+  /// Keeps taps on a tape from reaching the text and images below it.
+  @override
+  bool hitTest(Offset position) =>
+      interactiveTapes && page.tapeAt(position) != null;
 
   @override
   bool shouldRepaint(CanvasPainter oldDelegate) {
@@ -120,7 +132,7 @@ class CanvasPainter extends CustomPainter {
     late final paint = Paint();
 
     for (final stroke in strokes) {
-      if (stroke.toolId == .highlighter) continue;
+      if (stroke.toolId == .highlighter || stroke is TapeStroke) continue;
 
       var color = stroke.color.withInversion(invert);
       if (currentSelection?.strokes.contains(stroke) ?? false) {
@@ -160,6 +172,29 @@ class CanvasPainter extends CustomPainter {
         );
       } else {
         canvas.drawPath(_selectPath(stroke), paint);
+      }
+    }
+  }
+
+  void _drawTapes(Canvas canvas) {
+    for (final tape in page.tapes) {
+      var color = tape.color.withInversion(invert);
+      if (currentSelection?.strokes.contains(tape) ?? false) {
+        color = Color.lerp(color, primaryColor, 0.5)!;
+      }
+
+      final path = tape.highQualityPath;
+      if (interactiveTapes && tape.revealed) {
+        canvas.drawPath(path, Paint()..color = color.withValues(alpha: 0.15));
+        canvas.drawPath(
+          path,
+          Paint()
+            ..color = color.withValues(alpha: 0.7)
+            ..style = .stroke
+            ..strokeWidth = 2,
+        );
+      } else {
+        canvas.drawPath(path, Paint()..color = color);
       }
     }
   }
