@@ -368,6 +368,7 @@ void main() {
         await tester.tap(find.byIcon(Icons.arrow_back));
       }
       await settle(tester);
+      await tester.pumpAndSettle(); // the page transition
 
       expect(find.byType(Editor), findsNothing);
       expect(find.text('home'), findsOneWidget);
