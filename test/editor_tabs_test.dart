@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:saber/components/canvas/save_indicator.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/open_notes.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
@@ -18,6 +19,12 @@ var _run = 0;
 
 String title(String path) => path.substring(1);
 
+/// The tab of [path]; its name is also in the title field above the tabs.
+Finder tabOf(String path) => find.descendant(
+  of: find.byType(EditorTabStrip),
+  matching: find.text(title(path)),
+);
+
 void main() {
   late String a;
   late String b;
@@ -25,10 +32,12 @@ void main() {
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
     setupMockPathProvider();
+    setupMockWindowManager();
     FlavorConfig.setup();
   });
 
   setUp(() async {
+    EditorState.forgetFinalSavesForTest();
     _run++;
     a = '/tabs-a-$_run';
     b = '/tabs-b-$_run';
@@ -39,7 +48,7 @@ void main() {
 
   /// Lets real file IO finish, which fake async can't do by itself.
   Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 15; i++) {
+    for (var i = 0; i < 40; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );
@@ -95,7 +104,7 @@ void main() {
   bool onDisk(String path) => EditorState.noteFileExists(path);
 
   Future<void> tapTab(WidgetTester tester, String path) async {
-    await tester.tap(find.text(title(path)));
+    await tester.tap(tabOf(path));
     await settle(tester);
   }
 
@@ -144,9 +153,9 @@ void main() {
     await drawStroke(tester);
 
     // no settling between the taps
-    await tester.tap(find.text(title(b)));
-    await tester.tap(find.text(title(a)));
-    await tester.tap(find.text(title(b)));
+    await tester.tap(tabOf(b));
+    await tester.tap(tabOf(a));
+    await tester.tap(tabOf(b));
     await settle(tester);
 
     expect(OpenNotes.instance.activePath, b);
@@ -227,7 +236,7 @@ void main() {
     await settle(tester);
 
     expect(OpenNotes.instance.activePath, newPath);
-    expect(find.text(title(newPath)), findsOneWidget);
+    expect(tabOf(newPath), findsOneWidget);
     expect(onDisk(a), isFalse);
     expect(onDisk(newPath), isTrue);
   });
@@ -246,7 +255,7 @@ void main() {
     await settle(tester);
 
     expect(OpenNotes.instance.activePath, movedPath);
-    expect(find.text(title(movedPath)), findsOneWidget);
+    expect(tabOf(movedPath), findsOneWidget);
 
     // leaving must not write the old path again
     await tapTab(tester, movedPath);
@@ -308,6 +317,8 @@ void main() {
     );
     await settle(tester);
 
+    // the strip must not take the place of the page
+    expect(tester.getSize(find.byType(EditorTabStrip)).height, 40);
     await tester.tap(find.byTooltip(t.editor.tabs.closeTab));
     await settle(tester);
 
@@ -329,6 +340,53 @@ void main() {
     expect(OpenNotes.instance.contains(b), isFalse);
     expect(OpenNotes.instance.activePath, a);
     expect(editorState(tester).coreInfo.filePath, a);
+  });
+
+  for (final systemBack in [false, true]) {
+    testWidgets('one press of Back saves and leaves '
+        '(system button: $systemBack)', (tester) async {
+      await createNote(tester, a);
+      final navigatorKey = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        TranslationProvider(
+          child: MaterialApp(
+            navigatorKey: navigatorKey,
+            home: const Text('home'),
+          ),
+        ),
+      );
+      navigatorKey.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => EditorTabsHost(path: a)),
+      );
+      await settle(tester);
+      await drawStroke(tester);
+      expect(editorState(tester).savingState.value, SavingState.waitingToSave);
+
+      if (systemBack) {
+        await tester.binding.handlePopRoute();
+      } else {
+        await tester.tap(find.byIcon(Icons.arrow_back));
+      }
+      await settle(tester);
+
+      expect(find.byType(Editor), findsNothing);
+      expect(find.text('home'), findsOneWidget);
+      expect(await strokesOnDisk(tester, a), 2);
+    });
+  }
+
+  testWidgets('going to the background saves the note', (tester) async {
+    await createNote(tester, a);
+    await pumpHost(tester, a);
+    await drawStroke(tester);
+
+    tester.binding.handleAppLifecycleStateChanged(.inactive);
+    await settle(tester);
+    tester.binding.handleAppLifecycleStateChanged(.resumed);
+    await settle(tester);
+
+    expect(editorState(tester).savingState.value, SavingState.saved);
+    expect(await strokesOnDisk(tester, a), 2);
   });
 
   testWidgets('the whiteboard shows no tab strip', (tester) async {

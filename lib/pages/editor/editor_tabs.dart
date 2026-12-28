@@ -66,6 +66,8 @@ class _EditorTabsHostState extends State<EditorTabsHost> {
     }
 
     _current = this;
+    // a new note that was just closed may not be on disk yet
+    _enqueue(EditorState.waitForFinalSaves);
     _enqueue(() => _pruneMissing());
     _enqueue(() => _open(widget.path, widget.pdfPath));
   }
@@ -226,10 +228,14 @@ class _EditorTabsHostState extends State<EditorTabsHost> {
       tabListener: _TabOfEditor(_loadedNote!),
       tabBar: PreferredSize(
         preferredSize: const Size.fromHeight(_tabBarHeight),
-        child: EditorTabStrip(
-          onSelect: (path) => _enqueue(() => _activate(path)),
-          onClose: (path) => _enqueue(() => _close(path)),
-          onNew: () => _enqueue(() => _open(null, null)),
+        // the app bar doesn't limit the height of its bottom widget
+        child: SizedBox(
+          height: _tabBarHeight,
+          child: EditorTabStrip(
+            onSelect: (path) => _enqueue(() => _activate(path)),
+            onClose: (path) => _enqueue(() => _close(path)),
+            onNew: () => _enqueue(() => _open(null, null)),
+          ),
         ),
       ),
     );
@@ -333,6 +339,7 @@ class _Tab extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(left: 12),
             child: Row(
+              mainAxisSize: .min,
               children: [
                 Flexible(
                   child: Text(
