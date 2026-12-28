@@ -49,6 +49,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$mcp$tr mcp = _Translations$mcp$tr._(_root);
 	@override late final _Translations$bulkImport$tr bulkImport = _Translations$bulkImport$tr._(_root);
 	@override late final _Translations$mergeNotes$tr mergeNotes = _Translations$mergeNotes$tr._(_root);
+	@override late final _Translations$storage$tr storage = _Translations$storage$tr._(_root);
 }
 
 // Path: common
@@ -405,6 +406,27 @@ class _Translations$mergeNotes$tr extends Translations$mergeNotes$en {
 	@override String get merging => 'Notlar birleştiriliyor';
 	@override String merged({required Object name}) => '"${name}" oluşturuldu';
 	@override String get refused => 'Şu notlar birleştirilemediği için not oluşturulmadı:';
+}
+
+// Path: storage
+class _Translations$storage$tr extends Translations$storage$en {
+	_Translations$storage$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Depolama';
+	@override String get subtitle => 'Neyin yer kapladığını görün ve kullanılmayan dosyaları silin';
+	@override String get refresh => 'Yeniden hesapla';
+	@override String scanning({required Object n}) => 'Dosyalar inceleniyor: ${n}';
+	@override String get scanFailed => 'Dosyalar incelenemedi. Lütfen tekrar deneyin.';
+	@override String get incomplete => 'Bazı dosyalar okunamadı, gerçek boyutlar daha büyük olabilir.';
+	@override String get total => 'Toplam';
+	@override late final _Translations$storage$categories$tr categories = _Translations$storage$categories$tr._(_root);
+	@override late final _Translations$storage$cleanUp$tr cleanUp = _Translations$storage$cleanUp$tr._(_root);
+	@override String get largestNotes => 'En büyük notlar';
+	@override String get noNotes => 'Henüz not yok';
+	@override String get moveToTrash => 'Son silinenler\'e taşı';
 }
 
 // Path: home.tabs
@@ -1386,6 +1408,45 @@ class _Translations$bulkImport$errors$tr extends Translations$bulkImport$errors$
 	@override String get tooNew => 'Bu not uygulamanın daha yeni bir sürümüyle oluşturulmuş.';
 	@override String get noSpace => 'Yeterli boş depolama alanı yok.';
 	@override String get failed => 'Bir sorun oluştu.';
+}
+
+// Path: storage.categories
+class _Translations$storage$categories$tr extends Translations$storage$categories$en {
+	_Translations$storage$categories$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get notes => 'El yazıları';
+	@override String get assets => 'Notlardaki görseller ve PDF\'ler';
+	@override String get covers => 'Not kapakları';
+	@override String get trash => 'Son silinenler';
+	@override String get temporary => 'Geçici dosyalar';
+	@override String get backups => 'Bu cihazdaki yedekler';
+	@override String get other => 'Not klasöründeki diğer dosyalar';
+}
+
+// Path: storage.cleanUp
+class _Translations$storage$cleanUp$tr extends Translations$storage$cleanUp$en {
+	_Translations$storage$cleanUp$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Temizlik';
+	@override String get nothing => 'Temizlenecek kullanılmayan dosya yok.';
+	@override String covers({required Object n}) => 'Artık olmayan notların kapakları: ${n}';
+	@override String temporary({required Object n}) => 'Geride kalan eski geçici dosyalar: ${n}';
+	@override String parts({required Object n}) => 'Notu bulunamayan görseller ve PDF\'ler: ${n}';
+	@override String partsHint({required Object days}) => 'Bunlar bir nottan geriye kalan tek şey olabilir. Seçerseniz Son silinenler\'e taşınır ve ${days} gün sonra kalıcı olarak silinir.';
+	@override String canBeFreed({required Object size}) => 'Boşaltılabilecek alan: ${size}';
+	@override String get button => 'Temizle';
+	@override String confirmDelete({required Object size}) => 'Kullanılmayan dosyalar kalıcı olarak silinecek. Boşalacak alan: ${size}. Notlarınız etkilenmez.';
+	@override String confirmParts({required Object n}) => 'Son silinenler\'e taşınacak, notu bulunamayan görseller ve PDF\'ler: ${n}';
+	@override String freed({required Object size}) => 'Boşaltılan alan: ${size}';
+	@override String moved({required Object n}) => 'Son silinenler\'e taşınan: ${n}';
+	@override String skipped({required Object n}) => 'Kullanılıyor olabileceği için dokunulmayan: ${n}';
+	@override String failed({required Object n}) => 'Temizlenemeyen: ${n}';
 }
 
 // Path: sentry.consent.description

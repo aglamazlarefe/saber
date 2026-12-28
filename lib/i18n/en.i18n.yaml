@@ -699,3 +699,37 @@ mergeNotes:
   merging: Merging notes
   merged: 'Created "$name"'
   refused: 'No note was created, because these notes can''t be merged:'
+storage:
+  title: Storage
+  subtitle: See what takes up space and remove unused files
+  refresh: Check again
+  scanning: 'Checking files: $n'
+  scanFailed: The files couldn't be checked. Please try again.
+  incomplete: Some files couldn't be read, so the real sizes may be larger.
+  total: Total
+  categories:
+    notes: Handwriting
+    assets: Images and PDFs in notes
+    covers: Note covers
+    trash: Recently deleted
+    temporary: Temporary files
+    backups: Backups on this device
+    other: Other files in the notes folder
+  cleanUp:
+    title: Clean up
+    nothing: There are no unused files to clean up.
+    covers: 'Covers of notes that no longer exist: $n'
+    temporary: 'Old temporary files left behind: $n'
+    parts: 'Images and PDFs whose note is missing: $n'
+    partsHint: These could be all that is left of a note. If you select them, they are moved to Recently deleted and permanently deleted after $days days.
+    canBeFreed: 'Can be freed: $size'
+    button: Clean up
+    confirmDelete: 'Unused files will be permanently deleted. Space freed: $size. Your notes won''t be affected.'
+    confirmParts: 'Images and PDFs whose note is missing will be moved to Recently deleted: $n'
+    freed: 'Space freed: $size'
+    moved: 'Moved to Recently deleted: $n'
+    skipped: 'Kept because they may be in use: $n'
+    failed: 'Couldn''t be cleaned up: $n'
+  largestNotes: Largest notes
+  noNotes: There are no notes yet
+  moveToTrash: Move to Recently deleted

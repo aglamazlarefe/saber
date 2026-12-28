@@ -699,3 +699,37 @@ mergeNotes:
   merging: Notlar birleştiriliyor
   merged: '"$name" oluşturuldu'
   refused: 'Şu notlar birleştirilemediği için not oluşturulmadı:'
+storage:
+  title: Depolama
+  subtitle: Neyin yer kapladığını görün ve kullanılmayan dosyaları silin
+  refresh: Yeniden hesapla
+  scanning: 'Dosyalar inceleniyor: $n'
+  scanFailed: Dosyalar incelenemedi. Lütfen tekrar deneyin.
+  incomplete: Bazı dosyalar okunamadı, gerçek boyutlar daha büyük olabilir.
+  total: Toplam
+  categories:
+    notes: El yazıları
+    assets: Notlardaki görseller ve PDF'ler
+    covers: Not kapakları
+    trash: Son silinenler
+    temporary: Geçici dosyalar
+    backups: Bu cihazdaki yedekler
+    other: Not klasöründeki diğer dosyalar
+  cleanUp:
+    title: Temizlik
+    nothing: Temizlenecek kullanılmayan dosya yok.
+    covers: 'Artık olmayan notların kapakları: $n'
+    temporary: 'Geride kalan eski geçici dosyalar: $n'
+    parts: 'Notu bulunamayan görseller ve PDF''ler: $n'
+    partsHint: Bunlar bir nottan geriye kalan tek şey olabilir. Seçerseniz Son silinenler'e taşınır ve $days gün sonra kalıcı olarak silinir.
+    canBeFreed: 'Boşaltılabilecek alan: $size'
+    button: Temizle
+    confirmDelete: 'Kullanılmayan dosyalar kalıcı olarak silinecek. Boşalacak alan: $size. Notlarınız etkilenmez.'
+    confirmParts: 'Son silinenler''e taşınacak, notu bulunamayan görseller ve PDF''ler: $n'
+    freed: 'Boşaltılan alan: $size'
+    moved: 'Son silinenler''e taşınan: $n'
+    skipped: 'Kullanılıyor olabileceği için dokunulmayan: $n'
+    failed: 'Temizlenemeyen: $n'
+  largestNotes: En büyük notlar
+  noNotes: Henüz not yok
+  moveToTrash: Son silinenler'e taşı

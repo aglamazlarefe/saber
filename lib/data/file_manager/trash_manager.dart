@@ -89,7 +89,7 @@ class TrashManager {
   static const directoryName = '.saber_trash';
   static const rootPath = '/$directoryName';
   static const retention = Duration(days: 15);
-  static const _metadataName = 'trash.json';
+  static const metadataName = 'trash.json';
 
   /// Deletion times before this come from a wrong clock.
   static final _earliestPlausibleDate = DateTime.utc(2025);
@@ -106,6 +106,10 @@ class TrashManager {
 
   static var _idCounter = 0;
   static Future<void> _queue = Future.value();
+
+  /// Futures made in a widget test never complete for the next one.
+  @visibleForTesting
+  static void resetQueueForTest() => _queue = Future.value();
 
   /// Runs [action] after all previously queued trash operations.
   static Future<T> _locked<T>(Future<T> Function() action) {
@@ -187,7 +191,7 @@ class TrashManager {
     required Map<String, int> modified,
     Map<String, String>? restoringTo,
   }) async {
-    final path = '${_itemDir(id).path}/$_metadataName';
+    final path = '${_itemDir(id).path}/$metadataName';
     final temp = File('$path.tmp');
     await temp.writeAsString(
       jsonEncode({
@@ -212,7 +216,7 @@ class TrashManager {
   static TrashItem? _readItem(String id) {
     final fileNames = _fileNames(_filesDir(id));
     try {
-      final file = File('${_itemDir(id).path}/$_metadataName');
+      final file = File('${_itemDir(id).path}/$metadataName');
       final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
       final originalPath = json['originalPath'] as String;
       if (!_isValidPath(originalPath)) {
@@ -347,6 +351,24 @@ class TrashManager {
           log.warning('Failed to remove folder ${subdirectory.path}', e, st);
         }
       }
+    });
+  }
+
+  /// Moves [files], which have lost their note, to the trash as one item.
+  ///
+  /// [isUnused] is checked once it's this operation's turn.
+  /// Returns whether the files were moved. Throws if that fails,
+  /// in which case nothing is moved.
+  static Future<bool> trashLooseFiles(
+    List<String> files, {
+    required bool Function() isUnused,
+    DateTime? now,
+  }) {
+    final group = List.of(files);
+    return _locked(() async {
+      if (group.isEmpty || !isUnused()) return false;
+      await _trashGroups([group], now ?? DateTime.now());
+      return true;
     });
   }
 
