@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:saber/components/canvas/save_indicator.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/open_notes.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
@@ -339,6 +340,53 @@ void main() {
     expect(OpenNotes.instance.contains(b), isFalse);
     expect(OpenNotes.instance.activePath, a);
     expect(editorState(tester).coreInfo.filePath, a);
+  });
+
+  for (final systemBack in [false, true]) {
+    testWidgets('one press of Back saves and leaves '
+        '(system button: $systemBack)', (tester) async {
+      await createNote(tester, a);
+      final navigatorKey = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        TranslationProvider(
+          child: MaterialApp(
+            navigatorKey: navigatorKey,
+            home: const Text('home'),
+          ),
+        ),
+      );
+      navigatorKey.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => EditorTabsHost(path: a)),
+      );
+      await settle(tester);
+      await drawStroke(tester);
+      expect(editorState(tester).savingState.value, SavingState.waitingToSave);
+
+      if (systemBack) {
+        await tester.binding.handlePopRoute();
+      } else {
+        await tester.tap(find.byIcon(Icons.arrow_back));
+      }
+      await settle(tester);
+
+      expect(find.byType(Editor), findsNothing);
+      expect(find.text('home'), findsOneWidget);
+      expect(await strokesOnDisk(tester, a), 2);
+    });
+  }
+
+  testWidgets('going to the background saves the note', (tester) async {
+    await createNote(tester, a);
+    await pumpHost(tester, a);
+    await drawStroke(tester);
+
+    tester.binding.handleAppLifecycleStateChanged(.inactive);
+    await settle(tester);
+    tester.binding.handleAppLifecycleStateChanged(.resumed);
+    await settle(tester);
+
+    expect(editorState(tester).savingState.value, SavingState.saved);
+    expect(await strokesOnDisk(tester, a), 2);
   });
 
   testWidgets('the whiteboard shows no tab strip', (tester) async {

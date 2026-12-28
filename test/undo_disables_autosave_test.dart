@@ -30,10 +30,7 @@ void main() {
       editorState = tester.state<EditorState>(find.byType(Editor));
       expect(editorState.coreInfo.readOnly, isFalse);
 
-      SavingState getSavingState() => tester
-          .widget<SaveIndicator>(find.byType(SaveIndicator))
-          .savingState
-          .value;
+      SavingState getSavingState() => editorState.savingState.value;
 
       expect(
         getSavingState(),
@@ -67,10 +64,7 @@ void main() {
       editorState = tester.state<EditorState>(find.byType(Editor));
       expect(editorState.coreInfo.readOnly, isFalse);
 
-      SavingState getSavingState() => tester
-          .widget<SaveIndicator>(find.byType(SaveIndicator))
-          .savingState
-          .value;
+      SavingState getSavingState() => editorState.savingState.value;
 
       expect(
         getSavingState(),
