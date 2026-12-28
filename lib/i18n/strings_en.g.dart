@@ -48,6 +48,9 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$update$en update = Translations$update$en.internal(_root);
 	late final Translations$editor$en editor = Translations$editor$en.internal(_root);
 	late final Translations$wordImport$en wordImport = Translations$wordImport$en.internal(_root);
+	late final Translations$mcp$en mcp = Translations$mcp$en.internal(_root);
+	late final Translations$bulkImport$en bulkImport = Translations$bulkImport$en.internal(_root);
+	late final Translations$mergeNotes$en mergeNotes = Translations$mergeNotes$en.internal(_root);
 }
 
 // Path: common
@@ -413,6 +416,290 @@ class Translations$wordImport$en {
 	String get failed => 'The file couldn\'t be converted. It may be damaged or password protected.';
 }
 
+// Path: mcp
+class Translations$mcp$en {
+	Translations$mcp$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'AI connection'
+	String get title => 'AI connection';
+
+	/// en: 'Allow AI connection'
+	String get enable => 'Allow AI connection';
+
+	/// en: 'Lets Claude Code read and organise the folders you allow. Off by default.'
+	String get enableSubtitle => 'Lets Claude Code read and organise the folders you allow. Off by default.';
+
+	/// en: 'Status'
+	String get status => 'Status';
+
+	/// en: 'Off'
+	String get statusOff => 'Off';
+
+	/// en: 'On, listening on 127.0.0.1:$port'
+	String statusOn({required Object port}) => 'On, listening on 127.0.0.1:${port}';
+
+	/// en: 'Port $port is busy. Choose another port.'
+	String errorPortUnavailable({required Object port}) => 'Port ${port} is busy. Choose another port.';
+
+	/// en: 'The connection couldn't be started.'
+	String get errorFailed => 'The connection couldn\'t be started.';
+
+	/// en: 'Last request'
+	String get lastRequest => 'Last request';
+
+	/// en: 'None yet'
+	String get noRequest => 'None yet';
+
+	/// en: 'Port'
+	String get port => 'Port';
+
+	/// en: 'Enter a number from 1024 to 65535.'
+	String get portInvalid => 'Enter a number from 1024 to 65535.';
+
+	/// en: 'Folders Claude may see'
+	String get folders => 'Folders Claude may see';
+
+	/// en: 'No folders chosen. Claude sees no notes.'
+	String get noFolders => 'No folders chosen. Claude sees no notes.';
+
+	/// en: 'Add folder'
+	String get addFolder => 'Add folder';
+
+	/// en: 'Choose folders'
+	String get chooseFolders => 'Choose folders';
+
+	/// en: 'There are no folders yet. Create one in the app first.'
+	String get noFolderAvailable => 'There are no folders yet. Create one in the app first.';
+
+	/// en: 'Remove'
+	String get removeFolder => 'Remove';
+
+	/// en: 'All notes (except the trash)'
+	String get allNotes => 'All notes (except the trash)';
+
+	/// en: 'Claude can read every note. Turn this on only if you're happy for all your notes to be read.'
+	String get allNotesWarning => 'Claude can read every note. Turn this on only if you\'re happy for all your notes to be read.';
+
+	/// en: 'Access token'
+	String get token => 'Access token';
+
+	/// en: 'Every request needs it. After a new token, update the command below.'
+	String get tokenSubtitle => 'Every request needs it. After a new token, update the command below.';
+
+	/// en: 'New token'
+	String get newToken => 'New token';
+
+	/// en: 'The current token stops working at once. Claude Code will need the new command.'
+	String get newTokenConfirm => 'The current token stops working at once. Claude Code will need the new command.';
+
+	/// en: 'Command for Claude Code'
+	String get command => 'Command for Claude Code';
+
+	/// en: 'Run this once in Termux on this tablet.'
+	String get commandSubtitle => 'Run this once in Termux on this tablet.';
+
+	/// en: 'Copy'
+	String get copy => 'Copy';
+
+	/// en: 'Copied'
+	String get copied => 'Copied';
+
+	/// en: 'Text Claude reads is sent to Anthropic when you use it. The app itself sends nothing anywhere.'
+	String get privacy => 'Text Claude reads is sent to Anthropic when you use it. The app itself sends nothing anywhere.';
+
+	/// en: 'While the connection is on, a notification keeps the app running, even with Termux in front. Battery settings (on Huawei, the app launch and battery optimisation options) can still stop it. Allow Saber there.'
+	String get battery => 'While the connection is on, a notification keeps the app running, even with Termux in front. Battery settings (on Huawei, the app launch and battery optimisation options) can still stop it. Allow Saber there.';
+
+	/// en: 'Notifications are off, so Android may stop the connection in the background.'
+	String get notificationsOff => 'Notifications are off, so Android may stop the connection in the background.';
+
+	/// en: 'Organisation proposals'
+	String get proposals => 'Organisation proposals';
+
+	/// en: '$n waiting for review'
+	String proposalsPending({required Object n}) => '${n} waiting for review';
+
+	/// en: 'Proposals'
+	String get proposalsTitle => 'Proposals';
+
+	/// en: 'Claude hasn't proposed anything yet.'
+	String get noProposals => 'Claude hasn\'t proposed anything yet.';
+
+	/// en: 'Move to $folder'
+	String moveTo({required Object folder}) => 'Move to ${folder}';
+
+	/// en: 'Reason'
+	String get reason => 'Reason';
+
+	/// en: 'Apply selected'
+	String get apply => 'Apply selected';
+
+	/// en: 'Moved $n notes.'
+	String applyDone({required Object n}) => 'Moved ${n} notes.';
+
+	/// en: '$n notes no longer exist.'
+	String applyMissing({required Object n}) => '${n} notes no longer exist.';
+
+	/// en: '$n proposals are no longer allowed.'
+	String applyRejected({required Object n}) => '${n} proposals are no longer allowed.';
+
+	/// en: '$name was renamed so nothing is overwritten.'
+	String applyRenamed({required Object name}) => '${name} was renamed so nothing is overwritten.';
+
+	/// en: 'Undo'
+	String get undo => 'Undo';
+
+	/// en: 'Moved back $n notes.'
+	String undoDone({required Object n}) => 'Moved back ${n} notes.';
+
+	/// en: 'Waiting'
+	String get statusPending => 'Waiting';
+
+	/// en: 'Applied'
+	String get statusApplied => 'Applied';
+
+	/// en: 'Undone'
+	String get statusUndone => 'Undone';
+
+	/// en: 'Note missing'
+	String get statusMissing => 'Note missing';
+
+	/// en: 'Not allowed'
+	String get statusRejected => 'Not allowed';
+}
+
+// Path: bulkImport
+class Translations$bulkImport$en {
+	Translations$bulkImport$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Add several files'
+	String get title => 'Add several files';
+
+	/// en: 'Notes will be added to: $folder'
+	String targetFolder({required Object folder}) => 'Notes will be added to: ${folder}';
+
+	/// en: 'Looking for files'
+	String get loading => 'Looking for files';
+
+	/// en: 'The files couldn't be opened.'
+	String get pickFailed => 'The files couldn\'t be opened.';
+
+	/// en: 'There are no files here that can be added.'
+	String get nothingFound => 'There are no files here that can be added.';
+
+	/// en: 'There are too many files. Only the first $n are listed.'
+	String truncated({required Object n}) => 'There are too many files. Only the first ${n} are listed.';
+
+	/// en: 'Keep subfolders'
+	String get keepSubfolders => 'Keep subfolders';
+
+	/// en: 'PDF and Word files'
+	String get mode => 'PDF and Word files';
+
+	/// en: 'Separate notes'
+	String get separate => 'Separate notes';
+
+	/// en: 'Suggested groups'
+	String get groups => 'Suggested groups';
+
+	/// en: 'All in one note'
+	String get single => 'All in one note';
+
+	/// en: 'Note name'
+	String get noteName => 'Note name';
+
+	/// en: 'Other files, as separate notes'
+	String get otherFiles => 'Other files, as separate notes';
+
+	/// en: 'File options'
+	String get fileOptions => 'File options';
+
+	/// en: 'Drag to change the order'
+	String get reorder => 'Drag to change the order';
+
+	/// en: 'Move to "$name"'
+	String moveTo({required Object name}) => 'Move to "${name}"';
+
+	/// en: 'Move to a new group'
+	String get newGroup => 'Move to a new group';
+
+	/// en: 'Make it a separate note'
+	String get takeOut => 'Make it a separate note';
+
+	/// en: 'Can't be added'
+	String get notSupported => 'Can\'t be added';
+
+	/// en: 'This type of file isn't supported.'
+	String get unsupportedType => 'This type of file isn\'t supported.';
+
+	/// en: 'The file name isn't safe.'
+	String get unsafeName => 'The file name isn\'t safe.';
+
+	/// en: 'Create notes: $n'
+	String add({required Object n}) => 'Create notes: ${n}';
+
+	/// en: 'File $current of $total'
+	String adding({required Object current, required Object total}) => 'File ${current} of ${total}';
+
+	/// en: 'Cancelling'
+	String get cancelling => 'Cancelling';
+
+	/// en: 'Finished'
+	String get finished => 'Finished';
+
+	/// en: 'Cancelled. The notes that were finished are kept.'
+	String get cancelled => 'Cancelled. The notes that were finished are kept.';
+
+	/// en: 'Notes added: $n'
+	String added({required Object n}) => 'Notes added: ${n}';
+
+	/// en: 'Files that failed: $n'
+	String failed({required Object n}) => 'Files that failed: ${n}';
+
+	/// en: 'Files skipped: $n'
+	String skipped({required Object n}) => 'Files skipped: ${n}';
+
+	/// en: 'Not selected'
+	String get notSelected => 'Not selected';
+
+	late final Translations$bulkImport$errors$en errors = Translations$bulkImport$errors$en.internal(_root);
+}
+
+// Path: mergeNotes
+class Translations$mergeNotes$en {
+	Translations$mergeNotes$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Merge'
+	String get merge => 'Merge';
+
+	/// en: 'Merge into a new note'
+	String get mergeIntoNew => 'Merge into a new note';
+
+	/// en: 'The selected notes won't change. The new note uses the paper style of the first note.'
+	String get hint => 'The selected notes won\'t change. The new note uses the paper style of the first note.';
+
+	/// en: 'Merging notes'
+	String get merging => 'Merging notes';
+
+	/// en: 'Created "$name"'
+	String merged({required Object name}) => 'Created "${name}"';
+
+	/// en: 'No note was created, because these notes can't be merged:'
+	String get refused => 'No note was created, because these notes can\'t be merged:';
+}
+
 // Path: home.tabs
 class Translations$home$tabs$en {
 	Translations$home$tabs$en.internal(this._root);
@@ -561,6 +848,12 @@ class Translations$home$library$en {
 
 	/// en: 'Import Saber note'
 	String get importSaber => 'Import Saber note';
+
+	/// en: 'Several files'
+	String get importFiles => 'Several files';
+
+	/// en: 'Folder'
+	String get importFolder => 'Folder';
 
 	/// en: 'Double-tap "+" to create a note right away'
 	String get doubleTapHint => 'Double-tap "+" to create a note right away';
@@ -2101,6 +2394,39 @@ class Translations$editor$tabs$en {
 
 	/// en: 'This note was moved or deleted, so its tab was closed.'
 	String get noteRemoved => 'This note was moved or deleted, so its tab was closed.';
+}
+
+// Path: bulkImport.errors
+class Translations$bulkImport$errors$en {
+	Translations$bulkImport$errors$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'The file couldn't be read or saved.'
+	String get unreadable => 'The file couldn\'t be read or saved.';
+
+	/// en: 'The file is damaged.'
+	String get corrupt => 'The file is damaged.';
+
+	/// en: 'The file is password protected. Remove the password, then try again.'
+	String get encrypted => 'The file is password protected. Remove the password, then try again.';
+
+	/// en: 'The file has no pages.'
+	String get empty => 'The file has no pages.';
+
+	/// en: 'The images or PDFs of this note are missing. Export it as an .sba file instead.'
+	String get missingAssets => 'The images or PDFs of this note are missing. Export it as an .sba file instead.';
+
+	/// en: 'This note was made by a newer version of the app.'
+	String get tooNew => 'This note was made by a newer version of the app.';
+
+	/// en: 'There isn't enough free storage space.'
+	String get noSpace => 'There isn\'t enough free storage space.';
+
+	/// en: 'Something went wrong.'
+	String get failed => 'Something went wrong.';
 }
 
 // Path: sentry.consent.description

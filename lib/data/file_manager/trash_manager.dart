@@ -88,7 +88,7 @@ class TrashManager {
 
   static const directoryName = '.saber_trash';
   static const rootPath = '/$directoryName';
-  static const retention = Duration(days: 30);
+  static const retention = Duration(days: 15);
   static const _metadataName = 'trash.json';
 
   /// Deletion times before this come from a wrong clock.

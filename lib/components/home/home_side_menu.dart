@@ -26,23 +26,14 @@ enum HomeMenuItem(final String subpage) {
 }
 
 /// Goes from [current] to [target], saving the whiteboard first if needed.
-void goToHomeMenuItem(
+Future<void> goToHomeMenuItem(
   BuildContext context,
   HomeMenuItem current,
   HomeMenuItem target,
-) {
+) async {
   if (current == .whiteboard) {
     if (target == current) return;
-    switch (Whiteboard.savingState) {
-      case null:
-      case .saved:
-        break;
-      case .waitingToSave:
-        Whiteboard.triggerSave();
-        return;
-      case .saving:
-        return;
-    }
+    if (!await Whiteboard.saveBeforeLeaving() || !context.mounted) return;
   }
   context.go(target.route);
 }

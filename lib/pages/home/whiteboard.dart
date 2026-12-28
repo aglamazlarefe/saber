@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:saber/components/canvas/save_indicator.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/editor/editor.dart';
@@ -14,15 +13,9 @@ class const Whiteboard({super.key}) extends StatelessWidget {
     debugLabel: 'whiteboard',
   );
 
-  static SavingState? get savingState =>
-      _whiteboardKey.currentState?.savingState.value;
-  static void triggerSave() {
-    final editorState = _whiteboardKey.currentState;
-    if (editorState == null) return;
-    assert(editorState.savingState.value == .waitingToSave);
-    editorState.saveToFile();
-    editorState.snackBarNeedsToSaveBeforeExiting();
-  }
+  /// Returns false if the whiteboard couldn't be saved.
+  static Future<bool> saveBeforeLeaving() async =>
+      await _whiteboardKey.currentState?.saveBeforeLeaving() ?? true;
 
   @override
   Widget build(BuildContext context) {

@@ -21,6 +21,7 @@ import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/libreoffice_license.dart';
+import 'package:saber/data/mcp/mcp_service.dart';
 import 'package:saber/data/nextcloud/nc_http_overrides.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
@@ -131,6 +132,7 @@ Future<void> appRunner(List<String> args) async {
   HttpOverrides.global = NcHttpOverrides();
   runApp(SentryWidget(child: TranslationProvider(child: const App())));
   startSyncAfterLoaded();
+  unawaited(McpService.init());
   setupBackgroundSync();
   unawaited(BackupScheduler.start(doBackgroundSync));
 }

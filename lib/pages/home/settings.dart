@@ -33,6 +33,7 @@ import 'package:saber/data/stylus_keys.dart';
 import 'package:saber/data/tools/shape_pen.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/backup/backup_page.dart';
+import 'package:saber/pages/mcp/mcp_settings_page.dart';
 import 'package:saber/pages/pen_test.dart';
 import 'package:stow/stow.dart';
 
@@ -672,6 +673,16 @@ class _SettingsPageState extends State<SettingsPage> {
                           t.settings.prefDescriptions.allowInsecureConnections,
                       icon: Icons.private_connectivity,
                       pref: stows.allowInsecureConnections,
+                    ),
+                    SettingsButton(
+                      title: t.mcp.title,
+                      subtitle: t.mcp.enableSubtitle,
+                      icon: Icons.smart_toy,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (context) => const McpSettingsPage(),
+                        ),
+                      ),
                     ),
                     SettingsButton(
                       title: t.logs.viewLogs,

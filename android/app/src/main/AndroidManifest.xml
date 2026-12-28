@@ -3,6 +3,11 @@
 
     <uses-permission android:name="android.permission.INTERNET"/>
 
+    <!-- Keeps the local AI connection running in the background, see McpForegroundService -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Needed for saving photos -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <!-- Needed for reading files opened with the app -->
@@ -142,6 +147,15 @@
            android:name=".word.WordConversionService"
            android:process=":word"
            android:exported="false" />
+
+       <service
+           android:name=".McpForegroundService"
+           android:exported="false"
+           android:foregroundServiceType="specialUse">
+           <property
+               android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+               android:value="Keeps a local connection open so the user's AI assistant can read notes on this device" />
+       </service>
 
        <!-- https://developer.android.com/guide/topics/resources/app-languages#android12-impl -->
        <service

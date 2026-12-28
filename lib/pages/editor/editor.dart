@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:collapsible/collapsible.dart';
@@ -11,11 +10,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart' as flutter_quill;
+import 'package:go_router/go_router.dart';
 import 'package:keybinder/keybinder.dart';
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
-import 'package:pdfrx/pdfrx.dart';
 import 'package:saber/components/canvas/_asset_cache.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/canvas.dart';
@@ -43,8 +42,10 @@ import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/extensions/change_notifier_extensions.dart';
 import 'package:saber/data/extensions/matrix4_extensions.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/import/pdf_pages.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
+import 'package:saber/data/routes.dart';
 import 'package:saber/data/stylus_keys.dart';
 import 'package:saber/data/tools/_tool.dart';
 import 'package:saber/data/tools/eraser.dart';
@@ -155,6 +156,10 @@ class EditorState extends State<Editor> {
   static final _finalSaves = <Future<void>>{};
 
   static Future<void> waitForFinalSaves() => Future.wait(_finalSaves.toList());
+
+  /// Saves started in one widget test can never finish in the next one.
+  @visibleForTesting
+  static void forgetFinalSavesForTest() => _finalSaves.clear();
 
   /// Whether the file has been written at least once, so it should exist.
   late bool _writtenOnce = !widget.isNew;
@@ -341,13 +346,19 @@ class EditorState extends State<Editor> {
 
     _initFuture = _initAsync();
     _assignKeybindings();
+    // The system may close the app without warning once it's in the background
+    _lifecycleListener = AppLifecycleListener(
+      onInactive: _saveInBackground,
+      onHide: _saveInBackground,
+    );
 
     super.initState();
   }
 
   Future<void> _initAsync() async {
     final filePath = await widget.initialPath;
-    await waitForFinalSaves();
+    // with tabs, a note can be opened again while it is still being saved
+    if (widget.tabListener != null) await waitForFinalSaves();
     filenameTextEditingController.text = p.basename(filePath);
 
     if (needsNaming) {
@@ -417,6 +428,13 @@ class EditorState extends State<Editor> {
   }
 
   void _setState() => setState(() {});
+
+  late final AppLifecycleListener _lifecycleListener;
+  void _saveInBackground() {
+    if (savingState.value != .waitingToSave || _isBusy) return;
+    // failures are logged, and the note stays marked as unsaved
+    unawaited(saveToFile().catchError((Object _) {}));
+  }
 
   Keybinding? _ctrlZ, _ctrlY, _ctrlShiftZ;
   void _assignKeybindings() {
@@ -1570,38 +1588,17 @@ class EditorState extends State<Editor> {
     textBoxes.finish();
     // insert before the empty page
     final startPageIndex = coreInfo.pages.length - 1;
-    final newPages = <EditorPage>[];
-
-    for (final pdfPage in pdfDocument.pages) {
-      assert(pdfPage.pageNumber >= 1, 'pdfrx page numbers start at 1');
-
-      // Resize to a similar size to other pages
-      final pageSize = EditorPage.normalizePageSize(
-        pdfPage.width,
-        pdfPage.height,
-      );
-
-      final pageIndex = coreInfo.pages.length - 1;
-      final page = EditorPage(
-        size: pageSize,
-        backgroundImage: PdfEditorImage(
-          id: coreInfo.nextImageId++,
-          pdfBytes: null,
-          pdfFile: File(path),
-          pdfPage: pdfPage.pageNumber - 1,
-          pageIndex: pageIndex,
-          pageSize: pageSize,
-          naturalSize: pdfPage.size,
-          onMoveImage: onMoveImage,
-          onDeleteImage: onDeleteImage,
-          onMiscChange: autosaveAfterDelay,
-          onLoad: () => setState(() {}),
-          assetCache: coreInfo.assetCache,
-        ),
-      );
-      coreInfo.pages.insert(pageIndex, page);
-      listenToQuillChanges(page.quill, pageIndex);
-      newPages.add(page);
+    final newPages = insertPdfPages(
+      coreInfo,
+      pdfDocument,
+      path,
+      onMoveImage: onMoveImage,
+      onDeleteImage: onDeleteImage,
+      onMiscChange: autosaveAfterDelay,
+      onLoad: () => setState(() {}),
+    );
+    for (final (i, page) in newPages.indexed) {
+      listenToQuillChanges(page.quill, startPageIndex + i);
     }
 
     history.recordChange(
@@ -2013,17 +2010,7 @@ class EditorState extends State<Editor> {
         return PopScope(
           canPop: savingState == .saved,
           onPopInvokedWithResult: (didPop, _) {
-            switch (savingState) {
-              case .waitingToSave:
-                assert(!didPop);
-                saveToFile(); // trigger save now
-                snackBarNeedsToSaveBeforeExiting();
-              case .saving:
-                assert(!didPop);
-                snackBarNeedsToSaveBeforeExiting();
-              case .saved:
-                break;
-            }
+            if (!didPop) unawaited(_saveAndLeave());
           },
           child: child!,
         );
@@ -2049,9 +2036,9 @@ class EditorState extends State<Editor> {
                           validator: _validateFilenameTextField,
                         ),
                       ),
-                leading: SaveIndicator(
-                  savingState: savingState,
-                  triggerSave: saveToFile,
+                leading: EditorBackButton(
+                  isLeaving: _isLeaving,
+                  onPressed: _saveAndLeave,
                 ),
                 actions: [
                   IconButton(
@@ -2126,11 +2113,41 @@ class EditorState extends State<Editor> {
     );
   }
 
-  void snackBarNeedsToSaveBeforeExiting() {
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(t.editor.needsToSaveBeforeExiting)));
+  final _isLeaving = ValueNotifier(false);
+
+  /// Saves everything and then goes back. If saving fails, the note stays open.
+  Future<void> _saveAndLeave() async {
+    if (_isLeaving.value) return;
+    _isLeaving.value = true;
+    try {
+      if (!await saveBeforeLeaving() || !mounted) return;
+      // let [PopScope] notice that the note is saved
+      setState(() {});
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+
+      final navigator = Navigator.of(context);
+      if (navigator.canPop()) {
+        navigator.pop();
+      } else {
+        context.go(HomeRoutes.routes[0].path);
+      }
+    } finally {
+      if (mounted) _isLeaving.value = false;
+    }
+  }
+
+  /// Like [flushForSwitch], but tells the user if the note couldn't be saved.
+  Future<bool> saveBeforeLeaving() async {
+    final saved = await flushForSwitch();
+    if (!mounted) return saved;
+    if (saved) {
+      cancelAutosaveAndMarkSaved();
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t.editor.tabs.saveFailed)));
+    }
+    return saved;
   }
 
   Widget bottomSheet(BuildContext context) {
@@ -2470,6 +2487,8 @@ class EditorState extends State<Editor> {
     unawaited(finalSave.whenComplete(() => _finalSaves.remove(finalSave)));
     textBoxes.dispose();
     _holdToEraseTimer?.cancel();
+    _lifecycleListener.dispose();
+    _isLeaving.dispose();
 
     DynamicMaterialApp.removeFullscreenListener(_setState);
     _transformationController.removeListener(_onScroll);

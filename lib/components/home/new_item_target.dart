@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/home/new_folder_dialog.dart';
 import 'package:saber/components/home/new_note_button.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/import/import_files.dart';
 import 'package:saber/data/word_converter.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/editor/editor.dart';
+import 'package:saber/pages/import/bulk_import_page.dart';
 
-enum _NewItem { note, folder, pdf, word, saber }
+enum _NewItem { note, folder, pdf, word, saber, files, folderFiles }
 
 /// The "+" card: a tap opens a menu of things to create in [folder],
 /// and a double tap creates a note straight away.
@@ -52,6 +54,13 @@ class const NewItemTarget({
         if (Editor.canRasterPdf && WordConverter.instance.isSupported)
           item(.word, Icons.article_outlined, t.home.library.importWord),
         item(.saber, Icons.file_open_outlined, t.home.library.importSaber),
+        item(.files, Icons.file_copy_outlined, t.home.library.importFiles),
+        if (ImportPicker.canPickFolder)
+          item(
+            .folderFiles,
+            Icons.drive_folder_upload,
+            t.home.library.importFolder,
+          ),
         PopupMenuItem(
           enabled: false,
           child: Text(
@@ -88,6 +97,14 @@ class const NewItemTarget({
       // Android can't filter reliably by these extensions
       case .word || .saber:
         await importNote(context, folder);
+      case .files || .folderFiles:
+        await showBulkImport(
+          context,
+          targetFolder: folder,
+          pickFolder: selection == .folderFiles,
+        );
+        // Subfolders may have been added
+        onFolderCreated();
     }
   }
 

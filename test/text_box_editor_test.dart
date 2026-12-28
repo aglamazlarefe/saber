@@ -87,13 +87,7 @@ void main() {
       // the text is in the note even while still typing
       final (json, _) = state.coreInfo.toJson();
       expect((json['z'] as List).first['tb'], hasLength(1));
-      expect(
-        tester
-            .widget<SaveIndicator>(find.byType(SaveIndicator))
-            .savingState
-            .value,
-        SavingState.waitingToSave,
-      );
+      expect(state.savingState.value, SavingState.waitingToSave);
 
       await tapPage(tester, state, const Offset(100, 120));
       expect(field, findsNothing);

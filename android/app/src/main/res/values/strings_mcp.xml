@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mcp_channel_name">AI connection</string>
+    <string name="mcp_notification_title">AI connection is on</string>
+    <string name="mcp_notification_text">Claude can reach your notes on this tablet</string>
+    <string name="mcp_turn_off">Turn off</string>
+</resources>
