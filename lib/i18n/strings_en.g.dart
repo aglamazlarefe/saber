@@ -47,6 +47,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$update$en update = Translations$update$en.internal(_root);
 	late final Translations$editor$en editor = Translations$editor$en.internal(_root);
 	late final Translations$wordImport$en wordImport = Translations$wordImport$en.internal(_root);
+	late final Translations$mcp$en mcp = Translations$mcp$en.internal(_root);
 }
 
 // Path: common
@@ -373,6 +374,162 @@ class Translations$wordImport$en {
 
 	/// en: 'The file couldn't be converted. It may be damaged or password protected.'
 	String get failed => 'The file couldn\'t be converted. It may be damaged or password protected.';
+}
+
+// Path: mcp
+class Translations$mcp$en {
+	Translations$mcp$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'AI connection'
+	String get title => 'AI connection';
+
+	/// en: 'Allow AI connection'
+	String get enable => 'Allow AI connection';
+
+	/// en: 'Lets Claude Code read and organise the folders you allow. Off by default.'
+	String get enableSubtitle => 'Lets Claude Code read and organise the folders you allow. Off by default.';
+
+	/// en: 'Status'
+	String get status => 'Status';
+
+	/// en: 'Off'
+	String get statusOff => 'Off';
+
+	/// en: 'On, listening on 127.0.0.1:$port'
+	String statusOn({required Object port}) => 'On, listening on 127.0.0.1:${port}';
+
+	/// en: 'Port $port is busy. Choose another port.'
+	String errorPortUnavailable({required Object port}) => 'Port ${port} is busy. Choose another port.';
+
+	/// en: 'The connection couldn't be started.'
+	String get errorFailed => 'The connection couldn\'t be started.';
+
+	/// en: 'Last request'
+	String get lastRequest => 'Last request';
+
+	/// en: 'None yet'
+	String get noRequest => 'None yet';
+
+	/// en: 'Port'
+	String get port => 'Port';
+
+	/// en: 'Enter a number from 1024 to 65535.'
+	String get portInvalid => 'Enter a number from 1024 to 65535.';
+
+	/// en: 'Folders Claude may see'
+	String get folders => 'Folders Claude may see';
+
+	/// en: 'No folders chosen. Claude sees no notes.'
+	String get noFolders => 'No folders chosen. Claude sees no notes.';
+
+	/// en: 'Add folder'
+	String get addFolder => 'Add folder';
+
+	/// en: 'Choose folders'
+	String get chooseFolders => 'Choose folders';
+
+	/// en: 'There are no folders yet. Create one in the app first.'
+	String get noFolderAvailable => 'There are no folders yet. Create one in the app first.';
+
+	/// en: 'Remove'
+	String get removeFolder => 'Remove';
+
+	/// en: 'All notes (except the trash)'
+	String get allNotes => 'All notes (except the trash)';
+
+	/// en: 'Claude can read every note. Turn this on only if you're happy for all your notes to be read.'
+	String get allNotesWarning => 'Claude can read every note. Turn this on only if you\'re happy for all your notes to be read.';
+
+	/// en: 'Access token'
+	String get token => 'Access token';
+
+	/// en: 'Every request needs it. After a new token, update the command below.'
+	String get tokenSubtitle => 'Every request needs it. After a new token, update the command below.';
+
+	/// en: 'New token'
+	String get newToken => 'New token';
+
+	/// en: 'The current token stops working at once. Claude Code will need the new command.'
+	String get newTokenConfirm => 'The current token stops working at once. Claude Code will need the new command.';
+
+	/// en: 'Command for Claude Code'
+	String get command => 'Command for Claude Code';
+
+	/// en: 'Run this once in Termux on this tablet.'
+	String get commandSubtitle => 'Run this once in Termux on this tablet.';
+
+	/// en: 'Copy'
+	String get copy => 'Copy';
+
+	/// en: 'Copied'
+	String get copied => 'Copied';
+
+	/// en: 'Text Claude reads is sent to Anthropic when you use it. The app itself sends nothing anywhere.'
+	String get privacy => 'Text Claude reads is sent to Anthropic when you use it. The app itself sends nothing anywhere.';
+
+	/// en: 'While the connection is on, a notification keeps the app running, even with Termux in front. Battery settings (on Huawei, the app launch and battery optimisation options) can still stop it. Allow Saber there.'
+	String get battery => 'While the connection is on, a notification keeps the app running, even with Termux in front. Battery settings (on Huawei, the app launch and battery optimisation options) can still stop it. Allow Saber there.';
+
+	/// en: 'Notifications are off, so Android may stop the connection in the background.'
+	String get notificationsOff => 'Notifications are off, so Android may stop the connection in the background.';
+
+	/// en: 'Organisation proposals'
+	String get proposals => 'Organisation proposals';
+
+	/// en: '$n waiting for review'
+	String proposalsPending({required Object n}) => '${n} waiting for review';
+
+	/// en: 'Proposals'
+	String get proposalsTitle => 'Proposals';
+
+	/// en: 'Claude hasn't proposed anything yet.'
+	String get noProposals => 'Claude hasn\'t proposed anything yet.';
+
+	/// en: 'Move to $folder'
+	String moveTo({required Object folder}) => 'Move to ${folder}';
+
+	/// en: 'Reason'
+	String get reason => 'Reason';
+
+	/// en: 'Apply selected'
+	String get apply => 'Apply selected';
+
+	/// en: 'Moved $n notes.'
+	String applyDone({required Object n}) => 'Moved ${n} notes.';
+
+	/// en: '$n notes no longer exist.'
+	String applyMissing({required Object n}) => '${n} notes no longer exist.';
+
+	/// en: '$n proposals are no longer allowed.'
+	String applyRejected({required Object n}) => '${n} proposals are no longer allowed.';
+
+	/// en: '$name was renamed so nothing is overwritten.'
+	String applyRenamed({required Object name}) => '${name} was renamed so nothing is overwritten.';
+
+	/// en: 'Undo'
+	String get undo => 'Undo';
+
+	/// en: 'Moved back $n notes.'
+	String undoDone({required Object n}) => 'Moved back ${n} notes.';
+
+	/// en: 'Waiting'
+	String get statusPending => 'Waiting';
+
+	/// en: 'Applied'
+	String get statusApplied => 'Applied';
+
+	/// en: 'Undone'
+	String get statusUndone => 'Undone';
+
+	/// en: 'Note missing'
+	String get statusMissing => 'Note missing';
+
+	/// en: 'Not allowed'
+	String get statusRejected => 'Not allowed';
 }
 
 // Path: home.tabs

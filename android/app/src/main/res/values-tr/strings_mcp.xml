@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mcp_channel_name">Yapay zekâ bağlantısı</string>
+    <string name="mcp_notification_title">Yapay zekâ bağlantısı açık</string>
+    <string name="mcp_notification_text">Claude bu tabletteki notlarınıza erişebilir</string>
+    <string name="mcp_turn_off">Kapat</string>
+</resources>

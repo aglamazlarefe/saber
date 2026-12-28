@@ -45,6 +45,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$update$tr update = _Translations$update$tr._(_root);
 	@override late final _Translations$editor$tr editor = _Translations$editor$tr._(_root);
 	@override late final _Translations$wordImport$tr wordImport = _Translations$wordImport$tr._(_root);
+	@override late final _Translations$mcp$tr mcp = _Translations$mcp$tr._(_root);
 }
 
 // Path: common
@@ -260,6 +261,64 @@ class _Translations$wordImport$tr extends Translations$wordImport$en {
 	@override String get corrupt => 'Bu dosya bozuk veya desteklenen bir Word belgesi değil.';
 	@override String get noSpace => 'Dosyayı dönüştürmek için yeterli boş depolama alanı yok. Biraz yer açıp tekrar deneyin.';
 	@override String get failed => 'Dosya dönüştürülemedi. Bozuk veya parola korumalı olabilir.';
+}
+
+// Path: mcp
+class _Translations$mcp$tr extends Translations$mcp$en {
+	_Translations$mcp$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Yapay zekâ bağlantısı';
+	@override String get enable => 'Yapay zekâ bağlantısına izin ver';
+	@override String get enableSubtitle => 'Claude Code\'un izin verdiğiniz klasörlerdeki notları okumasını ve düzenlemesini sağlar. Varsayılan olarak kapalıdır.';
+	@override String get status => 'Durum';
+	@override String get statusOff => 'Kapalı';
+	@override String statusOn({required Object port}) => 'Açık, 127.0.0.1:${port} üzerinde dinliyor';
+	@override String errorPortUnavailable({required Object port}) => '${port} numarası meşgul. Başka bir port seçin.';
+	@override String get errorFailed => 'Bağlantı başlatılamadı.';
+	@override String get lastRequest => 'Son istek';
+	@override String get noRequest => 'Henüz yok';
+	@override String get port => 'Port';
+	@override String get portInvalid => '1024 ile 65535 arasında bir sayı girin.';
+	@override String get folders => 'Claude\'un görebileceği klasörler';
+	@override String get noFolders => 'Klasör seçilmedi. Claude hiçbir notu görmüyor.';
+	@override String get addFolder => 'Klasör ekle';
+	@override String get chooseFolders => 'Klasör seç';
+	@override String get noFolderAvailable => 'Henüz klasör yok. Önce uygulamada bir klasör oluşturun.';
+	@override String get removeFolder => 'Kaldır';
+	@override String get allNotes => 'Tüm notlar (çöp kutusu hariç)';
+	@override String get allNotesWarning => 'Claude her notu okuyabilir. Bunu yalnızca tüm notlarınızın okunmasında sakınca yoksa açın.';
+	@override String get token => 'Erişim anahtarı';
+	@override String get tokenSubtitle => 'Her istek bunu gerektirir. Yeni anahtardan sonra aşağıdaki komutu güncelleyin.';
+	@override String get newToken => 'Yeni anahtar';
+	@override String get newTokenConfirm => 'Mevcut anahtar hemen çalışmayı bırakır. Claude Code\'un yeni komuta ihtiyacı olacak.';
+	@override String get command => 'Claude Code için komut';
+	@override String get commandSubtitle => 'Bu tablette Termux içinde bir kez çalıştırın.';
+	@override String get copy => 'Kopyala';
+	@override String get copied => 'Kopyalandı';
+	@override String get privacy => 'Claude\'un okuduğu metin kullanıldığında Anthropic\'e gönderilir. Uygulamanın kendisi hiçbir yere bir şey göndermez.';
+	@override String get battery => 'Bağlantı açıkken bir bildirim, Termux önde olsa bile uygulamayı çalışır tutar. Pil ayarları (Huawei\'de uygulama başlatma ve pil optimizasyonu seçenekleri) yine de durdurabilir. Saber\'a izin verin.';
+	@override String get notificationsOff => 'Bildirimler kapalı; Android bağlantıyı arka planda durdurabilir.';
+	@override String get proposals => 'Düzenleme önerileri';
+	@override String proposalsPending({required Object n}) => '${n} öneri incelemeyi bekliyor';
+	@override String get proposalsTitle => 'Öneriler';
+	@override String get noProposals => 'Claude henüz bir öneride bulunmadı.';
+	@override String moveTo({required Object folder}) => '${folder} klasörüne taşı';
+	@override String get reason => 'Gerekçe';
+	@override String get apply => 'Seçilenleri uygula';
+	@override String applyDone({required Object n}) => '${n} not taşındı.';
+	@override String applyMissing({required Object n}) => '${n} not artık yok.';
+	@override String applyRejected({required Object n}) => '${n} öneriye artık izin verilmiyor.';
+	@override String applyRenamed({required Object name}) => 'Üzerine yazılmaması için ${name} adı değiştirildi.';
+	@override String get undo => 'Geri al';
+	@override String undoDone({required Object n}) => '${n} not eski yerine taşındı.';
+	@override String get statusPending => 'Bekliyor';
+	@override String get statusApplied => 'Uygulandı';
+	@override String get statusUndone => 'Geri alındı';
+	@override String get statusMissing => 'Not yok';
+	@override String get statusRejected => 'İzin yok';
 }
 
 // Path: home.tabs
