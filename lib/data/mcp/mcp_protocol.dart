@@ -44,6 +44,7 @@ class McpToolDef {
     required this.inputSchema,
     required this.readOnly,
     required this.handler,
+    this.isEnabled,
   });
 
   final String name;
@@ -53,6 +54,10 @@ class McpToolDef {
   /// Whether the tool only reads. Tools that change something must say so.
   final bool readOnly;
   final Future<Object?> Function(Map<String, Object?> arguments) handler;
+
+  /// Checked on every request. A tool that is off behaves as if it didn't
+  /// exist.
+  final bool Function()? isEnabled;
 }
 
 /// Model Context Protocol over Streamable HTTP, with plain JSON responses.
@@ -78,6 +83,8 @@ class McpEndpoint {
   /// Read on every request, so a new token takes effect at once.
   final String Function() tokenProvider;
   final List<McpToolDef> tools;
+  Iterable<McpToolDef> get _enabledTools =>
+      tools.where((tool) => tool.isEnabled?.call() ?? true);
   final void Function()? onAuthenticatedRequest;
 
   Future<McpResponse> handle(McpRequest request) async {
@@ -162,7 +169,7 @@ class McpEndpoint {
         'initialize' => _initialize(id, params),
         'ping' => _result(id, <String, Object?>{}),
         'tools/list' => _result(id, {
-          'tools': [for (final tool in tools) _toolJson(tool)],
+          'tools': [for (final tool in _enabledTools) _toolJson(tool)],
         }),
         'tools/call' => await _callTool(id, params),
         _ => _error(id, -32601, 'Method not found'),
@@ -186,7 +193,9 @@ class McpEndpoint {
       },
       'serverInfo': {'name': serverName, 'version': '1'},
       'instructions':
-          'Read-only access to notes in the folders the user allowed. '
+          'Access to notes in the folders the user allowed. Existing notes '
+          'can only be read, never changed, moved or deleted. '
+          'If create_note is listed, it adds new notes. '
           'Proposals are only stored; the user decides whether to apply them.',
     });
   }
@@ -196,7 +205,7 @@ class McpEndpoint {
       return _error(id, -32602, 'Missing tool name');
     }
     final name = params['name'] as String;
-    final tool = tools.where((tool) => tool.name == name).firstOrNull;
+    final tool = _enabledTools.where((tool) => tool.name == name).firstOrNull;
     if (tool == null) return _error(id, -32602, 'Unknown tool');
 
     final arguments = params['arguments'];

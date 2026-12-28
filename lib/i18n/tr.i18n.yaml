@@ -603,7 +603,7 @@ mcp:
   title: Yapay zekâ bağlantısı
   menu: Yapay zekâ
   enable: Yapay zekâ bağlantısına izin ver
-  enableSubtitle: Claude Code'un izin verdiğiniz klasörlerdeki notları okumasını ve düzenlemesini sağlar. Varsayılan olarak kapalıdır.
+  enableSubtitle: Claude Code'un izin verdiğiniz klasörleri okumasını, düzenleme önermesini ve yeni not eklemesini sağlar. Mevcut notlarınızı değiştiremez veya silemez. Varsayılan olarak kapalıdır.
   status: Durum
   statusOff: Kapalı
   statusIdle: Kapalı. Pil harcamamak için $n dakika istek gelmeyince kendiliğinden kapandı.
@@ -651,6 +651,12 @@ mcp:
   statusUndone: Geri alındı
   statusMissing: Not yok
   statusRejected: İzin yok
+  createNotes: Claude yeni not oluşturabilsin
+  createNotesSubtitle: Örneğin izin verdiğiniz klasörlere özet veya alıştırma soruları ekler. Yalnızca yeni not ekler, mevcut notlarınızı asla değiştirmez.
+  createdSource: 'Kaynak: $note'
+  noteCreated: 'Claude yeni bir not oluşturdu: $name'
+  notesCreated: Claude $n yeni not oluşturdu
+  openNote: Aç
 bulkImport:
   title: Toplu dosya ekle
   targetFolder: 'Notların ekleneceği yer: $folder'

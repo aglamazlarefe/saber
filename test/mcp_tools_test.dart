@@ -9,6 +9,7 @@ import 'package:saber/data/file_manager/note_index.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/mcp/mcp_access.dart';
+import 'package:saber/data/mcp/mcp_note_creator.dart';
 import 'package:saber/data/mcp/mcp_note_text.dart';
 import 'package:saber/data/mcp/mcp_proposals.dart';
 import 'package:saber/data/mcp/mcp_protocol.dart';
@@ -68,6 +69,8 @@ void main() {
     listFolders: () async => [_allowed, '$_root/hidden', '$_allowed/Sub'],
     text: McpNoteText(cacheDirectory: '${tempDir.path}/cache'),
     proposals: store,
+    canCreateNotes: () => false,
+    creator: McpNoteCreator(),
   );
 
   Future<Map<String, Object?>> call(

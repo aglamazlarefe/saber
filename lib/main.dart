@@ -132,6 +132,7 @@ Future<void> appRunner(List<String> args) async {
   HttpOverrides.global = NcHttpOverrides();
   runApp(SentryWidget(child: TranslationProvider(child: const App())));
   startSyncAfterLoaded();
+  McpService.createdNotes.showMessage = App.showCreatedNotes;
   unawaited(McpService.init());
   setupBackgroundSync();
   unawaited(BackupScheduler.start(doBackgroundSync));
@@ -331,6 +332,32 @@ class const App({super.key}) extends StatefulWidget {
     } else {
       log.warning('openFile: Unsupported file type: $extension');
     }
+  }
+
+  /// Tells the user that Claude added the notes at [paths].
+  static void showCreatedNotes(List<String> paths) {
+    final context = _router.routerDelegate.navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        behavior: .floating,
+        // A message with an action would stay until it is dismissed
+        persist: false,
+        duration: const Duration(seconds: 6),
+        content: Text(
+          paths.length == 1
+              ? t.mcp.noteCreated(name: p.basename(paths.single))
+              : t.mcp.notesCreated(n: paths.length),
+        ),
+        action: paths.length == 1
+            ? SnackBarAction(
+                label: t.mcp.openNote,
+                onPressed: () =>
+                    _router.push(RoutePaths.editFilePath(paths.single)),
+              )
+            : null,
+      ),
+    );
   }
 
   @override
