@@ -48,6 +48,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$editor$en editor = Translations$editor$en.internal(_root);
 	late final Translations$wordImport$en wordImport = Translations$wordImport$en.internal(_root);
 	late final Translations$mcp$en mcp = Translations$mcp$en.internal(_root);
+	late final Translations$bulkImport$en bulkImport = Translations$bulkImport$en.internal(_root);
+	late final Translations$mergeNotes$en mergeNotes = Translations$mergeNotes$en.internal(_root);
 }
 
 // Path: common
@@ -532,6 +534,134 @@ class Translations$mcp$en {
 	String get statusRejected => 'Not allowed';
 }
 
+// Path: bulkImport
+class Translations$bulkImport$en {
+	Translations$bulkImport$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Add several files'
+	String get title => 'Add several files';
+
+	/// en: 'Notes will be added to: $folder'
+	String targetFolder({required Object folder}) => 'Notes will be added to: ${folder}';
+
+	/// en: 'Looking for files'
+	String get loading => 'Looking for files';
+
+	/// en: 'The files couldn't be opened.'
+	String get pickFailed => 'The files couldn\'t be opened.';
+
+	/// en: 'There are no files here that can be added.'
+	String get nothingFound => 'There are no files here that can be added.';
+
+	/// en: 'There are too many files. Only the first $n are listed.'
+	String truncated({required Object n}) => 'There are too many files. Only the first ${n} are listed.';
+
+	/// en: 'Keep subfolders'
+	String get keepSubfolders => 'Keep subfolders';
+
+	/// en: 'PDF and Word files'
+	String get mode => 'PDF and Word files';
+
+	/// en: 'Separate notes'
+	String get separate => 'Separate notes';
+
+	/// en: 'Suggested groups'
+	String get groups => 'Suggested groups';
+
+	/// en: 'All in one note'
+	String get single => 'All in one note';
+
+	/// en: 'Note name'
+	String get noteName => 'Note name';
+
+	/// en: 'Other files, as separate notes'
+	String get otherFiles => 'Other files, as separate notes';
+
+	/// en: 'File options'
+	String get fileOptions => 'File options';
+
+	/// en: 'Drag to change the order'
+	String get reorder => 'Drag to change the order';
+
+	/// en: 'Move to "$name"'
+	String moveTo({required Object name}) => 'Move to "${name}"';
+
+	/// en: 'Move to a new group'
+	String get newGroup => 'Move to a new group';
+
+	/// en: 'Make it a separate note'
+	String get takeOut => 'Make it a separate note';
+
+	/// en: 'Can't be added'
+	String get notSupported => 'Can\'t be added';
+
+	/// en: 'This type of file isn't supported.'
+	String get unsupportedType => 'This type of file isn\'t supported.';
+
+	/// en: 'The file name isn't safe.'
+	String get unsafeName => 'The file name isn\'t safe.';
+
+	/// en: 'Create notes: $n'
+	String add({required Object n}) => 'Create notes: ${n}';
+
+	/// en: 'File $current of $total'
+	String adding({required Object current, required Object total}) => 'File ${current} of ${total}';
+
+	/// en: 'Cancelling'
+	String get cancelling => 'Cancelling';
+
+	/// en: 'Finished'
+	String get finished => 'Finished';
+
+	/// en: 'Cancelled. The notes that were finished are kept.'
+	String get cancelled => 'Cancelled. The notes that were finished are kept.';
+
+	/// en: 'Notes added: $n'
+	String added({required Object n}) => 'Notes added: ${n}';
+
+	/// en: 'Files that failed: $n'
+	String failed({required Object n}) => 'Files that failed: ${n}';
+
+	/// en: 'Files skipped: $n'
+	String skipped({required Object n}) => 'Files skipped: ${n}';
+
+	/// en: 'Not selected'
+	String get notSelected => 'Not selected';
+
+	late final Translations$bulkImport$errors$en errors = Translations$bulkImport$errors$en.internal(_root);
+}
+
+// Path: mergeNotes
+class Translations$mergeNotes$en {
+	Translations$mergeNotes$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Merge'
+	String get merge => 'Merge';
+
+	/// en: 'Merge into a new note'
+	String get mergeIntoNew => 'Merge into a new note';
+
+	/// en: 'The selected notes won't change. The new note uses the paper style of the first note.'
+	String get hint => 'The selected notes won\'t change. The new note uses the paper style of the first note.';
+
+	/// en: 'Merging notes'
+	String get merging => 'Merging notes';
+
+	/// en: 'Created "$name"'
+	String merged({required Object name}) => 'Created "${name}"';
+
+	/// en: 'No note was created, because these notes can't be merged:'
+	String get refused => 'No note was created, because these notes can\'t be merged:';
+}
+
 // Path: home.tabs
 class Translations$home$tabs$en {
 	Translations$home$tabs$en.internal(this._root);
@@ -680,6 +810,12 @@ class Translations$home$library$en {
 
 	/// en: 'Import Saber note'
 	String get importSaber => 'Import Saber note';
+
+	/// en: 'Several files'
+	String get importFiles => 'Several files';
+
+	/// en: 'Folder'
+	String get importFolder => 'Folder';
 
 	/// en: 'Double-tap "+" to create a note right away'
 	String get doubleTapHint => 'Double-tap "+" to create a note right away';
@@ -1890,6 +2026,39 @@ class Translations$editor$tabs$en {
 
 	/// en: 'This note was moved or deleted, so its tab was closed.'
 	String get noteRemoved => 'This note was moved or deleted, so its tab was closed.';
+}
+
+// Path: bulkImport.errors
+class Translations$bulkImport$errors$en {
+	Translations$bulkImport$errors$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'The file couldn't be read or saved.'
+	String get unreadable => 'The file couldn\'t be read or saved.';
+
+	/// en: 'The file is damaged.'
+	String get corrupt => 'The file is damaged.';
+
+	/// en: 'The file is password protected. Remove the password, then try again.'
+	String get encrypted => 'The file is password protected. Remove the password, then try again.';
+
+	/// en: 'The file has no pages.'
+	String get empty => 'The file has no pages.';
+
+	/// en: 'The images or PDFs of this note are missing. Export it as an .sba file instead.'
+	String get missingAssets => 'The images or PDFs of this note are missing. Export it as an .sba file instead.';
+
+	/// en: 'This note was made by a newer version of the app.'
+	String get tooNew => 'This note was made by a newer version of the app.';
+
+	/// en: 'There isn't enough free storage space.'
+	String get noSpace => 'There isn\'t enough free storage space.';
+
+	/// en: 'Something went wrong.'
+	String get failed => 'Something went wrong.';
 }
 
 // Path: sentry.consent.description

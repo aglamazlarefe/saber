@@ -22,6 +22,7 @@ import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/editor/editor.dart';
+import 'package:saber/pages/import/merge_notes_dialog.dart';
 
 enum _NoteAction { rename, move, exportPdf, exportSba, favourite, delete }
 
@@ -528,6 +529,14 @@ class _NotesViewState extends State<NotesView> {
         collapsed: selected.length != 1,
         child: RenameNoteButton(
           existingPath: selected.first,
+          unselectNotes: unselectNotes,
+        ),
+      ),
+      Collapsible(
+        axis: .vertical,
+        collapsed: selected.length < 2,
+        child: MergeNotesButton(
+          notePaths: selected,
           unselectNotes: unselectNotes,
         ),
       ),

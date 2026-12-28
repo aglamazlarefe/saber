@@ -43,6 +43,8 @@ home:
     importPdf: 'PDF içe aktar'
     importWord: 'Word belgesi içe aktar'
     importSaber: 'Saber notu içe aktar'
+    importFiles: 'Birden fazla dosya'
+    importFolder: 'Klasör'
     doubleTapHint: 'Hemen not oluşturmak için "+" işaretine çift dokunun'
   welcome: Saber'a hoş geldiniz
   invalidFormat: Seçtiğiniz dosya desteklenmiyor. Lütfen bir .sbn, .sbn2, .sba veya .pdf dosyası seçin.
@@ -522,3 +524,50 @@ mcp:
   statusUndone: Geri alındı
   statusMissing: Not yok
   statusRejected: İzin yok
+bulkImport:
+  title: Toplu dosya ekle
+  targetFolder: 'Notların ekleneceği yer: $folder'
+  loading: Dosyalar aranıyor
+  pickFailed: Dosyalar açılamadı.
+  nothingFound: Burada eklenebilecek dosya yok.
+  truncated: Çok fazla dosya var. Yalnızca ilk $n dosya listelendi.
+  keepSubfolders: Alt klasörleri koru
+  mode: PDF ve Word dosyaları
+  separate: Ayrı notlar
+  groups: Önerilen gruplar
+  single: Hepsi tek notta
+  noteName: Not adı
+  otherFiles: Diğer dosyalar (ayrı notlar olarak)
+  fileOptions: Dosya seçenekleri
+  reorder: Sırayı değiştirmek için sürükleyin
+  moveTo: '"$name" grubuna taşı'
+  newGroup: Yeni gruba taşı
+  takeOut: Ayrı not yap
+  notSupported: Eklenemeyenler
+  unsupportedType: Bu dosya türü desteklenmiyor.
+  unsafeName: Dosya adı güvenli değil.
+  add: 'Not oluştur: $n'
+  adding: 'Dosya $current / $total'
+  cancelling: İptal ediliyor
+  finished: Tamamlandı
+  cancelled: İptal edildi. Tamamlanan notlar duruyor.
+  added: 'Eklenen not: $n'
+  failed: 'Eklenemeyen dosya: $n'
+  skipped: 'Atlanan dosya: $n'
+  notSelected: Seçilmedi
+  errors:
+    unreadable: Dosya okunamadı veya kaydedilemedi.
+    corrupt: Dosya bozuk.
+    encrypted: Dosya parola korumalı. Parolayı kaldırıp tekrar deneyin.
+    empty: Dosyada sayfa yok.
+    missingAssets: Bu notun görselleri veya PDF'leri eksik. Bunun yerine notu .sba dosyası olarak dışa aktarın.
+    tooNew: Bu not uygulamanın daha yeni bir sürümüyle oluşturulmuş.
+    noSpace: Yeterli boş depolama alanı yok.
+    failed: Bir sorun oluştu.
+mergeNotes:
+  merge: Birleştir
+  mergeIntoNew: Yeni bir notta birleştir
+  hint: Seçilen notlar değişmez. Yeni not, ilk notun kağıt stilini kullanır.
+  merging: Notlar birleştiriliyor
+  merged: '"$name" oluşturuldu'
+  refused: 'Şu notlar birleştirilemediği için not oluşturulmadı:'

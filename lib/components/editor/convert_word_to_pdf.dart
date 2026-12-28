@@ -153,18 +153,20 @@ Future<void> _delete(FileSystemEntity? entity) async {
   }
 }
 
+String wordConversionErrorText(WordConversionError error) => switch (error) {
+  .unsupported => t.wordImport.unsupported,
+  .busy => t.wordImport.busy,
+  .timeout => t.wordImport.timeout,
+  .crashed => t.wordImport.crashed,
+  .encrypted => t.wordImport.encrypted,
+  .corrupt => t.wordImport.corrupt,
+  .noSpace => t.wordImport.noSpace,
+  .cancelled || .failed => t.wordImport.failed,
+};
+
 void _showError(NavigatorState navigator, WordConversionError error) {
   if (!navigator.mounted) return;
-  final message = switch (error) {
-    .unsupported => t.wordImport.unsupported,
-    .busy => t.wordImport.busy,
-    .timeout => t.wordImport.timeout,
-    .crashed => t.wordImport.crashed,
-    .encrypted => t.wordImport.encrypted,
-    .corrupt => t.wordImport.corrupt,
-    .noSpace => t.wordImport.noSpace,
-    .cancelled || .failed => t.wordImport.failed,
-  };
+  final message = wordConversionErrorText(error);
   unawaited(
     showDialog<void>(
       context: navigator.context,

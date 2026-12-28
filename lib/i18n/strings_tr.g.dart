@@ -46,6 +46,8 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$editor$tr editor = _Translations$editor$tr._(_root);
 	@override late final _Translations$wordImport$tr wordImport = _Translations$wordImport$tr._(_root);
 	@override late final _Translations$mcp$tr mcp = _Translations$mcp$tr._(_root);
+	@override late final _Translations$bulkImport$tr bulkImport = _Translations$bulkImport$tr._(_root);
+	@override late final _Translations$mergeNotes$tr mergeNotes = _Translations$mergeNotes$tr._(_root);
 }
 
 // Path: common
@@ -321,6 +323,61 @@ class _Translations$mcp$tr extends Translations$mcp$en {
 	@override String get statusRejected => 'İzin yok';
 }
 
+// Path: bulkImport
+class _Translations$bulkImport$tr extends Translations$bulkImport$en {
+	_Translations$bulkImport$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Toplu dosya ekle';
+	@override String targetFolder({required Object folder}) => 'Notların ekleneceği yer: ${folder}';
+	@override String get loading => 'Dosyalar aranıyor';
+	@override String get pickFailed => 'Dosyalar açılamadı.';
+	@override String get nothingFound => 'Burada eklenebilecek dosya yok.';
+	@override String truncated({required Object n}) => 'Çok fazla dosya var. Yalnızca ilk ${n} dosya listelendi.';
+	@override String get keepSubfolders => 'Alt klasörleri koru';
+	@override String get mode => 'PDF ve Word dosyaları';
+	@override String get separate => 'Ayrı notlar';
+	@override String get groups => 'Önerilen gruplar';
+	@override String get single => 'Hepsi tek notta';
+	@override String get noteName => 'Not adı';
+	@override String get otherFiles => 'Diğer dosyalar (ayrı notlar olarak)';
+	@override String get fileOptions => 'Dosya seçenekleri';
+	@override String get reorder => 'Sırayı değiştirmek için sürükleyin';
+	@override String moveTo({required Object name}) => '"${name}" grubuna taşı';
+	@override String get newGroup => 'Yeni gruba taşı';
+	@override String get takeOut => 'Ayrı not yap';
+	@override String get notSupported => 'Eklenemeyenler';
+	@override String get unsupportedType => 'Bu dosya türü desteklenmiyor.';
+	@override String get unsafeName => 'Dosya adı güvenli değil.';
+	@override String add({required Object n}) => 'Not oluştur: ${n}';
+	@override String adding({required Object current, required Object total}) => 'Dosya ${current} / ${total}';
+	@override String get cancelling => 'İptal ediliyor';
+	@override String get finished => 'Tamamlandı';
+	@override String get cancelled => 'İptal edildi. Tamamlanan notlar duruyor.';
+	@override String added({required Object n}) => 'Eklenen not: ${n}';
+	@override String failed({required Object n}) => 'Eklenemeyen dosya: ${n}';
+	@override String skipped({required Object n}) => 'Atlanan dosya: ${n}';
+	@override String get notSelected => 'Seçilmedi';
+	@override late final _Translations$bulkImport$errors$tr errors = _Translations$bulkImport$errors$tr._(_root);
+}
+
+// Path: mergeNotes
+class _Translations$mergeNotes$tr extends Translations$mergeNotes$en {
+	_Translations$mergeNotes$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get merge => 'Birleştir';
+	@override String get mergeIntoNew => 'Yeni bir notta birleştir';
+	@override String get hint => 'Seçilen notlar değişmez. Yeni not, ilk notun kağıt stilini kullanır.';
+	@override String get merging => 'Notlar birleştiriliyor';
+	@override String merged({required Object name}) => '"${name}" oluşturuldu';
+	@override String get refused => 'Şu notlar birleştirilemediği için not oluşturulmadı:';
+}
+
 // Path: home.tabs
 class _Translations$home$tabs$tr extends Translations$home$tabs$en {
 	_Translations$home$tabs$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -399,6 +456,8 @@ class _Translations$home$library$tr extends Translations$home$library$en {
 	@override String get importPdf => 'PDF içe aktar';
 	@override String get importWord => 'Word belgesi içe aktar';
 	@override String get importSaber => 'Saber notu içe aktar';
+	@override String get importFiles => 'Birden fazla dosya';
+	@override String get importFolder => 'Klasör';
 	@override String get doubleTapHint => 'Hemen not oluşturmak için "+" işaretine çift dokunun';
 }
 
@@ -1081,6 +1140,23 @@ class _Translations$editor$tabs$tr extends Translations$editor$tabs$en {
 	@override String get saveFailed => 'Bu not kaydedilemedi, bu yüzden açık kalıyor. Depolamayı kontrol edip tekrar deneyin.';
 	@override String get noteNotFound => 'Bu not artık yok, bu yüzden sekmesi kapatıldı.';
 	@override String get noteRemoved => 'Bu not taşındı veya silindi, bu yüzden sekmesi kapatıldı.';
+}
+
+// Path: bulkImport.errors
+class _Translations$bulkImport$errors$tr extends Translations$bulkImport$errors$en {
+	_Translations$bulkImport$errors$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get unreadable => 'Dosya okunamadı veya kaydedilemedi.';
+	@override String get corrupt => 'Dosya bozuk.';
+	@override String get encrypted => 'Dosya parola korumalı. Parolayı kaldırıp tekrar deneyin.';
+	@override String get empty => 'Dosyada sayfa yok.';
+	@override String get missingAssets => 'Bu notun görselleri veya PDF\'leri eksik. Bunun yerine notu .sba dosyası olarak dışa aktarın.';
+	@override String get tooNew => 'Bu not uygulamanın daha yeni bir sürümüyle oluşturulmuş.';
+	@override String get noSpace => 'Yeterli boş depolama alanı yok.';
+	@override String get failed => 'Bir sorun oluştu.';
 }
 
 // Path: sentry.consent.description

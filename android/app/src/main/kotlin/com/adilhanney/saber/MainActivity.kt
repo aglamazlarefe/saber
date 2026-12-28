@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
+import com.adilhanney.saber.folder.FolderImportChannel
 import com.adilhanney.saber.word.WordConverterChannel
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -18,6 +19,7 @@ class MainActivity: FlutterActivity() {
     private val doubleTapFilter = DuplicateKeyFilter()
     private var wordConverterChannel: WordConverterChannel? = null
     private var mcpServiceChannel: McpServiceChannel? = null
+    private var folderImportChannel: FolderImportChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -42,6 +44,10 @@ class MainActivity: FlutterActivity() {
             applicationContext,
             flutterEngine.dartExecutor.binaryMessenger
         )
+        folderImportChannel = FolderImportChannel(
+            applicationContext,
+            flutterEngine.dartExecutor.binaryMessenger
+        )
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -49,6 +55,8 @@ class MainActivity: FlutterActivity() {
         wordConverterChannel = null
         mcpServiceChannel?.dispose()
         mcpServiceChannel = null
+        folderImportChannel?.dispose()
+        folderImportChannel = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
