@@ -449,9 +449,11 @@ class Stows {
     volatile: !_isOnMainIsolate,
   );
 
+  /// Off by default, since it looks for versions of the official Saber app,
+  /// which can't be installed over this one.
   final shouldCheckForUpdates = PlainStow(
     'shouldCheckForUpdates',
-    FlavorConfig.shouldCheckForUpdatesByDefault && !Platform.isLinux,
+    false,
     volatile: !_isOnMainIsolate,
   );
   final shouldAlwaysAlertForUpdates = PlainStow(

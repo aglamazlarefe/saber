@@ -83,8 +83,8 @@ class Translations$home$en {
 	late final Translations$home$create$en create = Translations$home$create$en.internal(_root);
 	late final Translations$home$library$en library = Translations$home$library$en.internal(_root);
 
-	/// en: 'Welcome to Saber'
-	String get welcome => 'Welcome to Saber';
+	/// en: 'Welcome'
+	String get welcome => 'Welcome';
 
 	/// en: 'The file you selected is not supported. Please select an sbn, sbn2, sba, or pdf file.'
 	String get invalidFormat => 'The file you selected is not supported. Please select an sbn, sbn2, sba, or pdf file.';
@@ -155,8 +155,8 @@ class Translations$settings$en {
 	/// en: 'Resync everything'
 	String get resyncEverything => 'Resync everything';
 
-	/// en: 'Open Saber folder'
-	String get openDataDir => 'Open Saber folder';
+	/// en: 'Open notes folder'
+	String get openDataDir => 'Open notes folder';
 
 	late final Translations$settings$customDataDir$en customDataDir = Translations$settings$customDataDir$en.internal(_root);
 
@@ -266,6 +266,9 @@ class Translations$appInfo$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: 'This app is a modified version (2026) of Saber by Adil Hanney (github.com/saber-notes/saber), under the GNU GPL v3. It is not the official Saber app.'
+	String get basedOnSaber => 'This app is a modified version (2026) of Saber by Adil Hanney (github.com/saber-notes/saber), under the GNU GPL v3. It is not the official Saber app.';
 
 	/// en: 'Saber Copyright © 2022-$buildYear Adil Hanney This program comes with absolutely no warranty. This is free software, and you are welcome to redistribute it under certain conditions.'
 	String licenseNotice({required Object buildYear}) => 'Saber  Copyright © 2022-${buildYear}  Adil Hanney\nThis program comes with absolutely no warranty. This is free software, and you are welcome to redistribute it under certain conditions.';
@@ -481,8 +484,8 @@ class Translations$mcp$en {
 	/// en: 'Text Claude reads is sent to Anthropic when you use it. The app itself sends nothing anywhere.'
 	String get privacy => 'Text Claude reads is sent to Anthropic when you use it. The app itself sends nothing anywhere.';
 
-	/// en: 'While the connection is on, a notification keeps the app running, even with Termux in front. Battery settings (on Huawei, the app launch and battery optimisation options) can still stop it. Allow Saber there.'
-	String get battery => 'While the connection is on, a notification keeps the app running, even with Termux in front. Battery settings (on Huawei, the app launch and battery optimisation options) can still stop it. Allow Saber there.';
+	/// en: 'While the connection is on, a notification keeps the app running, even with Termux in front. Battery settings (on Huawei, the app launch and battery optimisation options) can still stop it. Allow this app there.'
+	String get battery => 'While the connection is on, a notification keeps the app running, even with Termux in front. Battery settings (on Huawei, the app launch and battery optimisation options) can still stop it. Allow this app there.';
 
 	/// en: 'Notifications are off, so Android may stop the connection in the background.'
 	String get notificationsOff => 'Notifications are off, so Android may stop the connection in the background.';
@@ -1212,8 +1215,8 @@ class Translations$settings$prefLabels$en {
 	/// en: 'Auto straighten lines'
 	String get autoStraightenLines => 'Auto straighten lines';
 
-	/// en: 'Custom Saber folder'
-	String get customDataDir => 'Custom Saber folder';
+	/// en: 'Custom notes folder'
+	String get customDataDir => 'Custom notes folder';
 
 	/// en: 'Error reporting'
 	String get sentry => 'Error reporting';
@@ -1230,8 +1233,8 @@ class Translations$settings$prefDescriptions$en {
 	/// en: 'Increases legibility for users with low vision'
 	String get hyperlegibleFont => 'Increases legibility for users with low vision';
 
-	/// en: '(Not recommended) Allow Saber to connect to servers with self-signed/untrusted certificates'
-	String get allowInsecureConnections => '(Not recommended) Allow Saber to connect to servers with self-signed/untrusted certificates';
+	/// en: '(Not recommended) Allow the app to connect to servers with self-signed/untrusted certificates'
+	String get allowInsecureConnections => '(Not recommended) Allow the app to connect to servers with self-signed/untrusted certificates';
 
 	/// en: 'For e-ink displays'
 	String get preferGreyscale => 'For e-ink displays';
@@ -1525,8 +1528,8 @@ class Translations$profile$faq$1$en {
 	/// en: 'How do I change my Nextcloud password?'
 	String get q => 'How do I change my Nextcloud password?';
 
-	/// en: 'Go to your server website and log in. Then go to Settings > Security > Change password. You'll need to log out and log back in to Saber after changing your password.'
-	String get a => 'Go to your server website and log in. Then go to Settings > Security > Change password. You\'ll need to log out and log back in to Saber after changing your password.';
+	/// en: 'Go to your server website and log in. Then go to Settings > Security > Change password. You'll need to log out and log back in to the app after changing your password.'
+	String get a => 'Go to your server website and log in. Then go to Settings > Security > Change password. You\'ll need to log out and log back in to the app after changing your password.';
 }
 
 // Path: profile.faq.2
@@ -1540,8 +1543,8 @@ class Translations$profile$faq$2$en {
 	/// en: 'How do I change my encryption password?'
 	String get q => 'How do I change my encryption password?';
 
-	/// en: '0. Make sure syncing is complete (see the sync progress on the home screen). 1. Log out of Saber. 2. Go to your server website and delete your 'Saber' folder. This will delete all your notes from the server. 3. Log back in to Saber. You can choose a new encryption password when logging in. 4. Don't forget to log out and log back in to Saber on your other devices too.'
-	String get a => '0. Make sure syncing is complete (see the sync progress on the home screen).\n1. Log out of Saber.\n2. Go to your server website and delete your \'Saber\' folder. This will delete all your notes from the server.\n3. Log back in to Saber. You can choose a new encryption password when logging in.\n4. Don\'t forget to log out and log back in to Saber on your other devices too.';
+	/// en: '0. Make sure syncing is complete (see the sync progress on the home screen). 1. Log out of the app. 2. Go to your server website and delete your 'Saber' folder. This will delete all your notes from the server. 3. Log back in to the app. You can choose a new encryption password when logging in. 4. Don't forget to log out and log back in on your other devices too.'
+	String get a => '0. Make sure syncing is complete (see the sync progress on the home screen).\n1. Log out of the app.\n2. Go to your server website and delete your \'Saber\' folder. This will delete all your notes from the server.\n3. Log back in to the app. You can choose a new encryption password when logging in.\n4. Don\'t forget to log out and log back in on your other devices too.';
 }
 
 // Path: profile.faq.3
@@ -1912,8 +1915,8 @@ class Translations$editor$versionTooNew$en {
 
 	// Translations
 
-	/// en: 'This note was edited using a newer version of Saber'
-	String get title => 'This note was edited using a newer version of Saber';
+	/// en: 'This note was edited using a newer version of the app'
+	String get title => 'This note was edited using a newer version of the app';
 
 	/// en: 'Editing this note may result in some information being lost. Do you want to ignore this and edit it anyway?'
 	String get subtitle => 'Editing this note may result in some information being lost. Do you want to ignore this and edit it anyway?';
@@ -2276,8 +2279,8 @@ class Translations$login$encLoginStep$encFaq$1$en {
 	/// en: 'I haven't set an encryption password yet. Where do I get it?'
 	String get q => 'I haven\'t set an encryption password yet. Where do I get it?';
 
-	/// en: 'Choose a new encryption password and enter it above. Saber will generate your encryption keys from this password automatically.'
-	String get a => 'Choose a new encryption password and enter it above.\nSaber will generate your encryption keys from this password automatically.';
+	/// en: 'Choose a new encryption password and enter it above. The app will generate your encryption keys from this password automatically.'
+	String get a => 'Choose a new encryption password and enter it above.\nThe app will generate your encryption keys from this password automatically.';
 }
 
 // Path: login.encLoginStep.encFaq.2

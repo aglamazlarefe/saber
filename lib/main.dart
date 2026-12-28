@@ -16,6 +16,7 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:saber/components/canvas/pencil_shader.dart';
 import 'package:saber/components/editor/convert_word_to_pdf.dart';
 import 'package:saber/components/theming/dynamic_material_app.dart';
+import 'package:saber/data/constants.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/flavor_config.dart';
@@ -358,7 +359,7 @@ class _AppState extends State<App> {
 
   @override
   Widget build(BuildContext context) {
-    return DynamicMaterialApp(title: 'Saber', router: App._router);
+    return DynamicMaterialApp(title: kAppName, router: App._router);
   }
 
   @override

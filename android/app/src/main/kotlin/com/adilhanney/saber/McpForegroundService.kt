@@ -74,7 +74,7 @@ class McpForegroundService : Service() {
         }
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(applicationInfo.icon)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.mcp_notification_title))
             .setContentText(getString(R.string.mcp_notification_text))
             .setContentIntent(openIntent)
