@@ -183,7 +183,7 @@ class _HomeSideMenuState extends State<HomeSideMenu> {
               ),
               tile(
                 icon: Icons.drive_file_move_outlined,
-                label: t.mcp.proposals,
+                label: t.mcp.proposalsTitle,
                 count: McpService.pendingProposals.value,
                 onTap: () => openPage(const ProposalsPage()),
               ),
