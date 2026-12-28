@@ -27,6 +27,10 @@ class EditorHistory {
   /// This is used to determine whether an autosave is needed.
   Historic? _lastSaved;
 
+  /// The number of changes that can't be undone, e.g. of the line height,
+  /// and how many of them were saved.
+  var _unrecordedChanges = 0, _savedUnrecordedChanges = 0;
+
   /// True if redo is possible.
   /// We don't directly clear [_future] because we sometimes need to
   /// reject strokes (i.e. accidental strokes when zooming).
@@ -97,18 +101,23 @@ class EditorHistory {
 
   Historic? get lastChange => _past.lastOrNull;
 
-  /// Marks [change] as the last change that was saved to disk.
+  /// Marks the note as unsaved because of a change that can't be undone.
+  void markUnrecordedChange() => _unrecordedChanges++;
+
+  /// Identifies the current state, to be passed to [markAsSaved] later.
+  (Historic?, int) get currentState => (lastChange, _unrecordedChanges);
+
+  /// Marks [state] as the one that was saved to disk.
   /// Unlike [markLastChangeAsSaved], later changes stay unsaved.
-  void markAsSaved(Historic? change) {
-    _lastSaved = change;
+  void markAsSaved((Historic?, int) state) {
+    _lastSaved = state.$1;
+    _savedUnrecordedChanges = state.$2;
   }
 
   /// Marks the last change as saved to disk.
   /// This does not modify the history stacks, but allows us to know
   /// whether the current state is saved or not.
-  void markLastChangeAsSaved() {
-    _lastSaved = _past.lastOrNull;
-  }
+  void markLastChangeAsSaved() => markAsSaved(currentState);
 
   /// Whether the current state is saved to disk.
   ///
@@ -116,7 +125,8 @@ class EditorHistory {
   /// not whether _past is empty. This is because _past items can be discarded
   /// if the history exceeds [maxHistoryLength].
   bool get isCurrentStateSaved {
-    return _past.lastOrNull == _lastSaved;
+    return _past.lastOrNull == _lastSaved &&
+        _unrecordedChanges == _savedUnrecordedChanges;
   }
 
   /// Removes the last history item due to a rejected stroke.

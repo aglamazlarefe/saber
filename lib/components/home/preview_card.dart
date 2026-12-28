@@ -61,10 +61,13 @@ class _PreviewCardState extends State<PreviewCard> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _loadImage();
+  }
 
-    final imageFile = FileManager.getFile(
-      '${widget.filePath}${Editor.extension}.p',
-    );
+  String get _coverPath => '${widget.filePath}${Editor.extension}.p';
+
+  void _loadImage() {
+    final imageFile = FileManager.getFile(_coverPath);
     if (isThisATest) {
       // Avoid FileImages in tests
       thumbnail.image = imageFile.existsSync()
@@ -77,29 +80,24 @@ class _PreviewCardState extends State<PreviewCard> {
 
   StreamSubscription? fileWriteSubscription;
   void fileWriteListener(FileOperation event) {
-    if (event.filePath != widget.filePath) return;
-    if (event.type == .delete) {
-      thumbnail.image = null;
-    } else if (event.type == .write) {
-      thumbnail.image?.evict();
-      thumbnail.markAsChanged();
-    } else {
-      throw Exception('Unknown file operation type: ${event.type}');
+    if (event.filePath == _coverPath) {
+      // The cover may be written long after the note
+      if (thumbnail.image case final image?) ThumbnailImage.evict(image);
+      _loadImage();
+    } else if (event.filePath == widget.filePath) {
+      switch (event.type) {
+        case .delete:
+          thumbnail.image = null;
+        case .write:
+          // The cover itself hasn't changed
+          thumbnail.markAsChanged();
+      }
     }
   }
 
   void _toggleCardSelection() {
     expanded.value = !expanded.value;
     widget.toggleSelection(widget.filePath, expanded.value);
-  }
-
-  Timer? _refreshThumbnailTimer;
-  void _refreshThumbnailAfterDelay() {
-    _refreshThumbnailTimer?.cancel();
-    _refreshThumbnailTimer = Timer(const Duration(milliseconds: 500), () {
-      thumbnail.image?.evict();
-      thumbnail.markAsChanged();
-    });
   }
 
   @override
@@ -219,7 +217,6 @@ class _PreviewCardState extends State<PreviewCard> {
           routeSettings: RouteSettings(
             name: RoutePaths.editFilePath(widget.filePath),
           ),
-          onClosed: (_) => _refreshThumbnailAfterDelay(),
         );
       },
     );
@@ -227,7 +224,6 @@ class _PreviewCardState extends State<PreviewCard> {
 
   @override
   void dispose() {
-    _refreshThumbnailTimer?.cancel();
     fileWriteSubscription?.cancel();
     super.dispose();
   }

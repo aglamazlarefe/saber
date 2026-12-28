@@ -151,20 +151,30 @@ class const FolderCover({
   }
 }
 
+/// Reads its files once. A new one is made when a cover changes, see
+/// [FolderCover.previewRevision].
 class const _MiniThumbnail({super.key, required final String notePath})
-    extends StatelessWidget {
+    extends StatefulWidget {
   @override
-  Widget build(BuildContext context) {
-    final brightness = Theme.brightnessOf(context);
+  State<_MiniThumbnail> createState() => _MiniThumbnailState();
+}
+
+class _MiniThumbnailState extends State<_MiniThumbnail> {
+  ImageProvider? image;
+  var hasBackgroundImage = false;
+  FirstPageImages? pageImages;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final notePath = widget.notePath;
     final sbn = FileManager.getFile('$notePath${Editor.extension}');
     final preview = FileManager.getFile('$notePath${Editor.extension}.p');
-    final invert = isPageInverted(
-      brightness,
-      hasBackgroundImage:
-          brightness == .dark && firstPageHasBackgroundImage(sbn),
-    );
+    if (Theme.brightnessOf(context) == .dark) {
+      hasBackgroundImage = firstPageHasBackgroundImage(sbn);
+      pageImages = readFirstPageImages(sbn);
+    }
 
-    final ImageProvider? image;
     if (!preview.existsSync()) {
       image = null;
     } else if (isThisATest) {
@@ -172,7 +182,15 @@ class const _MiniThumbnail({super.key, required final String notePath})
     } else {
       image = FileImage(preview);
     }
+  }
 
+  @override
+  Widget build(BuildContext context) {
+    final image = this.image;
+    final invert = isPageInverted(
+      Theme.brightnessOf(context),
+      hasBackgroundImage: hasBackgroundImage,
+    );
     return ClipRRect(
       borderRadius: const .all(.circular(4)),
       child: ColoredBox(
@@ -183,7 +201,7 @@ class const _MiniThumbnail({super.key, required final String notePath})
                 child: ThumbnailImage(
                   image: image,
                   invert: invert,
-                  pageImages: invert ? readFirstPageImages(sbn) : null,
+                  pageImages: pageImages,
                   fit: .fitWidth,
                 ),
               ),

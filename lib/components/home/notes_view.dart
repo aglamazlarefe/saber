@@ -165,6 +165,8 @@ class _NotesViewState extends State<NotesView> {
   }
 
   DateTime? modifiedOf(String notePath) {
+    final indexed = NoteIndex.notes.value?[notePath];
+    if (indexed != null) return indexed;
     for (final extension in [Editor.extension, Editor.extensionOldJson]) {
       final file = FileManager.getFile('$notePath$extension');
       if (file.existsSync()) return file.lastModifiedSync();

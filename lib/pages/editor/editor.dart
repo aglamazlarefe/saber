@@ -40,6 +40,7 @@ import 'package:saber/data/editor/dark_mode_inversion.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
 import 'package:saber/data/editor/editor_history.dart';
+import 'package:saber/data/editor/note_cover.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/editor/page_bookmark.dart';
 import 'package:saber/data/editor/pdf_outlines.dart';
@@ -171,9 +172,26 @@ class EditorState extends State<Editor> {
 
   static Future<void> waitForFinalSaves() => Future.wait(_finalSaves.toList());
 
+  /// Covers are updated one after another, so an older one is never written
+  /// last. They may still be updated after their editor was closed.
+  static Future<void> _coverQueue = Future.value();
+
+  /// Completes when the covers of closed notes are written too.
+  static Future<void> waitForCovers() => _coverQueue;
+
   /// Saves started in one widget test can never finish in the next one.
   @visibleForTesting
-  static void forgetFinalSavesForTest() => _finalSaves.clear();
+  static void forgetFinalSavesForTest() {
+    _finalSaves.clear();
+    _coverQueue = Future.value();
+  }
+
+  /// [NoteCover.signature] of the note file and of its cover file.
+  /// The cover's is null if it is missing or may be outdated.
+  int? _savedSignature, _coverSignature;
+
+  /// Whether [coreInfo] was disposed along with this editor.
+  var _coreInfoDisposed = false;
 
   /// Whether the file has been written at least once, so it should exist.
   late bool _writtenOnce = !widget.isNew;
@@ -527,11 +545,11 @@ class EditorState extends State<Editor> {
       for (final page in coreInfo.pages) {
         page.backgroundImage?.onMoveImage = onMoveImage;
         page.backgroundImage?.onDeleteImage = onDeleteImage;
-        page.backgroundImage?.onMiscChange = autosaveAfterDelay;
+        page.backgroundImage?.onMiscChange = _saveUnrecordedChange;
         for (final image in page.images) {
           image.onMoveImage = onMoveImage;
           image.onDeleteImage = onDeleteImage;
-          image.onMiscChange = autosaveAfterDelay;
+          image.onMiscChange = _saveUnrecordedChange;
         }
       }
     }
@@ -547,6 +565,11 @@ class EditorState extends State<Editor> {
 
       _focusQuillIfUsed(pageIndex);
     }
+
+    _savedSignature = NoteCover.signature(coreInfo);
+    _coverSignature = NoteCover.isOutdated(coreInfo.filePath + Editor.extension)
+        ? null
+        : _savedSignature;
 
     if (coreInfo.filePath == Whiteboard.filePath &&
         stows.autoClearWhiteboardOnExit.value &&
@@ -566,9 +589,15 @@ class EditorState extends State<Editor> {
 
   late final AppLifecycleListener _lifecycleListener;
   void _saveInBackground() {
-    if (savingState.value != .waitingToSave || _isBusy) return;
-    // failures are logged, and the note stays marked as unsaved
-    unawaited(saveToFile().catchError((Object _) {}));
+    if (_isBusy) return;
+    if (savingState.value == .waitingToSave) {
+      // failures are logged, and the note stays marked as unsaved
+      unawaited(
+        saveToFile().catchError((Object _) {}).then((_) => _updateCover()),
+      );
+    } else {
+      unawaited(_updateCover());
+    }
   }
 
   Keybinding? _ctrlZ, _ctrlY, _ctrlShiftZ;
@@ -1401,6 +1430,13 @@ class EditorState extends State<Editor> {
     startTimer();
   }
 
+  /// Like [autosaveAfterDelay], for changes that aren't in the [history].
+  void _saveUnrecordedChange() {
+    if (coreInfo.readOnly) return;
+    history.markUnrecordedChange();
+    autosaveAfterDelay();
+  }
+
   void cancelAutosaveAndMarkSaved() {
     _delayedSaveTimer?.cancel();
     savingState.value = .saved;
@@ -1457,6 +1493,8 @@ class EditorState extends State<Editor> {
         }
         // checked again right before returning, with no await in between
         if (history.isCurrentStateSaved && _inFlightSave == null && !_isBusy) {
+          // started now so that it's soon ready, but not waited for
+          unawaited(_updateCover());
           return true;
         }
       }
@@ -1487,10 +1525,11 @@ class EditorState extends State<Editor> {
     await _renameFileNow();
 
     // text may be typed while the file is being written
-    final savedChange = history.lastChange;
+    final savedState = history.currentState;
     final filePath = coreInfo.filePath + Editor.extension;
     final Uint8List bson;
     final OrderedAssetCache assets;
+    final signature = NoteCover.signature(coreInfo);
     coreInfo.assetCache.allowRemovingAssets = false;
     try {
       (bson, assets) = coreInfo.saveToBinary(
@@ -1514,7 +1553,8 @@ class EditorState extends State<Editor> {
               ),
         FileManager.removeUnusedAssets(filePath, numAssets: assets.length),
       ]);
-      history.markAsSaved(savedChange);
+      history.markAsSaved(savedState);
+      _savedSignature = signature;
       _writtenOnce = true;
       if (history.isCurrentStateSaved) {
         savingState.value = .saved;
@@ -1528,26 +1568,48 @@ class EditorState extends State<Editor> {
       return;
     }
 
-    if (!mounted) return;
-    final page = coreInfo.pages.first;
-    final previewHeight = page.previewHeight(lineHeight: coreInfo.lineHeight);
-    final thumbnailSize = Size(720, 720 * previewHeight / page.size.width);
-    final thumbnail = await EditorExporter.screenshotPage(
-      coreInfo: coreInfo,
-      pageIndex: 0,
-      rasterizeAllStrokes: true,
-      targetSize: thumbnailSize,
-      cropHeight: previewHeight,
-      pixelRatio: 1,
-    );
-    final thumbnailPng = await thumbnail.toByteData(format: .png);
-    thumbnail.dispose();
-    await FileManager.writeFile(
-      // Note that this ends with .sbn2.p
-      '$filePath.p',
-      thumbnailPng!.buffer.asUint8List(),
-      awaitWrite: true,
-    );
+    // Later changes only reach the cover when the note is left
+    if (!NoteCover.fileOf(filePath).existsSync()) unawaited(_updateCover());
+  }
+
+  /// Renders the cover if the saved note looks different by now.
+  /// Never throws, and works without the widget until [coreInfo] is disposed.
+  Future<void> _updateCover() => _coverQueue = _coverQueue.then((_) async {
+    try {
+      await _updateCoverNow();
+    } catch (e, st) {
+      log.warning('Failed to update the cover: $e', e, st);
+    }
+  });
+
+  Future<void> _updateCoverNow() async {
+    if (_coreInfoDisposed || coreInfo.readOnly) return;
+
+    /// Null if the note was moved or deleted, or never written.
+    String? findNote() {
+      _syncPathFromTabs();
+      final path = coreInfo.filePath + Editor.extension;
+      return FileManager.getFile(path).existsSync() ? path : null;
+    }
+
+    var notePath = findNote();
+    if (notePath == null) return;
+
+    final coverFile = NoteCover.fileOf(notePath);
+    if (_savedSignature == _coverSignature && coverFile.existsSync()) {
+      // only other pages were saved, so it must not look outdated later
+      if (NoteCover.isOutdated(notePath)) {
+        await coverFile.setLastModified(DateTime.now());
+      }
+      return;
+    }
+
+    final signature = NoteCover.signature(coreInfo);
+    final cover = await NoteCover.render(coreInfo);
+    notePath = findNote();
+    if (notePath == null) return;
+    await FileManager.writeFile('$notePath.p', cover, awaitWrite: true);
+    _coverSignature = signature;
   }
 
   late final _filenameFormKey = GlobalKey<FormState>();
@@ -1628,7 +1690,7 @@ class EditorState extends State<Editor> {
             pageSize: coreInfo.pages[currentPageIndex].size,
             onMoveImage: onMoveImage,
             onDeleteImage: onDeleteImage,
-            onMiscChange: autosaveAfterDelay,
+            onMiscChange: _saveUnrecordedChange,
             onLoad: () => setState(() {}),
             assetCache: coreInfo.assetCache,
           ),
@@ -1643,7 +1705,7 @@ class EditorState extends State<Editor> {
             pageSize: coreInfo.pages[currentPageIndex].size,
             onMoveImage: onMoveImage,
             onDeleteImage: onDeleteImage,
-            onMiscChange: autosaveAfterDelay,
+            onMiscChange: _saveUnrecordedChange,
             onLoad: () => setState(() {}),
             assetCache: coreInfo.assetCache,
           ),
@@ -1762,7 +1824,7 @@ class EditorState extends State<Editor> {
       path,
       onMoveImage: onMoveImage,
       onDeleteImage: onDeleteImage,
-      onMiscChange: autosaveAfterDelay,
+      onMiscChange: _saveUnrecordedChange,
       onLoad: () => setState(() {}),
     );
     for (final (i, page) in newPages.indexed) {
@@ -2372,13 +2434,13 @@ class EditorState extends State<Editor> {
         if (coreInfo.readOnly) return;
         coreInfo.lineHeight = lineHeight;
         stows.lastLineHeight.value = lineHeight;
-        autosaveAfterDelay();
+        _saveUnrecordedChange();
       }),
       setLineThickness: (lineThickness) => setState(() {
         if (coreInfo.readOnly) return;
         coreInfo.lineThickness = lineThickness;
         stows.lastLineThickness.value = lineThickness;
-        autosaveAfterDelay();
+        _saveUnrecordedChange();
       }),
       removeBackgroundImage: () => setState(() {
         if (coreInfo.readOnly) return;
@@ -2388,7 +2450,7 @@ class EditorState extends State<Editor> {
         page.images.add(page.backgroundImage!);
         page.backgroundImage = null;
 
-        autosaveAfterDelay();
+        _saveUnrecordedChange();
       }),
       redrawImage: () => setState(() {}),
       clearPage: () {
@@ -2397,7 +2459,7 @@ class EditorState extends State<Editor> {
       clearAllPages: clearAllPages,
       redrawAndSave: () => setState(() {
         if (coreInfo.readOnly) return;
-        autosaveAfterDelay();
+        _saveUnrecordedChange();
       }),
       pickPhotos: _pickPhotos,
       importPdf: importPdf,
@@ -2460,7 +2522,7 @@ class EditorState extends State<Editor> {
         CanvasImage.activeListener
             .notifyListenersPlease(); // un-select active image
 
-        autosaveAfterDelay();
+        _saveUnrecordedChange();
         setState(() {});
       },
       currentTool: currentTool,
@@ -2475,7 +2537,7 @@ class EditorState extends State<Editor> {
       currentPageIndex: currentPageIndex,
       redrawAndSave: () => setState(() {
         if (coreInfo.readOnly) return;
-        autosaveAfterDelay();
+        _saveUnrecordedChange();
       }),
       insertPageAfter: insertPageAfter,
       duplicatePage: (int pageIndex) => setState(() {
@@ -2738,7 +2800,13 @@ class EditorState extends State<Editor> {
     } catch (e, st) {
       log.severe('Failed to save note when leaving the editor: $e', e, st);
     } finally {
-      coreInfo.dispose();
+      // the cover is not part of the final save, so the next note opens at once
+      unawaited(
+        _updateCover().whenComplete(() {
+          _coreInfoDisposed = true;
+          coreInfo.dispose();
+        }),
+      );
     }
   }
 }
