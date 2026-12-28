@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:saber/data/file_manager/note_index.dart';
 import 'package:saber/data/mcp/mcp_access.dart';
+import 'package:saber/data/mcp/mcp_note_creator.dart';
 import 'package:saber/data/mcp/mcp_note_text.dart';
 import 'package:saber/data/mcp/mcp_proposals.dart';
 import 'package:saber/data/mcp/mcp_protocol.dart';
@@ -16,6 +17,8 @@ class McpToolContext {
     required this.listFolders,
     required this.text,
     required this.proposals,
+    required this.canCreateNotes,
+    required this.creator,
   });
 
   /// Read on each call, so changes in the app apply at once.
@@ -28,10 +31,14 @@ class McpToolContext {
   final Future<List<String>> Function() listFolders;
   final McpNoteText text;
   final McpProposalStore proposals;
+
+  /// Whether the user lets Claude add notes. Read on each call.
+  final bool Function() canCreateNotes;
+  final McpNoteCreator creator;
 }
 
-/// The tools offered to Claude. Only the proposal tool writes, and it writes
-/// to the proposals file, never to notes.
+/// The tools offered to Claude. None of them changes an existing note:
+/// proposals are only stored, and create_note only adds notes.
 List<McpToolDef> buildMcpTools(McpToolContext context) => [
   McpToolDef(
     name: 'list_notes',
@@ -128,6 +135,55 @@ List<McpToolDef> buildMcpTools(McpToolContext context) => [
     ),
     readOnly: false,
     handler: (args) => _propose(context, args),
+  ),
+  McpToolDef(
+    name: 'create_note',
+    description:
+        'Create a NEW note with typed text, for example a summary or practice '
+        'questions. It can\'t change, replace or delete existing notes; if the '
+        'title is taken, a number is added to it. Ask the user if it is '
+        'unclear which folder to use. Write in the language of the user. '
+        'Limits: 200 KB of text, ${McpLimits.maxNotePages} pages (about 2000 '
+        'characters each) and ${McpLimits.maxNotesPerHour} notes per hour.',
+    inputSchema: _schema(
+      {
+        'title': {
+          'type': 'string',
+          'minLength': 1,
+          'maxLength': McpLimits.maxTitleChars,
+          'description':
+              'Name of the note, without any of < > : " / \\ | ? * and '
+              'without a dot at the start or end.',
+        },
+        'folder': {
+          'type': 'string',
+          'description':
+              'Folder path from list_folders, e.g. /Physics. Defaults to the '
+              'folder of source_note, or else the first allowed folder.',
+        },
+        'content': {
+          'type': 'string',
+          'minLength': 1,
+          'description':
+              'The text in simple Markdown: # ## ### headings, paragraphs, '
+              '- bullet, 1. numbered and - [ ] check lists (indent by 2 to 4 '
+              'spaces to nest), **bold**, *italic*. A line with only --- '
+              'starts a new page, so don\'t use it as a separator. Every line '
+              'break is kept. Tables become one list item per row. No HTML, '
+              'images, formulas or clickable links: they show as plain text.',
+        },
+        'source_note': {
+          'type': 'string',
+          'description':
+              'Path of the note this is based on. It is only named in a '
+              'line at the end.',
+        },
+      },
+      required: ['title', 'content'],
+    ),
+    readOnly: false,
+    isEnabled: context.canCreateNotes,
+    handler: (args) => _createNote(context, args),
   ),
   McpToolDef(
     name: 'list_proposals',
@@ -510,5 +566,51 @@ Future<Object?> _listProposals(
           'created': proposal.created.toUtc().toIso8601String(),
         },
     ],
+  };
+}
+
+Future<Object?> _createNote(
+  McpToolContext context,
+  Map<String, Object?> args,
+) async {
+  if (!context.canCreateNotes()) {
+    throw const McpToolError('The user turned off creating notes.');
+  }
+  final access = context.access();
+  if (access.isEmpty) {
+    throw const McpToolError('The user has not allowed any folder yet.');
+  }
+
+  final sourceArg = _optionalString(args, 'source_note');
+  String? source;
+  if (sourceArg != null && sourceArg.trim().isNotEmpty) {
+    source = (await _visibleNote(context, sourceArg))?.key;
+    if (source == null) throw const McpToolError('Source note not found.');
+  }
+
+  final folderArg = _optionalString(args, 'folder');
+  final String folder;
+  if (folderArg != null && folderArg.trim().isNotEmpty) {
+    folder = folderArg.trim();
+  } else if (source != null) {
+    folder = McpAccess.folderOf(source);
+  } else {
+    folder = access.folders.firstOrNull ?? '/';
+  }
+
+  final created = await context.creator.create(
+    title: _optionalString(args, 'title') ?? '',
+    folder: folder,
+    content: _optionalString(args, 'content') ?? '',
+    source: source,
+    // The settings may change while this waits for another note
+    access: context.access,
+    isAllowed: context.canCreateNotes,
+  );
+  return {
+    'path': created.path,
+    'name': _nameOf(created.path),
+    'folder': McpAccess.folderOf(created.path),
+    'pageCount': created.pageCount,
   };
 }

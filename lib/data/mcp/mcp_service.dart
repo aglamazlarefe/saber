@@ -12,7 +12,9 @@ import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/file_manager/note_index.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/mcp/mcp_access.dart';
+import 'package:saber/data/mcp/mcp_created_notes.dart';
 import 'package:saber/data/mcp/mcp_http_server.dart';
+import 'package:saber/data/mcp/mcp_note_creator.dart';
 import 'package:saber/data/mcp/mcp_note_text.dart';
 import 'package:saber/data/mcp/mcp_proposals.dart';
 import 'package:saber/data/mcp/mcp_protocol.dart';
@@ -56,6 +58,17 @@ class McpService {
   static const _serviceChannel = MethodChannel(
     'com.adilhanney.saber/mcp_service',
   );
+
+  /// Notes that Claude created, for the message in the app.
+  static final createdNotes = McpCreatedNotes();
+
+  /// Kept while the connection is off, so that turning it off and on doesn't
+  /// reset the limit per hour.
+  static final _noteCreator = McpNoteCreator(
+    renderCover: createdNotes.renderCover,
+    onCreated: createdNotes.add,
+  );
+
   static final _lock = Mutex();
   static McpHttpServer? _server;
   static McpProposalStore? _proposals;
@@ -68,6 +81,7 @@ class McpService {
       stows.mcpToken.waitUntilRead(),
       stows.mcpAllowAll.waitUntilRead(),
       stows.mcpFolders.waitUntilRead(),
+      stows.mcpCreateNotes.waitUntilRead(),
     ]);
     if (Platform.isAndroid) {
       _serviceChannel.setMethodCallHandler((call) async {
@@ -210,6 +224,8 @@ class McpService {
       listFolders: listFolders,
       text: await noteText(),
       proposals: await proposals(),
+      canCreateNotes: () => stows.mcpCreateNotes.value,
+      creator: _noteCreator,
     );
     return McpEndpoint(
       port: port,

@@ -91,6 +91,11 @@ class Stows {
     codec: const TypedJsonCodec<List<String>>(fromJson: _stringList),
     volatile: !_isOnMainIsolate,
   );
+  final mcpCreateNotes = PlainStow(
+    'mcpCreateNotes',
+    true,
+    volatile: !_isOnMainIsolate,
+  );
 
   final pfp = PlainStow<Uint8List?>(
     'pfp',

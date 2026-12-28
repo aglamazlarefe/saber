@@ -439,8 +439,8 @@ class Translations$mcp$en {
 	/// en: 'Allow AI connection'
 	String get enable => 'Allow AI connection';
 
-	/// en: 'Lets Claude Code read and organise the folders you allow. Off by default.'
-	String get enableSubtitle => 'Lets Claude Code read and organise the folders you allow. Off by default.';
+	/// en: 'Lets Claude Code read the folders you allow, suggest how to organise them and add new notes. It can't change or delete your notes. Off by default.'
+	String get enableSubtitle => 'Lets Claude Code read the folders you allow, suggest how to organise them and add new notes. It can\'t change or delete your notes. Off by default.';
 
 	/// en: 'Status'
 	String get status => 'Status';
@@ -582,6 +582,24 @@ class Translations$mcp$en {
 
 	/// en: 'Not allowed'
 	String get statusRejected => 'Not allowed';
+
+	/// en: 'Claude may create new notes'
+	String get createNotes => 'Claude may create new notes';
+
+	/// en: 'For example summaries or practice questions, in the folders you allow. It only adds notes and never changes the ones you have.'
+	String get createNotesSubtitle => 'For example summaries or practice questions, in the folders you allow. It only adds notes and never changes the ones you have.';
+
+	/// en: 'Source: $note'
+	String createdSource({required Object note}) => 'Source: ${note}';
+
+	/// en: 'Claude created a new note: $name'
+	String noteCreated({required Object name}) => 'Claude created a new note: ${name}';
+
+	/// en: 'Claude created $n new notes'
+	String notesCreated({required Object n}) => 'Claude created ${n} new notes';
+
+	/// en: 'Open'
+	String get openNote => 'Open';
 }
 
 // Path: bulkImport

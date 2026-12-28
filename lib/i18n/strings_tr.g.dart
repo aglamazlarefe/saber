@@ -303,7 +303,7 @@ class _Translations$mcp$tr extends Translations$mcp$en {
 	@override String get title => 'Yapay zekâ bağlantısı';
 	@override String get menu => 'Yapay zekâ';
 	@override String get enable => 'Yapay zekâ bağlantısına izin ver';
-	@override String get enableSubtitle => 'Claude Code\'un izin verdiğiniz klasörlerdeki notları okumasını ve düzenlemesini sağlar. Varsayılan olarak kapalıdır.';
+	@override String get enableSubtitle => 'Claude Code\'un izin verdiğiniz klasörleri okumasını, düzenleme önermesini ve yeni not eklemesini sağlar. Mevcut notlarınızı değiştiremez veya silemez. Varsayılan olarak kapalıdır.';
 	@override String get status => 'Durum';
 	@override String get statusOff => 'Kapalı';
 	@override String statusIdle({required Object n}) => 'Kapalı. Pil harcamamak için ${n} dakika istek gelmeyince kendiliğinden kapandı.';
@@ -351,6 +351,12 @@ class _Translations$mcp$tr extends Translations$mcp$en {
 	@override String get statusUndone => 'Geri alındı';
 	@override String get statusMissing => 'Not yok';
 	@override String get statusRejected => 'İzin yok';
+	@override String get createNotes => 'Claude yeni not oluşturabilsin';
+	@override String get createNotesSubtitle => 'Örneğin izin verdiğiniz klasörlere özet veya alıştırma soruları ekler. Yalnızca yeni not ekler, mevcut notlarınızı asla değiştirmez.';
+	@override String createdSource({required Object note}) => 'Kaynak: ${note}';
+	@override String noteCreated({required Object name}) => 'Claude yeni bir not oluşturdu: ${name}';
+	@override String notesCreated({required Object n}) => 'Claude ${n} yeni not oluşturdu';
+	@override String get openNote => 'Aç';
 }
 
 // Path: bulkImport

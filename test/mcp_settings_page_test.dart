@@ -67,4 +67,21 @@ void main() {
       expect(stows.mcpFolders.value, ['/Mcp fizik']);
     });
   }
+
+  testWidgets('creating notes can be turned off', (tester) async {
+    addTearDown(() => stows.mcpCreateNotes.value = true);
+    expect(stows.mcpCreateNotes.value, isTrue);
+    await tester.pumpWidget(
+      TranslationProvider(child: const MaterialApp(home: McpSettingsPage())),
+    );
+    final title = find.text(t.mcp.createNotes);
+    await tester.scrollUntilVisible(
+      title,
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(title);
+    await tester.pumpAndSettle();
+    expect(stows.mcpCreateNotes.value, isFalse);
+  });
 }

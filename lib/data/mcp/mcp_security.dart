@@ -14,6 +14,15 @@ abstract final class McpLimits {
   /// Claude Code gives up on a tool that takes too long. What was read is
   /// cached, so the next search gets further.
   static const maxSearchTime = Duration(seconds: 25);
+
+  /// For `create_note`.
+  static const maxNoteContentBytes = 200 * 1024;
+  static const maxNotePages = 60;
+  static const maxTitleChars = 100;
+
+  /// File systems allow 255 bytes, and the app adds a suffix.
+  static const maxNameBytes = 200;
+  static const maxNotesPerHour = 20;
 }
 
 /// Token and request checks for the loopback server.

@@ -604,7 +604,7 @@ mcp:
   title: AI connection
   menu: AI (Claude)
   enable: Allow AI connection
-  enableSubtitle: Lets Claude Code read and organise the folders you allow. Off by default.
+  enableSubtitle: Lets Claude Code read the folders you allow, suggest how to organise them and add new notes. It can't change or delete your notes. Off by default.
   status: Status
   statusOff: Off
   statusIdle: Off. It turned itself off after $n minutes without a request, to save the battery.
@@ -652,6 +652,12 @@ mcp:
   statusUndone: Undone
   statusMissing: Note missing
   statusRejected: Not allowed
+  createNotes: Claude may create new notes
+  createNotesSubtitle: For example summaries or practice questions, in the folders you allow. It only adds notes and never changes the ones you have.
+  createdSource: 'Source: $note'
+  noteCreated: 'Claude created a new note: $name'
+  notesCreated: Claude created $n new notes
+  openNote: Open
 bulkImport:
   title: Add several files
   targetFolder: 'Notes will be added to: $folder'
