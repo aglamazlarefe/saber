@@ -50,6 +50,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$mcp$en mcp = Translations$mcp$en.internal(_root);
 	late final Translations$bulkImport$en bulkImport = Translations$bulkImport$en.internal(_root);
 	late final Translations$mergeNotes$en mergeNotes = Translations$mergeNotes$en.internal(_root);
+	late final Translations$storage$en storage = Translations$storage$en.internal(_root);
 }
 
 // Path: common
@@ -668,6 +669,48 @@ class Translations$mergeNotes$en {
 
 	/// en: 'No note was created, because these notes can't be merged:'
 	String get refused => 'No note was created, because these notes can\'t be merged:';
+}
+
+// Path: storage
+class Translations$storage$en {
+	Translations$storage$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Storage'
+	String get title => 'Storage';
+
+	/// en: 'See what takes up space and remove unused files'
+	String get subtitle => 'See what takes up space and remove unused files';
+
+	/// en: 'Check again'
+	String get refresh => 'Check again';
+
+	/// en: 'Checking files: $n'
+	String scanning({required Object n}) => 'Checking files: ${n}';
+
+	/// en: 'The files couldn't be checked. Please try again.'
+	String get scanFailed => 'The files couldn\'t be checked. Please try again.';
+
+	/// en: 'Some files couldn't be read, so the real sizes may be larger.'
+	String get incomplete => 'Some files couldn\'t be read, so the real sizes may be larger.';
+
+	/// en: 'Total'
+	String get total => 'Total';
+
+	late final Translations$storage$categories$en categories = Translations$storage$categories$en.internal(_root);
+	late final Translations$storage$cleanUp$en cleanUp = Translations$storage$cleanUp$en.internal(_root);
+
+	/// en: 'Largest notes'
+	String get largestNotes => 'Largest notes';
+
+	/// en: 'There are no notes yet'
+	String get noNotes => 'There are no notes yet';
+
+	/// en: 'Move to Recently deleted'
+	String get moveToTrash => 'Move to Recently deleted';
 }
 
 // Path: home.tabs
@@ -2145,6 +2188,87 @@ class Translations$bulkImport$errors$en {
 
 	/// en: 'Something went wrong.'
 	String get failed => 'Something went wrong.';
+}
+
+// Path: storage.categories
+class Translations$storage$categories$en {
+	Translations$storage$categories$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Handwriting'
+	String get notes => 'Handwriting';
+
+	/// en: 'Images and PDFs in notes'
+	String get assets => 'Images and PDFs in notes';
+
+	/// en: 'Note covers'
+	String get covers => 'Note covers';
+
+	/// en: 'Recently deleted'
+	String get trash => 'Recently deleted';
+
+	/// en: 'Temporary files'
+	String get temporary => 'Temporary files';
+
+	/// en: 'Backups on this device'
+	String get backups => 'Backups on this device';
+
+	/// en: 'Other files in the notes folder'
+	String get other => 'Other files in the notes folder';
+}
+
+// Path: storage.cleanUp
+class Translations$storage$cleanUp$en {
+	Translations$storage$cleanUp$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Clean up'
+	String get title => 'Clean up';
+
+	/// en: 'There are no unused files to clean up.'
+	String get nothing => 'There are no unused files to clean up.';
+
+	/// en: 'Covers of notes that no longer exist: $n'
+	String covers({required Object n}) => 'Covers of notes that no longer exist: ${n}';
+
+	/// en: 'Old temporary files left behind: $n'
+	String temporary({required Object n}) => 'Old temporary files left behind: ${n}';
+
+	/// en: 'Images and PDFs whose note is missing: $n'
+	String parts({required Object n}) => 'Images and PDFs whose note is missing: ${n}';
+
+	/// en: 'These could be all that is left of a note. If you select them, they are moved to Recently deleted and permanently deleted after $days days.'
+	String partsHint({required Object days}) => 'These could be all that is left of a note. If you select them, they are moved to Recently deleted and permanently deleted after ${days} days.';
+
+	/// en: 'Can be freed: $size'
+	String canBeFreed({required Object size}) => 'Can be freed: ${size}';
+
+	/// en: 'Clean up'
+	String get button => 'Clean up';
+
+	/// en: 'Unused files will be permanently deleted. Space freed: $size. Your notes won't be affected.'
+	String confirmDelete({required Object size}) => 'Unused files will be permanently deleted. Space freed: ${size}. Your notes won\'t be affected.';
+
+	/// en: 'Images and PDFs whose note is missing will be moved to Recently deleted: $n'
+	String confirmParts({required Object n}) => 'Images and PDFs whose note is missing will be moved to Recently deleted: ${n}';
+
+	/// en: 'Space freed: $size'
+	String freed({required Object size}) => 'Space freed: ${size}';
+
+	/// en: 'Moved to Recently deleted: $n'
+	String moved({required Object n}) => 'Moved to Recently deleted: ${n}';
+
+	/// en: 'Kept because they may be in use: $n'
+	String skipped({required Object n}) => 'Kept because they may be in use: ${n}';
+
+	/// en: 'Couldn't be cleaned up: $n'
+	String failed({required Object n}) => 'Couldn\'t be cleaned up: ${n}';
 }
 
 // Path: sentry.consent.description

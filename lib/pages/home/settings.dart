@@ -34,6 +34,7 @@ import 'package:saber/data/tools/shape_pen.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/mcp/mcp_settings_page.dart';
 import 'package:saber/pages/pen_test.dart';
+import 'package:saber/pages/storage/storage_page.dart';
 import 'package:stow/stow.dart';
 
 class const SettingsPage({super.key}) extends StatefulWidget {
@@ -610,6 +611,16 @@ class _SettingsPageState extends State<SettingsPage> {
                         title: t.settings.prefLabels.customDataDir,
                         icon: Icons.folder,
                       ),
+                    SettingsButton(
+                      title: t.storage.title,
+                      subtitle: t.storage.subtitle,
+                      icon: Icons.pie_chart,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (context) => const StoragePage(),
+                        ),
+                      ),
+                    ),
                     if (Platform.isWindows ||
                         Platform.isLinux ||
                         Platform.isMacOS)
