@@ -235,6 +235,8 @@ void main() {
 
     expect(page.strokes, [tape], reason: 'The tape must not be undone');
     expect(tape.revealed, isFalse);
+    // the zoom indicator hides after a while
+    await tester.pump(const Duration(seconds: 6));
   });
 
   testWidgets('the lasso moves and deletes a tape', (tester) async {

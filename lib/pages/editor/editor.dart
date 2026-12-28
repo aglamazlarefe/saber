@@ -2671,7 +2671,9 @@ class EditorState extends State<Editor> {
     final screenWidth = MediaQuery.sizeOf(context).width;
 
     return _lastCurrentPageIndex = getPageIndexFromScrollPosition(
-      scrollY: -scrollY,
+      // After jumping to a page, that page is the current one,
+      // even though the end of the previous one is still visible
+      scrollY: -scrollY + CanvasGestureDetector.scrollToPageMargin + 1,
       screenWidth: screenWidth,
       pages: coreInfo.pages,
     );
