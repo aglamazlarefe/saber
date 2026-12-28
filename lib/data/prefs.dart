@@ -26,6 +26,10 @@ var _isOnMainIsolate = false;
 
 final stows = Stows();
 
+List<String> _stringList(Object json) => [
+  for (final item in json as List) item as String,
+];
+
 class Stows {
   /// Call this before [runApp] to set [_isOnMainIsolate] to true.
   static void markAsOnMainIsolate() {
@@ -67,6 +71,26 @@ class Stows {
 
   final key = SecureStow('key', '', volatile: !_isOnMainIsolate);
   final iv = SecureStow('iv', '', volatile: !_isOnMainIsolate);
+
+  /// AI connection (local MCP server), see lib/data/mcp/mcp_service.dart.
+  final mcpEnabled = PlainStow(
+    'mcpEnabled',
+    false,
+    volatile: !_isOnMainIsolate,
+  );
+  final mcpPort = PlainStow('mcpPort', 8766, volatile: !_isOnMainIsolate);
+  final mcpToken = SecureStow('mcpToken', '', volatile: !_isOnMainIsolate);
+  final mcpAllowAll = PlainStow(
+    'mcpAllowAll',
+    false,
+    volatile: !_isOnMainIsolate,
+  );
+  final mcpFolders = PlainStow<List<String>>(
+    'mcpFolders',
+    const [],
+    codec: const TypedJsonCodec<List<String>>(fromJson: _stringList),
+    volatile: !_isOnMainIsolate,
+  );
 
   final pfp = PlainStow<Uint8List?>(
     'pfp',

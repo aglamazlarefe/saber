@@ -32,6 +32,10 @@ void setupMockPathProvider() {
           return '$tmpDir/saber-test-docs';
         } else if (methodCall.method == 'getTemporaryDirectory') {
           return '$tmpDir/saber-test-tmp';
+        } else if (methodCall.method == 'getApplicationSupportDirectory') {
+          return '$tmpDir/saber-test-support';
+        } else if (methodCall.method == 'getApplicationCacheDirectory') {
+          return '$tmpDir/saber-test-cache';
         }
         return null;
       });

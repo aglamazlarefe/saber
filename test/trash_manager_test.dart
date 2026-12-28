@@ -77,7 +77,7 @@ void main() {
       expect(item.name, 'note');
       expect(item.parentFolder, '/folder/');
       expect(item.previewFile, isNotNull);
-      expect(item.daysLeft(), 30);
+      expect(item.daysLeft(), 15);
       expect(TrashManager.hasItems, true);
 
       // the folder is recreated if needed
@@ -152,16 +152,16 @@ void main() {
       expect(read('/note (2).sbn2'), 'first');
     });
 
-    test('purges after 30 days only', () async {
+    test('purges after 15 days only', () async {
       final now = DateTime.now();
       writeNote('/recent');
       writeNote('/old');
       await TrashManager.trashNotes([
         '/recent',
-      ], now: now.subtract(const Duration(days: 29)));
+      ], now: now.subtract(const Duration(days: 14)));
       await TrashManager.trashNotes([
         '/old',
-      ], now: now.subtract(const Duration(days: 31)));
+      ], now: now.subtract(const Duration(days: 16)));
 
       await TrashManager.purgeExpired(now: now);
 
