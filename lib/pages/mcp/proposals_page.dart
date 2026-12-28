@@ -110,6 +110,40 @@ class _ProposalsPageState extends State<ProposalsPage> {
     }
   }
 
+  /// A checkbox that selects or deselects all of [ids].
+  Widget _selectAllTile(Set<String> ids, {required Widget title}) {
+    final selected = ids.where(_selected.contains).length;
+    return CheckboxListTile(
+      title: title,
+      value: switch (selected) {
+        0 => false,
+        _ when selected == ids.length => true,
+        _ => null,
+      },
+      tristate: true,
+      controlAffinity: ListTileControlAffinity.leading,
+      onChanged: _busy
+          ? null
+          : (_) => setState(() {
+              if (selected == ids.length) {
+                _selected.removeAll(ids);
+              } else {
+                _selected.addAll(ids);
+              }
+            }),
+    );
+  }
+
+  Widget _folderTitle(String folder) => Text(
+    t.mcp.moveTo(folder: folder),
+    style: Theme.of(context).textTheme.titleSmall,
+  );
+
+  static Set<String> _pendingIds(List<McpProposal> proposals) => {
+    for (final proposal in proposals)
+      if (proposal.status == McpProposalStatus.pending) proposal.id,
+  };
+
   static String _nameOf(String path) =>
       path.substring(path.lastIndexOf('/') + 1);
 
@@ -120,6 +154,7 @@ class _ProposalsPageState extends State<ProposalsPage> {
       (byFolder[proposal.folder] ??= []).add(proposal);
     }
     final folders = byFolder.keys.toList()..sort();
+    final pending = _pendingIds(_proposals);
 
     return Scaffold(
       appBar: AppBar(title: Text(t.mcp.proposalsTitle)),
@@ -135,14 +170,22 @@ class _ProposalsPageState extends State<ProposalsPage> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
               children: [
-                for (final folder in folders) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16, bottom: 4),
-                    child: Text(
-                      t.mcp.moveTo(folder: folder),
-                      style: Theme.of(context).textTheme.titleSmall,
+                if (pending.length > 1)
+                  _selectAllTile(
+                    pending,
+                    title: Text(
+                      '${t.backup.restore.selectAll} (${pending.length})',
                     ),
                   ),
+                for (final folder in folders) ...[
+                  if (_pendingIds(byFolder[folder]!) case final ids
+                      when folders.length > 1 && ids.length > 1)
+                    _selectAllTile(ids, title: _folderTitle(folder))
+                  else
+                    Padding(
+                      padding: const EdgeInsets.only(top: 16, bottom: 4),
+                      child: _folderTitle(folder),
+                    ),
                   for (final proposal in byFolder[folder]!)
                     _ProposalTile(
                       proposal: proposal,
