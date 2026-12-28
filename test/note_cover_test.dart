@@ -10,6 +10,7 @@ import 'package:saber/components/canvas/save_indicator.dart';
 import 'package:saber/components/home/preview_card.dart';
 import 'package:saber/components/home/shelf_cards.dart';
 import 'package:saber/components/home/thumbnail_image.dart';
+import 'package:saber/components/toolbar/editor_bottom_sheet.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/editor_history.dart';
 import 'package:saber/data/editor/note_cover.dart';
@@ -124,6 +125,31 @@ void main() {
     expect(coverFile(path).existsSync(), isTrue);
     NoteCover.renderCount = 0;
   }
+
+  testWidgets('changes which cannot be undone are saved when leaving', (
+    tester,
+  ) async {
+    await createNote(tester, a);
+    await pumpApp(tester, EditorTabsHost(path: a));
+    final state = editor(tester);
+    expect(state.history.isCurrentStateSaved, isTrue);
+
+    final sheet = state.bottomSheet(state.context) as EditorBottomSheet;
+    sheet.setLineHeight(77);
+    expect(state.savingState.value, SavingState.waitingToSave);
+    await save(tester);
+    expect(state.history.isCurrentStateSaved, isTrue);
+
+    sheet.setLineThickness(5);
+    expect(state.history.isCurrentStateSaved, isFalse);
+    await pumpApp(tester, const SizedBox());
+
+    final info = await tester.runAsync(
+      () => EditorCoreInfo.loadFromFilePath(a),
+    );
+    expect(info!.lineHeight, 77);
+    expect(info.lineThickness, 5);
+  });
 
   testWidgets('the first save makes a cover, further ones do not', (
     tester,

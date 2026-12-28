@@ -545,11 +545,11 @@ class EditorState extends State<Editor> {
       for (final page in coreInfo.pages) {
         page.backgroundImage?.onMoveImage = onMoveImage;
         page.backgroundImage?.onDeleteImage = onDeleteImage;
-        page.backgroundImage?.onMiscChange = autosaveAfterDelay;
+        page.backgroundImage?.onMiscChange = _saveUnrecordedChange;
         for (final image in page.images) {
           image.onMoveImage = onMoveImage;
           image.onDeleteImage = onDeleteImage;
-          image.onMiscChange = autosaveAfterDelay;
+          image.onMiscChange = _saveUnrecordedChange;
         }
       }
     }
@@ -1430,6 +1430,13 @@ class EditorState extends State<Editor> {
     startTimer();
   }
 
+  /// Like [autosaveAfterDelay], for changes that aren't in the [history].
+  void _saveUnrecordedChange() {
+    if (coreInfo.readOnly) return;
+    history.markUnrecordedChange();
+    autosaveAfterDelay();
+  }
+
   void cancelAutosaveAndMarkSaved() {
     _delayedSaveTimer?.cancel();
     savingState.value = .saved;
@@ -1518,7 +1525,7 @@ class EditorState extends State<Editor> {
     await _renameFileNow();
 
     // text may be typed while the file is being written
-    final savedChange = history.lastChange;
+    final savedState = history.currentState;
     final filePath = coreInfo.filePath + Editor.extension;
     final Uint8List bson;
     final OrderedAssetCache assets;
@@ -1546,7 +1553,7 @@ class EditorState extends State<Editor> {
               ),
         FileManager.removeUnusedAssets(filePath, numAssets: assets.length),
       ]);
-      history.markAsSaved(savedChange);
+      history.markAsSaved(savedState);
       _savedSignature = signature;
       _writtenOnce = true;
       if (history.isCurrentStateSaved) {
@@ -1683,7 +1690,7 @@ class EditorState extends State<Editor> {
             pageSize: coreInfo.pages[currentPageIndex].size,
             onMoveImage: onMoveImage,
             onDeleteImage: onDeleteImage,
-            onMiscChange: autosaveAfterDelay,
+            onMiscChange: _saveUnrecordedChange,
             onLoad: () => setState(() {}),
             assetCache: coreInfo.assetCache,
           ),
@@ -1698,7 +1705,7 @@ class EditorState extends State<Editor> {
             pageSize: coreInfo.pages[currentPageIndex].size,
             onMoveImage: onMoveImage,
             onDeleteImage: onDeleteImage,
-            onMiscChange: autosaveAfterDelay,
+            onMiscChange: _saveUnrecordedChange,
             onLoad: () => setState(() {}),
             assetCache: coreInfo.assetCache,
           ),
@@ -1817,7 +1824,7 @@ class EditorState extends State<Editor> {
       path,
       onMoveImage: onMoveImage,
       onDeleteImage: onDeleteImage,
-      onMiscChange: autosaveAfterDelay,
+      onMiscChange: _saveUnrecordedChange,
       onLoad: () => setState(() {}),
     );
     for (final (i, page) in newPages.indexed) {
@@ -2427,13 +2434,13 @@ class EditorState extends State<Editor> {
         if (coreInfo.readOnly) return;
         coreInfo.lineHeight = lineHeight;
         stows.lastLineHeight.value = lineHeight;
-        autosaveAfterDelay();
+        _saveUnrecordedChange();
       }),
       setLineThickness: (lineThickness) => setState(() {
         if (coreInfo.readOnly) return;
         coreInfo.lineThickness = lineThickness;
         stows.lastLineThickness.value = lineThickness;
-        autosaveAfterDelay();
+        _saveUnrecordedChange();
       }),
       removeBackgroundImage: () => setState(() {
         if (coreInfo.readOnly) return;
@@ -2443,7 +2450,7 @@ class EditorState extends State<Editor> {
         page.images.add(page.backgroundImage!);
         page.backgroundImage = null;
 
-        autosaveAfterDelay();
+        _saveUnrecordedChange();
       }),
       redrawImage: () => setState(() {}),
       clearPage: () {
@@ -2452,7 +2459,7 @@ class EditorState extends State<Editor> {
       clearAllPages: clearAllPages,
       redrawAndSave: () => setState(() {
         if (coreInfo.readOnly) return;
-        autosaveAfterDelay();
+        _saveUnrecordedChange();
       }),
       pickPhotos: _pickPhotos,
       importPdf: importPdf,
@@ -2515,7 +2522,7 @@ class EditorState extends State<Editor> {
         CanvasImage.activeListener
             .notifyListenersPlease(); // un-select active image
 
-        autosaveAfterDelay();
+        _saveUnrecordedChange();
         setState(() {});
       },
       currentTool: currentTool,
@@ -2530,7 +2537,7 @@ class EditorState extends State<Editor> {
       currentPageIndex: currentPageIndex,
       redrawAndSave: () => setState(() {
         if (coreInfo.readOnly) return;
-        autosaveAfterDelay();
+        _saveUnrecordedChange();
       }),
       insertPageAfter: insertPageAfter,
       duplicatePage: (int pageIndex) => setState(() {
