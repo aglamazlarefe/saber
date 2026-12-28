@@ -498,10 +498,12 @@ wordImport:
   failed: Dosya dönüştürülemedi. Bozuk veya parola korumalı olabilir.
 mcp:
   title: Yapay zekâ bağlantısı
+  menu: Yapay zekâ
   enable: Yapay zekâ bağlantısına izin ver
   enableSubtitle: Claude Code'un izin verdiğiniz klasörlerdeki notları okumasını ve düzenlemesini sağlar. Varsayılan olarak kapalıdır.
   status: Durum
   statusOff: Kapalı
+  statusIdle: Kapalı. Pil harcamamak için $n dakika istek gelmeyince kendiliğinden kapandı.
   statusOn: Açık, 127.0.0.1:$port üzerinde dinliyor
   errorPortUnavailable: $port numarası meşgul. Başka bir port seçin.
   errorFailed: Bağlantı başlatılamadı.
@@ -522,7 +524,7 @@ mcp:
   newToken: Yeni anahtar
   newTokenConfirm: Mevcut anahtar hemen çalışmayı bırakır. Claude Code'un yeni komuta ihtiyacı olacak.
   command: Claude Code için komut
-  commandSubtitle: Bu tablette Termux içinde bir kez çalıştırın.
+  commandSubtitle: Bu tablette, Claude Code'un kurulu olduğu yerde bir kez çalıştırın (ör. Termux içindeki Ubuntu).
   copy: Kopyala
   copied: Kopyalandı
   privacy: Claude'un okuduğu metin kullanıldığında Anthropic'e gönderilir. Uygulamanın kendisi hiçbir yere bir şey göndermez.

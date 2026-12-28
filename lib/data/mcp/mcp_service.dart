@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -35,6 +36,19 @@ class McpService {
   static final lastRequest = ValueNotifier<DateTime?>(null);
   static final startError = ValueNotifier<McpStartError?>(null);
 
+  /// The number of proposals that wait for the user.
+  static final pendingProposals = ValueNotifier(0);
+
+  /// Whether the connection was last turned off because nothing used it.
+  static final stoppedWhenIdle = ValueNotifier(false);
+
+  /// The connection turns itself off after this long without a request,
+  /// since keeping the app awake in the background uses the battery.
+  static const defaultIdleLimit = Duration(minutes: 15);
+  @visibleForTesting
+  static Duration idleLimit = defaultIdleLimit;
+  static Timer? _idleTimer;
+
   /// False if the user refused notifications, which Android needs to keep the
   /// connection alive in the background.
   static final notificationsAllowed = ValueNotifier(true);
@@ -59,6 +73,11 @@ class McpService {
       _serviceChannel.setMethodCallHandler((call) async {
         if (call.method == 'stopRequested') await stop();
       });
+    }
+    try {
+      await (await proposals()).all();
+    } catch (e) {
+      log.warning('Failed to count the proposals: ${e.runtimeType}');
     }
     if (stows.mcpEnabled.value) await start();
   }
@@ -103,11 +122,20 @@ class McpService {
       }
     }
     stows.mcpEnabled.value = true;
+    stoppedWhenIdle.value = false;
     isRunning.value = true;
+    _restartIdleTimer();
     log.info('AI connection on');
   });
 
-  static Future<void> stop() => _lock.protect(() async {
+  static void _restartIdleTimer() {
+    _idleTimer?.cancel();
+    if (_server == null) return;
+    _idleTimer = Timer(idleLimit, () => unawaited(stop(idle: true)));
+  }
+
+  static Future<void> stop({bool idle = false}) => _lock.protect(() async {
+    _idleTimer?.cancel();
     final server = _server;
     _server = null;
     await server?.close();
@@ -115,9 +143,10 @@ class McpService {
       await _serviceChannel.invokeMethod<void>('stop');
     }
     stows.mcpEnabled.value = false;
+    stoppedWhenIdle.value = idle;
     isRunning.value = false;
     await _clearTextCache();
-    log.info('AI connection off');
+    log.info(idle ? 'AI connection off, as it was idle' : 'AI connection off');
   });
 
   /// Restarts on the new port if the connection is on.
@@ -155,6 +184,7 @@ class McpService {
           'proposals.json',
         ),
       ),
+      onPendingCount: (count) => pendingProposals.value = count,
     );
   }
 
@@ -185,7 +215,10 @@ class McpService {
       port: port,
       tokenProvider: () => stows.mcpToken.value,
       tools: buildMcpTools(context),
-      onAuthenticatedRequest: () => lastRequest.value = DateTime.now(),
+      onAuthenticatedRequest: () {
+        lastRequest.value = DateTime.now();
+        _restartIdleTimer();
+      },
     );
   }
 

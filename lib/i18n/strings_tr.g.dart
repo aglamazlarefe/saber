@@ -275,10 +275,12 @@ class _Translations$mcp$tr extends Translations$mcp$en {
 
 	// Translations
 	@override String get title => 'Yapay zekâ bağlantısı';
+	@override String get menu => 'Yapay zekâ';
 	@override String get enable => 'Yapay zekâ bağlantısına izin ver';
 	@override String get enableSubtitle => 'Claude Code\'un izin verdiğiniz klasörlerdeki notları okumasını ve düzenlemesini sağlar. Varsayılan olarak kapalıdır.';
 	@override String get status => 'Durum';
 	@override String get statusOff => 'Kapalı';
+	@override String statusIdle({required Object n}) => 'Kapalı. Pil harcamamak için ${n} dakika istek gelmeyince kendiliğinden kapandı.';
 	@override String statusOn({required Object port}) => 'Açık, 127.0.0.1:${port} üzerinde dinliyor';
 	@override String errorPortUnavailable({required Object port}) => '${port} numarası meşgul. Başka bir port seçin.';
 	@override String get errorFailed => 'Bağlantı başlatılamadı.';
@@ -299,7 +301,7 @@ class _Translations$mcp$tr extends Translations$mcp$en {
 	@override String get newToken => 'Yeni anahtar';
 	@override String get newTokenConfirm => 'Mevcut anahtar hemen çalışmayı bırakır. Claude Code\'un yeni komuta ihtiyacı olacak.';
 	@override String get command => 'Claude Code için komut';
-	@override String get commandSubtitle => 'Bu tablette Termux içinde bir kez çalıştırın.';
+	@override String get commandSubtitle => 'Bu tablette, Claude Code\'un kurulu olduğu yerde bir kez çalıştırın (ör. Termux içindeki Ubuntu).';
 	@override String get copy => 'Kopyala';
 	@override String get copied => 'Kopyalandı';
 	@override String get privacy => 'Claude\'un okuduğu metin kullanıldığında Anthropic\'e gönderilir. Uygulamanın kendisi hiçbir yere bir şey göndermez.';

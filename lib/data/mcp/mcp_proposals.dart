@@ -58,11 +58,14 @@ class McpProposal {
 
 /// Pending and past proposals, saved as JSON outside the notes folder.
 class McpProposalStore {
-  new(this.file);
+  new(this.file, {this.onPendingCount});
 
   static final log = Logger('McpProposalStore');
 
   final File file;
+
+  /// Called with the number of pending proposals after loading and changes.
+  final void Function(int count)? onPendingCount;
   List<McpProposal>? _items;
   Future<void> _queue = Future.value();
 
@@ -81,15 +84,26 @@ class McpProposalStore {
       final items = await _load();
       final value = await action(items);
       await _save(items);
+      _reportPending(items);
       return value;
     });
     _queue = result.then((_) {}, onError: (_) {});
     return result;
   }
 
+  void _reportPending(List<McpProposal> items) => onPendingCount?.call(
+    items.where((item) => item.status == McpProposalStatus.pending).length,
+  );
+
   Future<List<McpProposal>> _load() async {
     final cached = _items;
     if (cached != null) return cached;
+    final items = await _read();
+    _reportPending(items);
+    return items;
+  }
+
+  Future<List<McpProposal>> _read() async {
     if (!file.existsSync()) return _items = [];
     try {
       final json = jsonDecode(await file.readAsString()) as List;

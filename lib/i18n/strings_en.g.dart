@@ -391,6 +391,9 @@ class Translations$mcp$en {
 	/// en: 'AI connection'
 	String get title => 'AI connection';
 
+	/// en: 'AI (Claude)'
+	String get menu => 'AI (Claude)';
+
 	/// en: 'Allow AI connection'
 	String get enable => 'Allow AI connection';
 
@@ -402,6 +405,9 @@ class Translations$mcp$en {
 
 	/// en: 'Off'
 	String get statusOff => 'Off';
+
+	/// en: 'Off. It turned itself off after $n minutes without a request, to save the battery.'
+	String statusIdle({required Object n}) => 'Off. It turned itself off after ${n} minutes without a request, to save the battery.';
 
 	/// en: 'On, listening on 127.0.0.1:$port'
 	String statusOn({required Object port}) => 'On, listening on 127.0.0.1:${port}';
@@ -463,8 +469,8 @@ class Translations$mcp$en {
 	/// en: 'Command for Claude Code'
 	String get command => 'Command for Claude Code';
 
-	/// en: 'Run this once in Termux on this tablet.'
-	String get commandSubtitle => 'Run this once in Termux on this tablet.';
+	/// en: 'Run this once on this tablet, where Claude Code is installed (e.g. Ubuntu in Termux).'
+	String get commandSubtitle => 'Run this once on this tablet, where Claude Code is installed (e.g. Ubuntu in Termux).';
 
 	/// en: 'Copy'
 	String get copy => 'Copy';

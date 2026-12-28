@@ -498,10 +498,12 @@ wordImport:
   failed: The file couldn't be converted. It may be damaged or password protected.
 mcp:
   title: AI connection
+  menu: AI (Claude)
   enable: Allow AI connection
   enableSubtitle: Lets Claude Code read and organise the folders you allow. Off by default.
   status: Status
   statusOff: Off
+  statusIdle: Off. It turned itself off after $n minutes without a request, to save the battery.
   statusOn: On, listening on 127.0.0.1:$port
   errorPortUnavailable: Port $port is busy. Choose another port.
   errorFailed: The connection couldn't be started.
@@ -522,7 +524,7 @@ mcp:
   newToken: New token
   newTokenConfirm: The current token stops working at once. Claude Code will need the new command.
   command: Command for Claude Code
-  commandSubtitle: Run this once in Termux on this tablet.
+  commandSubtitle: Run this once on this tablet, where Claude Code is installed (e.g. Ubuntu in Termux).
   copy: Copy
   copied: Copied
   privacy: Text Claude reads is sent to Anthropic when you use it. The app itself sends nothing anywhere.
