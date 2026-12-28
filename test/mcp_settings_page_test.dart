@@ -32,7 +32,12 @@ void main() {
         TranslationProvider(child: const MaterialApp(home: McpSettingsPage())),
       );
       await tester.pump();
-      await tester.scrollUntilVisible(find.text(t.mcp.addFolder), 100);
+      await tester.scrollUntilVisible(
+        find.text(t.mcp.addFolder),
+        100,
+        // the port field is scrollable too
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text(t.mcp.addFolder));
       for (var i = 0; i < 20; i++) {
         await tester.runAsync(
