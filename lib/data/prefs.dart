@@ -11,7 +11,6 @@ import 'package:saber/components/navbar/responsive_navbar.dart';
 import 'package:saber/data/backup/backup_policy.dart';
 import 'package:saber/data/codecs/base64_codec.dart';
 import 'package:saber/data/editor/tape_stroke.dart';
-import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/quota.dart';
 import 'package:saber/data/sentry/sentry_consent.dart';
 import 'package:saber/data/tools/pen.dart';
@@ -471,9 +470,11 @@ class Stows {
     volatile: !_isOnMainIsolate,
   );
 
+  /// Off by default, since it looks for versions of the official Saber app,
+  /// which can't be installed over this one.
   final shouldCheckForUpdates = PlainStow(
     'shouldCheckForUpdates',
-    FlavorConfig.shouldCheckForUpdatesByDefault && !Platform.isLinux,
+    false,
     volatile: !_isOnMainIsolate,
   );
   final shouldAlwaysAlertForUpdates = PlainStow(

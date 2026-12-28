@@ -46,7 +46,7 @@ home:
     importFiles: 'Birden fazla dosya'
     importFolder: 'Klasör'
     doubleTapHint: 'Hemen not oluşturmak için "+" işaretine çift dokunun'
-  welcome: Saber'a hoş geldiniz
+  welcome: Hoş geldiniz
   invalidFormat: Seçtiğiniz dosya desteklenmiyor. Lütfen bir .sbn, .sbn2, .sba veya .pdf dosyası seçin.
   noFiles: Dosya yok
   noPreviewAvailable: Önizleme mevcut değil
@@ -171,11 +171,11 @@ settings:
     autosave: Otomatik kayıt
     shapeRecognitionDelay: Şekil tanıma gecikmesi
     autoStraightenLines: Çizgileri otomatik düzleştir
-    customDataDir: Özel Saber klasörü
+    customDataDir: Özel not klasörü
     sentry: Hata raporlama
   prefDescriptions:
     hyperlegibleFont: Atkinson Hyperlegible, görme sorunu yaşayanların okumasını kolaylaştıran bir fonttur
-    allowInsecureConnections: (Önerilmez) Saber'ın kendinden imzalı/güvensiz sertifika kullanan sunuculara bağlanmasına izin verir
+    allowInsecureConnections: (Önerilmez) Uygulamanın kendinden imzalı/güvensiz sertifika kullanan sunuculara bağlanmasına izin verir
     preferGreyscale: E-mürekkep ekranlar için
     editorInvertImports: Kapalıyken içe aktarılan dosyalar özgün renklerinde kalır
     autoClearWhiteboardOnExit: Diğer cihazlarınıza senkronize edilmeye devam edecek
@@ -222,7 +222,7 @@ settings:
     title: Ayarı sıfırlamak istiyor musunuz?
     button: Sıfırla
   resyncEverything: Her şeyi yeniden senkronize et
-  openDataDir: Saber klasörünü aç
+  openDataDir: Not klasörünü aç
   customDataDir:
     cancel: İptal
     select: Seç
@@ -321,7 +321,7 @@ backup:
     folderUnavailable: Not klasörü okunamadı.
     noSpace: Cihazda yeterli boş alan yok.
     verificationFailed: Yeni yedek bozuk çıktı ve silindi. Önceki yedekler duruyor.
-    notABackup: Bu dosya bir Saber yedeği değil veya yarım kalmış.
+    notABackup: Bu dosya bu uygulamanın yedeği değil veya yarım kalmış.
     damaged: Bu yedek bozuk.
     unsafe: Bu dosyada güvenli olmayan dosya adları var, bu yüzden açılmadı.
     tooLarge: Bu yedek izin verilenden büyük.
@@ -379,7 +379,7 @@ login:
     - q: Henüz bir şifreleme parolası belirlemedim. Nereden alacağım?
       a: |-
         Yeni bir şifreleme parolası belirleyip yukarıya yazın.
-        Saber şifreleme anahtarını bu parolayı kullanarak üretecek.
+        Uygulama şifreleme anahtarını bu parolayı kullanarak üretecek.
     - q: Nextcloud parolamla şifreleme parolam aynı olabilir mi?
       a: Evet fakat unutmayın ki bu durumda Nextcloud parolanıza sahip herhangi birisi notlarınıza da erişebilir.
 profile:
@@ -396,19 +396,20 @@ profile:
   - q: Çıkış yaparsam notlarımı kaybedecek miyim?
     a: Hayır. Notlarınız hem cihazınızda hem de sunucuda tutuluyor olacak. Siz tekrardan giriş yapana dek notlarınız senkronize edilmeyecek. Veri kaybı yaşamamak için çıkış yapmadan önce senkronizasyonun tamamlandığından emin olun (ana sayfada senkronizasyon ilerlemesini görebilirsiniz).
   - q: Nextcloud parolamı nasıl değiştirebilirim?
-    a: Sunucu websitesine gidin ve hesabınıza giriş yapın. Arayüzde Ayarlar > Güvenlik > Parola değiştir yolunu takip edin. Parolanızı değiştirdikten sonra Saber'dan çıkış yapıp tekrardan giriş yapmanız gerekecek.
+    a: Sunucu websitesine gidin ve hesabınıza giriş yapın. Arayüzde Ayarlar > Güvenlik > Parola değiştir yolunu takip edin. Parolanızı değiştirdikten sonra uygulamadan çıkış yapıp tekrardan giriş yapmanız gerekecek.
   - q: Şifreleme parolamı nasıl değiştirebilirim?
     a: |-
-      "1. Saber'dan çıkış yap. Veri kaybı yaşamamak için çıkış yapmadan önce senkronizasyonun tamamlandığından emin olun (ana sayfada senkronizasyon ilerlemesini görebilirsiniz)."
+      "1. Uygulamadan çıkış yap. Veri kaybı yaşamamak için çıkış yapmadan önce senkronizasyonun tamamlandığından emin olun (ana sayfada senkronizasyon ilerlemesini görebilirsiniz)."
       2. Sunucu websitesine gidin ve 'Saber' klasörünü silin. Bu sunucudaki tüm notları silecek.
-      "3. Saber'a giriş yap. Tekrar giriş yaparken yeni şifreleme parolanızı belirleyebilirsiniz.
-      4. Diğer cihazlarınızda da Saber'dan çıkış yapıp tekrar giriş yapmayı unutmayın.
+      "3. Uygulamaya giriş yap. Tekrar giriş yaparken yeni şifreleme parolanızı belirleyebilirsiniz.
+      4. Diğer cihazlarınızda da uygulamadan çıkış yapıp tekrar giriş yapmayı unutmayın.
   - q: Hesabımı nasıl silebilirim?
     a: |-
       Üstte yer alan "@:profile.quickLinks.deleteAccount" butonuna tıklayın, gerekirse giriş yapın.
       Eğer resmi Saber sunucusunu kullanıyorsanız hesabınız 1 haftalık bekleme süresinden sonra silinecek. adilhanney@disroot.org adresinden benimle iletişime geçerek silinme talebini iptal edebilirsiniz.
       Eğer üçüncü parti bir sunucu kullanıyorsanız hesabınızı silme seçeneği sunulmuyor olabilir: daha fazla bilgi için ilgili sunucunun gizlilik politikasını inceleyin.
 appInfo:
+  basedOnSaber: Bu uygulama, Adil Hanney'nin Saber uygulamasının (github.com/saber-notes/saber) değiştirilmiş bir sürümüdür (2026) ve GNU GPL v3 ile lisanslanmıştır. Resmi Saber uygulaması değildir.
   licenseNotice: |-
     Saber  Copyright © 2022-$buildYear  Adil Hanney
     Bu program hiçbir şeyi garanti etmez ve güvence vermez.
@@ -532,7 +533,7 @@ editor:
     watchingServer: Şu an sunucudaki güncellemeler için bekliyorsunuz. Bu modda düzenleme devre dışıdır.
     corrupted: Not açılamadı. Bozulmuş veya hala indirilmekte olabilir.
   versionTooNew:
-    title: Bu not Saber'ın yeni bir versiyonunda düzenlenmiş
+    title: Bu not uygulamanın daha yeni bir sürümünde düzenlenmiş
     subtitle: Bu notu düzenlemek veri kaybına sebep olabilir. Bunu görmezden gelerek düzenlemek ister misiniz?
     allowEditing: Düzenlemeye izin ver
   quill:
@@ -631,7 +632,7 @@ mcp:
   copy: Kopyala
   copied: Kopyalandı
   privacy: Claude'un okuduğu metin kullanıldığında Anthropic'e gönderilir. Uygulamanın kendisi hiçbir yere bir şey göndermez.
-  battery: Bağlantı açıkken bir bildirim, Termux önde olsa bile uygulamayı çalışır tutar. Pil ayarları (Huawei'de uygulama başlatma ve pil optimizasyonu seçenekleri) yine de durdurabilir. Saber'a izin verin.
+  battery: Bağlantı açıkken bir bildirim, Termux önde olsa bile uygulamayı çalışır tutar. Pil ayarları (Huawei'de uygulama başlatma ve pil optimizasyonu seçenekleri) yine de durdurabilir. Bu uygulamaya izin verin.
   notificationsOff: Bildirimler kapalı; Android bağlantıyı arka planda durdurabilir.
   proposals: Düzenleme önerileri
   proposalsPending: $n öneri incelemeyi bekliyor

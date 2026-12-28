@@ -75,7 +75,7 @@ class _Translations$home$tr extends Translations$home$en {
 	@override late final _Translations$home$tooltips$tr tooltips = _Translations$home$tooltips$tr._(_root);
 	@override late final _Translations$home$create$tr create = _Translations$home$create$tr._(_root);
 	@override late final _Translations$home$library$tr library = _Translations$home$library$tr._(_root);
-	@override String get welcome => 'Saber\'a hoş geldiniz';
+	@override String get welcome => 'Hoş geldiniz';
 	@override String get invalidFormat => 'Seçtiğiniz dosya desteklenmiyor. Lütfen bir .sbn, .sbn2, .sba veya .pdf dosyası seçin.';
 	@override String get noFiles => 'Dosya yok';
 	@override String get noPreviewAvailable => 'Önizleme mevcut değil';
@@ -126,7 +126,7 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override late final _Translations$settings$penTest$tr penTest = _Translations$settings$penTest$tr._(_root);
 	@override late final _Translations$settings$reset$tr reset = _Translations$settings$reset$tr._(_root);
 	@override String get resyncEverything => 'Her şeyi yeniden senkronize et';
-	@override String get openDataDir => 'Saber klasörünü aç';
+	@override String get openDataDir => 'Not klasörünü aç';
 	@override late final _Translations$settings$customDataDir$tr customDataDir = _Translations$settings$customDataDir$tr._(_root);
 	@override String get autosaveDisabled => 'Asla';
 	@override String get shapeRecognitionDisabled => 'Asla';
@@ -222,6 +222,7 @@ class _Translations$appInfo$tr extends Translations$appInfo$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override String get basedOnSaber => 'Bu uygulama, Adil Hanney\'nin Saber uygulamasının (github.com/saber-notes/saber) değiştirilmiş bir sürümüdür (2026) ve GNU GPL v3 ile lisanslanmıştır. Resmi Saber uygulaması değildir.';
 	@override String licenseNotice({required Object buildYear}) => 'Saber  Copyright © 2022-${buildYear}  Adil Hanney\nBu program hiçbir şeyi garanti etmez ve güvence vermez.\nBu program özgür (free) bir yazılımdır ve belli koşullar sağlandığında yeniden dağıtıma müsaittir.';
 	@override String get debug => 'DEBUG';
 	@override String get sponsorButton => 'Beni sponsorlamak veya daha fazla alan satın almak için buraya tıkla';
@@ -329,7 +330,7 @@ class _Translations$mcp$tr extends Translations$mcp$en {
 	@override String get copy => 'Kopyala';
 	@override String get copied => 'Kopyalandı';
 	@override String get privacy => 'Claude\'un okuduğu metin kullanıldığında Anthropic\'e gönderilir. Uygulamanın kendisi hiçbir yere bir şey göndermez.';
-	@override String get battery => 'Bağlantı açıkken bir bildirim, Termux önde olsa bile uygulamayı çalışır tutar. Pil ayarları (Huawei\'de uygulama başlatma ve pil optimizasyonu seçenekleri) yine de durdurabilir. Saber\'a izin verin.';
+	@override String get battery => 'Bağlantı açıkken bir bildirim, Termux önde olsa bile uygulamayı çalışır tutar. Pil ayarları (Huawei\'de uygulama başlatma ve pil optimizasyonu seçenekleri) yine de durdurabilir. Bu uygulamaya izin verin.';
 	@override String get notificationsOff => 'Bildirimler kapalı; Android bağlantıyı arka planda durdurabilir.';
 	@override String get proposals => 'Düzenleme önerileri';
 	@override String proposalsPending({required Object n}) => '${n} öneri incelemeyi bekliyor';
@@ -694,7 +695,7 @@ class _Translations$settings$prefLabels$tr extends Translations$settings$prefLab
 	@override String get autosave => 'Otomatik kayıt';
 	@override String get shapeRecognitionDelay => 'Şekil tanıma gecikmesi';
 	@override String get autoStraightenLines => 'Çizgileri otomatik düzleştir';
-	@override String get customDataDir => 'Özel Saber klasörü';
+	@override String get customDataDir => 'Özel not klasörü';
 	@override String get sentry => 'Hata raporlama';
 }
 
@@ -706,7 +707,7 @@ class _Translations$settings$prefDescriptions$tr extends Translations$settings$p
 
 	// Translations
 	@override String get hyperlegibleFont => 'Atkinson Hyperlegible, görme sorunu yaşayanların okumasını kolaylaştıran bir fonttur';
-	@override String get allowInsecureConnections => '(Önerilmez) Saber\'ın kendinden imzalı/güvensiz sertifika kullanan sunuculara bağlanmasına izin verir';
+	@override String get allowInsecureConnections => '(Önerilmez) Uygulamanın kendinden imzalı/güvensiz sertifika kullanan sunuculara bağlanmasına izin verir';
 	@override String get preferGreyscale => 'E-mürekkep ekranlar için';
 	@override String get editorInvertImports => 'Kapalıyken içe aktarılan dosyalar özgün renklerinde kalır';
 	@override String get autoClearWhiteboardOnExit => 'Diğer cihazlarınıza senkronize edilmeye devam edecek';
@@ -934,7 +935,7 @@ class _Translations$backup$errors$tr extends Translations$backup$errors$en {
 	@override String get folderUnavailable => 'Not klasörü okunamadı.';
 	@override String get noSpace => 'Cihazda yeterli boş alan yok.';
 	@override String get verificationFailed => 'Yeni yedek bozuk çıktı ve silindi. Önceki yedekler duruyor.';
-	@override String get notABackup => 'Bu dosya bir Saber yedeği değil veya yarım kalmış.';
+	@override String get notABackup => 'Bu dosya bu uygulamanın yedeği değil veya yarım kalmış.';
 	@override String get damaged => 'Bu yedek bozuk.';
 	@override String get unsafe => 'Bu dosyada güvenli olmayan dosya adları var, bu yüzden açılmadı.';
 	@override String get tooLarge => 'Bu yedek izin verilenden büyük.';
@@ -1051,7 +1052,7 @@ class _Translations$profile$faq$1$tr extends Translations$profile$faq$1$en {
 
 	// Translations
 	@override String get q => 'Nextcloud parolamı nasıl değiştirebilirim?';
-	@override String get a => 'Sunucu websitesine gidin ve hesabınıza giriş yapın. Arayüzde Ayarlar > Güvenlik > Parola değiştir yolunu takip edin. Parolanızı değiştirdikten sonra Saber\'dan çıkış yapıp tekrardan giriş yapmanız gerekecek.';
+	@override String get a => 'Sunucu websitesine gidin ve hesabınıza giriş yapın. Arayüzde Ayarlar > Güvenlik > Parola değiştir yolunu takip edin. Parolanızı değiştirdikten sonra uygulamadan çıkış yapıp tekrardan giriş yapmanız gerekecek.';
 }
 
 // Path: profile.faq.2
@@ -1062,7 +1063,7 @@ class _Translations$profile$faq$2$tr extends Translations$profile$faq$2$en {
 
 	// Translations
 	@override String get q => 'Şifreleme parolamı nasıl değiştirebilirim?';
-	@override String get a => '"1. Saber\'dan çıkış yap. Veri kaybı yaşamamak için çıkış yapmadan önce senkronizasyonun tamamlandığından emin olun (ana sayfada senkronizasyon ilerlemesini görebilirsiniz)."\n2. Sunucu websitesine gidin ve \'Saber\' klasörünü silin. Bu sunucudaki tüm notları silecek.\n"3. Saber\'a giriş yap. Tekrar giriş yaparken yeni şifreleme parolanızı belirleyebilirsiniz.\n4. Diğer cihazlarınızda da Saber\'dan çıkış yapıp tekrar giriş yapmayı unutmayın.';
+	@override String get a => '"1. Uygulamadan çıkış yap. Veri kaybı yaşamamak için çıkış yapmadan önce senkronizasyonun tamamlandığından emin olun (ana sayfada senkronizasyon ilerlemesini görebilirsiniz)."\n2. Sunucu websitesine gidin ve \'Saber\' klasörünü silin. Bu sunucudaki tüm notları silecek.\n"3. Uygulamaya giriş yap. Tekrar giriş yaparken yeni şifreleme parolanızı belirleyebilirsiniz.\n4. Diğer cihazlarınızda da uygulamadan çıkış yapıp tekrar giriş yapmayı unutmayın.';
 }
 
 // Path: profile.faq.3
@@ -1259,7 +1260,7 @@ class _Translations$editor$versionTooNew$tr extends Translations$editor$versionT
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Bu not Saber\'ın yeni bir versiyonunda düzenlenmiş';
+	@override String get title => 'Bu not uygulamanın daha yeni bir sürümünde düzenlenmiş';
 	@override String get subtitle => 'Bu notu düzenlemek veri kaybına sebep olabilir. Bunu görmezden gelerek düzenlemek ister misiniz?';
 	@override String get allowEditing => 'Düzenlemeye izin ver';
 }
@@ -1473,7 +1474,7 @@ class _Translations$login$encLoginStep$encFaq$1$tr extends Translations$login$en
 
 	// Translations
 	@override String get q => 'Henüz bir şifreleme parolası belirlemedim. Nereden alacağım?';
-	@override String get a => 'Yeni bir şifreleme parolası belirleyip yukarıya yazın.\nSaber şifreleme anahtarını bu parolayı kullanarak üretecek.';
+	@override String get a => 'Yeni bir şifreleme parolası belirleyip yukarıya yazın.\nUygulama şifreleme anahtarını bu parolayı kullanarak üretecek.';
 }
 
 // Path: login.encLoginStep.encFaq.2

@@ -46,7 +46,7 @@ home:
     importFiles: 'Several files'
     importFolder: 'Folder'
     doubleTapHint: 'Double-tap "+" to create a note right away'
-  welcome: Welcome to Saber
+  welcome: Welcome
   invalidFormat: The file you selected is not supported. Please select an sbn, sbn2, sba, or pdf file.
   noFiles: No files found
   noPreviewAvailable: No preview available
@@ -171,11 +171,11 @@ settings:
     autosave: Auto-save
     shapeRecognitionDelay: Shape recognition delay
     autoStraightenLines: Auto straighten lines
-    customDataDir: Custom Saber folder
+    customDataDir: Custom notes folder
     sentry: Error reporting
   prefDescriptions:
     hyperlegibleFont: Increases legibility for users with low vision
-    allowInsecureConnections: (Not recommended) Allow Saber to connect to servers with self-signed/untrusted certificates
+    allowInsecureConnections: (Not recommended) Allow the app to connect to servers with self-signed/untrusted certificates
     preferGreyscale: For e-ink displays
     editorInvertImports: When off, imported files keep their original colors
     autoClearWhiteboardOnExit: Clears the whiteboard after you exit the app
@@ -222,7 +222,7 @@ settings:
     title: Reset this setting?
     button: Reset
   resyncEverything: Resync everything
-  openDataDir: Open Saber folder
+  openDataDir: Open notes folder
   customDataDir:
     cancel: Cancel
     select: Select
@@ -321,7 +321,7 @@ backup:
     folderUnavailable: The notes folder could not be read.
     noSpace: There is not enough free space on the device.
     verificationFailed: The new backup turned out to be damaged and was discarded. Earlier backups were kept.
-    notABackup: This file is not a Saber backup, or it is cut off.
+    notABackup: This file is not a backup of this app, or it is cut off.
     damaged: This backup is damaged.
     unsafe: This file contains unsafe file names, so it was not opened.
     tooLarge: This backup is larger than allowed.
@@ -379,7 +379,7 @@ login:
     - q: I haven't set an encryption password yet. Where do I get it?
       a: |-
         Choose a new encryption password and enter it above.
-        Saber will generate your encryption keys from this password automatically.
+        The app will generate your encryption keys from this password automatically.
     - q: Can I use the same password as my Nextcloud account?
       a: Yes, but keep in mind that it would be easier for the server administrator or someone else to access your notes if they gain access to your Nextcloud account.
 profile:
@@ -396,20 +396,21 @@ profile:
   - q: Will I lose my notes if I log out?
     a: No. Your notes will remain both on your device and on the server. They won't be synced with the server until you log back in. Make sure syncing is complete before logging out so you don't lose any data (see the sync progress on the home screen).
   - q: How do I change my Nextcloud password?
-    a: Go to your server website and log in. Then go to Settings > Security > Change password. You'll need to log out and log back in to Saber after changing your password.
+    a: Go to your server website and log in. Then go to Settings > Security > Change password. You'll need to log out and log back in to the app after changing your password.
   - q: How do I change my encryption password?
     a: |-
       0. Make sure syncing is complete (see the sync progress on the home screen).
-      1. Log out of Saber.
+      1. Log out of the app.
       2. Go to your server website and delete your 'Saber' folder. This will delete all your notes from the server.
-      3. Log back in to Saber. You can choose a new encryption password when logging in.
-      4. Don't forget to log out and log back in to Saber on your other devices too.
+      3. Log back in to the app. You can choose a new encryption password when logging in.
+      4. Don't forget to log out and log back in on your other devices too.
   - q: How can I delete my account?
     a: |-
       Tap on the "@:profile.quickLinks.deleteAccount" button above, and login if needed.
       If you are using the official Saber server, your account will be deleted after a 1 week grace period. You can contact me at adilhanney@disroot.org during this period to cancel the deletion.
       If you are using a third party server, there might not be an option to delete your account: you'll need to consult the server's privacy policy for more information.
 appInfo:
+  basedOnSaber: This app is a modified version (2026) of Saber by Adil Hanney (github.com/saber-notes/saber), under the GNU GPL v3. It is not the official Saber app.
   licenseNotice: |-
     Saber  Copyright © 2022-$buildYear  Adil Hanney
     This program comes with absolutely no warranty. This is free software, and you are welcome to redistribute it under certain conditions.
@@ -532,7 +533,7 @@ editor:
     watchingServer: You are currently watching for updates on the server. Editing is disabled in this mode.
     corrupted: Failed to load note. It may be corrupted or still being downloaded.
   versionTooNew:
-    title: This note was edited using a newer version of Saber
+    title: This note was edited using a newer version of the app
     subtitle: Editing this note may result in some information being lost. Do you want to ignore this and edit it anyway?
     allowEditing: Allow editing
   quill:
@@ -631,7 +632,7 @@ mcp:
   copy: Copy
   copied: Copied
   privacy: Text Claude reads is sent to Anthropic when you use it. The app itself sends nothing anywhere.
-  battery: While the connection is on, a notification keeps the app running, even with Termux in front. Battery settings (on Huawei, the app launch and battery optimisation options) can still stop it. Allow Saber there.
+  battery: While the connection is on, a notification keeps the app running, even with Termux in front. Battery settings (on Huawei, the app launch and battery optimisation options) can still stop it. Allow this app there.
   notificationsOff: Notifications are off, so Android may stop the connection in the background.
   proposals: Organisation proposals
   proposalsPending: $n waiting for review
