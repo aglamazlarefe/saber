@@ -71,6 +71,21 @@ class Stroke {
     _highQualityPolygon = null;
     _lowQualityPath = null;
     _highQualityPath = null;
+    _outlineIsUnique = false;
+  }
+
+  /// Whether the outline was made while simulating the pressure. That changes
+  /// the points, so making it again would give a slightly different outline.
+  var _outlineIsUnique = false;
+
+  /// The number of points in the outlines that are kept in memory.
+  int get cachedOutlineLength =>
+      (_lowQualityPolygon?.length ?? 0) + (_highQualityPolygon?.length ?? 0);
+
+  /// Frees the outlines. They are made again from the points when needed.
+  void dropCachedOutlines() {
+    if (_outlineIsUnique) return;
+    markPolygonNeedsUpdating();
   }
 
   new({
@@ -251,6 +266,7 @@ class Stroke {
     );
 
     if (rememberSimulatedPressure) {
+      _outlineIsUnique = true;
       // Ensure we don't simulate pressure again
       options.simulatePressure = false;
       // Remove points that are too close together

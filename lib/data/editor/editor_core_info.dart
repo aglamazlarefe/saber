@@ -376,12 +376,21 @@ class EditorCoreInfo {
       return EditorCoreInfo(filePath: path);
     }
 
-    return loadFromFileContents(
+    final coreInfo = await loadFromFileContents(
       jsonString: jsonString,
       bsonBytes: bsonBytes,
       path: path,
       onlyFirstPage: onlyFirstPage,
     );
+    if (!onlyFirstPage && !coreInfo.readOnly) {
+      final usedAssets = OrderedAssetCache();
+      for (final page in coreInfo.pages) {
+        page.backgroundImage?.toJson(usedAssets);
+        for (final image in page.images) image.toJson(usedAssets);
+      }
+      coreInfo.assetCache.findAssetFiles(path + Editor.extension, usedAssets);
+    }
+    return coreInfo;
   }
 
   @visibleForTesting
@@ -477,9 +486,11 @@ class EditorCoreInfo {
 
   /// Returns the json map and a list of assets.
   /// Assets are stored in separate files.
-  (Map<String, dynamic> json, OrderedAssetCache) toJson() {
+  (Map<String, dynamic> json, OrderedAssetCache) toJson([
+    OrderedAssetCache? initialAssets,
+  ]) {
     /// This will be populated in various [toJson] methods.
-    final OrderedAssetCache assets = OrderedAssetCache();
+    final assets = initialAssets ?? OrderedAssetCache();
 
     final json = {
       'v': sbnVersion,
@@ -514,8 +525,8 @@ class EditorCoreInfo {
 
     await Future.wait([
       for (int i = 0; i < assets.length; ++i)
-        assets
-            .getBytes(i)
+        assetCache
+            .readAsset(assets, i)
             .then(
               (bytes) => archive.addFile(
                 ArchiveFile('$filePath.$i', bytes.length, bytes),
@@ -527,11 +538,17 @@ class EditorCoreInfo {
   }
 
   /// Returns the bson bytes and the assets.
+  ///
+  /// Set [keepAssetIndices] when saving over the note that this was loaded
+  /// from, see [AssetCache.assignIndices].
   (Uint8List bson, OrderedAssetCache assets) saveToBinary({
     required int? currentPageIndex,
+    bool keepAssetIndices = false,
   }) {
     initialPageIndex = currentPageIndex ?? initialPageIndex;
-    final (json, assets) = toJson();
+    final (json, assets) = keepAssetIndices
+        ? assetCache.assignIndices(filePath + Editor.extension, toJson)
+        : toJson();
     final bson = BsonCodec.serialize(json);
     return (bson.byteList, assets);
   }

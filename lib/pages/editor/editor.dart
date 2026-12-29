@@ -210,7 +210,12 @@ class EditorState extends State<Editor> {
   /// Makes the tabs' path the path of the note, in case it was moved elsewhere.
   void _syncPathFromTabs() {
     final path = widget.tabListener?.currentPath;
-    if (path != null && path.isNotEmpty) coreInfo.filePath = path;
+    if (path == null || path.isEmpty || path == coreInfo.filePath) return;
+    coreInfo.assetCache.onNoteMoved(
+      coreInfo.filePath + Editor.extension,
+      path + Editor.extension,
+    );
+    coreInfo.filePath = path;
   }
 
   /// The scroll and zoom of this note, for restoring it later.
@@ -1561,25 +1566,16 @@ class EditorState extends State<Editor> {
     try {
       (bson, assets) = coreInfo.saveToBinary(
         currentPageIndex: currentPageIndex,
+        keepAssetIndices: true,
       );
     } finally {
       coreInfo.assetCache.allowRemovingAssets = true;
     }
     try {
-      await Future.wait([
-        FileManager.writeFile(filePath, bson, awaitWrite: true),
-        for (int i = 0; i < assets.length; ++i)
-          assets
-              .getBytes(i)
-              .then(
-                (bytes) => FileManager.writeFile(
-                  '$filePath.$i',
-                  bytes,
-                  awaitWrite: true,
-                ),
-              ),
-        FileManager.removeUnusedAssets(filePath, numAssets: assets.length),
-      ]);
+      // The assets come first, so that the note never refers to missing ones
+      await coreInfo.assetCache.writeAssets(assets, filePath);
+      await FileManager.writeFile(filePath, bson, awaitWrite: true);
+      await FileManager.removeUnusedAssets(filePath, numAssets: assets.length);
       history.markAsSaved(savedState);
       _savedSignature = signature;
       _writtenOnce = true;
@@ -1662,6 +1658,10 @@ class EditorState extends State<Editor> {
       coreInfo.filePath = coreInfo.filePath.substring(
         0,
         coreInfo.filePath.lastIndexOf(Editor.extension),
+      );
+      coreInfo.assetCache.onNoteMoved(
+        oldPath + Editor.extension,
+        coreInfo.filePath + Editor.extension,
       );
       needsNaming = false;
       widget.tabListener?.onNotePathChanged(oldPath, coreInfo.filePath);
