@@ -20,6 +20,7 @@ class MainActivity: FlutterActivity() {
     private var wordConverterChannel: WordConverterChannel? = null
     private var mcpServiceChannel: McpServiceChannel? = null
     private var folderImportChannel: FolderImportChannel? = null
+    private var refreshRate: RefreshRateController? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -34,6 +35,19 @@ class MainActivity: FlutterActivity() {
                 } else {
                     result.notImplemented()
                 }
+            }
+        }
+        val refreshRateController = RefreshRateController(window)
+        refreshRate = refreshRateController
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.adilhanney.saber/screen_refresh"
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "setSlowWhenIdle") {
+                refreshRateController.slowWhenIdle = call.arguments == true
+                result.success(null)
+            } else {
+                result.notImplemented()
             }
         }
         wordConverterChannel = WordConverterChannel(
@@ -61,6 +75,7 @@ class MainActivity: FlutterActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        refreshRate?.onInput()
         if (reportAllKeys) {
             stylusChannel?.invokeMethod("keyEvent", mapOf(
                 "keyCode" to event.keyCode,
@@ -78,7 +93,14 @@ class MainActivity: FlutterActivity() {
         return true
     }
 
+    /** The pen hovering above the screen, or a mouse. */
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        refreshRate?.onInput()
+        return super.dispatchGenericMotionEvent(event)
+    }
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        refreshRate?.onInput()
         // Stop batching stylus events until the next frame, so ink gets them sooner.
         if (event.actionMasked == MotionEvent.ACTION_DOWN &&
             event.isFromSource(InputDevice.SOURCE_STYLUS)
@@ -100,29 +122,16 @@ class MainActivity: FlutterActivity() {
 
         val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
         windowInsetsController.isAppearanceLightNavigationBars = true
-
-        requestFastestRefreshRate()
     }
 
-    /**
-     * Asks for the fastest refresh rate at the current resolution.
-     * Apps otherwise may stay at 60 Hz on high-refresh displays.
-     */
-    private fun requestFastestRefreshRate() {
-        @Suppress("DEPRECATION")
-        val display = windowManager.defaultDisplay
-        val current = display.mode
-        val fastest = display.supportedModes
-            .filter {
-                it.physicalWidth == current.physicalWidth &&
-                    it.physicalHeight == current.physicalHeight
-            }
-            .maxByOrNull { it.refreshRate } ?: return
-        if (fastest.modeId == current.modeId) return
+    override fun onResume() {
+        super.onResume()
+        refreshRate?.onResume()
+    }
 
-        val params = window.attributes
-        params.preferredDisplayModeId = fastest.modeId
-        window.attributes = params
+    override fun onPause() {
+        refreshRate?.onPause()
+        super.onPause()
     }
 
     companion object {

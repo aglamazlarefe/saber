@@ -1522,6 +1522,9 @@ class Translations$settings$prefLabels$en {
 	/// en: 'Custom notes folder'
 	String get customDataDir => 'Custom notes folder';
 
+	/// en: 'Slow the screen down when idle'
+	String get slowScreenWhenIdle => 'Slow the screen down when idle';
+
 	/// en: 'Compress old notes'
 	String get compressOldNotes => 'Compress old notes';
 
@@ -1580,6 +1583,9 @@ class Translations$settings$prefDescriptions$en {
 
 	/// en: 'Tell me about updates as soon as they're available'
 	String get shouldAlwaysAlertForUpdates => 'Tell me about updates as soon as they\'re available';
+
+	/// en: 'Saves battery while you read. The screen speeds up again as soon as you touch it'
+	String get slowScreenWhenIdle => 'Saves battery while you read. The screen speeds up again as soon as you touch it';
 
 	/// en: 'Notes not opened for a month take up less space. Nothing is lost, and they open as usual'
 	String get compressOldNotes => 'Notes not opened for a month take up less space. Nothing is lost, and they open as usual';

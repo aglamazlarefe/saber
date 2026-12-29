@@ -463,6 +463,13 @@ class Stows {
     volatile: !_isOnMainIsolate,
   );
 
+  /// See `ScreenRefresh`.
+  final slowScreenWhenIdle = PlainStow(
+    'slowScreenWhenIdle',
+    true,
+    volatile: !_isOnMainIsolate,
+  );
+
   final compressOldNotes = PlainStow(
     'compressOldNotes',
     true,

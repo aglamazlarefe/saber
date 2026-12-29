@@ -172,6 +172,7 @@ settings:
     shapeRecognitionDelay: Shape recognition delay
     autoStraightenLines: Auto straighten lines
     customDataDir: Custom notes folder
+    slowScreenWhenIdle: Slow the screen down when idle
     compressOldNotes: Compress old notes
     sentry: Error reporting
   prefDescriptions:
@@ -193,6 +194,7 @@ settings:
     shapeRecognitionDelay: How often to update the shape preview
     autoStraightenLines: Straightens long lines without having to use the shape pen
     shouldAlwaysAlertForUpdates: Tell me about updates as soon as they're available
+    slowScreenWhenIdle: Saves battery while you read. The screen speeds up again as soon as you touch it
     compressOldNotes: Notes not opened for a month take up less space. Nothing is lost, and they open as usual
     sentry:
       active: Active

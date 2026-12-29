@@ -30,6 +30,7 @@ import 'package:saber/data/nextcloud/nc_http_overrides.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/routes.dart';
+import 'package:saber/data/screen_refresh.dart';
 import 'package:saber/data/sentry/sentry_init.dart';
 import 'package:saber/data/tools/stroke_properties.dart';
 import 'package:saber/data/word_converter.dart';
@@ -142,6 +143,7 @@ Future<void> appRunner(List<String> args) async {
   setupBackgroundSync();
   unawaited(BackupScheduler.start(doBackgroundSync));
   unawaited(NoteCompressor.instance.start());
+  unawaited(ScreenRefresh.init());
 }
 
 void startSyncAfterLoaded() async {
