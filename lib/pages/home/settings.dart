@@ -632,6 +632,12 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                     ),
+                    SettingsSwitch(
+                      title: t.settings.prefLabels.compressOldNotes,
+                      subtitle: t.settings.prefDescriptions.compressOldNotes,
+                      icon: Icons.compress,
+                      pref: stows.compressOldNotes,
+                    ),
                     if (Platform.isWindows ||
                         Platform.isLinux ||
                         Platform.isMacOS)

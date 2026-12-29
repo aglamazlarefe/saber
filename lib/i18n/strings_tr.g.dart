@@ -742,6 +742,7 @@ class _Translations$settings$prefLabels$tr extends Translations$settings$prefLab
 	@override String get shapeRecognitionDelay => 'Şekil tanıma gecikmesi';
 	@override String get autoStraightenLines => 'Çizgileri otomatik düzleştir';
 	@override String get customDataDir => 'Özel not klasörü';
+	@override String get compressOldNotes => 'Eski notları sıkıştır';
 	@override String get sentry => 'Hata raporlama';
 }
 
@@ -767,6 +768,7 @@ class _Translations$settings$prefDescriptions$tr extends Translations$settings$p
 	@override String get shapeRecognitionDelay => 'Çizilen şekilleri tanımlama sıklığını belirler';
 	@override String get autoStraightenLines => 'Şekil aracını kullanmadığınızda da çizgileri düzleştirir';
 	@override String get shouldAlwaysAlertForUpdates => 'Güncelleme mevcut olduğu gibi bana haber ver';
+	@override String get compressOldNotes => 'Bir aydır açılmayan notlar daha az yer kaplar. Hiçbir şey kaybolmaz, her zamanki gibi açılırlar';
 	@override late final _Translations$settings$prefDescriptions$sentry$tr sentry = _Translations$settings$prefDescriptions$sentry$tr._(_root);
 }
 

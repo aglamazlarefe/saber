@@ -172,6 +172,7 @@ settings:
     shapeRecognitionDelay: Şekil tanıma gecikmesi
     autoStraightenLines: Çizgileri otomatik düzleştir
     customDataDir: Özel not klasörü
+    compressOldNotes: Eski notları sıkıştır
     sentry: Hata raporlama
   prefDescriptions:
     hyperlegibleFont: Atkinson Hyperlegible, görme sorunu yaşayanların okumasını kolaylaştıran bir fonttur
@@ -192,6 +193,7 @@ settings:
     shapeRecognitionDelay: Çizilen şekilleri tanımlama sıklığını belirler
     autoStraightenLines: Şekil aracını kullanmadığınızda da çizgileri düzleştirir
     shouldAlwaysAlertForUpdates: Güncelleme mevcut olduğu gibi bana haber ver
+    compressOldNotes: Bir aydır açılmayan notlar daha az yer kaplar. Hiçbir şey kaybolmaz, her zamanki gibi açılırlar
     sentry:
       active: Aktif
       inactive: Devre dışı

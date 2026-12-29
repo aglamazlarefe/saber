@@ -10,6 +10,7 @@ import 'package:logging/logging.dart';
 import 'package:nextcloud/nextcloud.dart';
 import 'package:nextcloud/webdav.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/file_manager/note_compression.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/nextcloud/errors.dart';
 import 'package:saber/data/nextcloud/nextcloud_client_extension.dart';
@@ -298,6 +299,7 @@ class const SaberSyncInterface()
     final encrypter = client.encrypter;
     final iv = IV.fromBase64(stows.iv.value);
 
+    final isNote = file.localFile.path.endsWith(Editor.extension);
     final encryptedData = await workerManager.execute(
       file.localFile.path.endsWith(Editor.extensionOldJson)
           ? () async {
@@ -306,7 +308,11 @@ class const SaberSyncInterface()
               return utf8.encode(encrypted.base64);
             }
           : () async {
-              final decrypted = decryptedBytes;
+              // Other devices may have an app that can't read compressed notes.
+              // Throws if it's damaged, so that it doesn't replace a good one.
+              final decrypted = isNote
+                  ? NoteCompression.decode(decryptedBytes)
+                  : decryptedBytes;
               final encrypted = encrypter.encryptBytes(decrypted, iv: iv);
               return encrypted.bytes;
             },

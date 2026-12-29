@@ -11,6 +11,7 @@ import 'package:archive/archive_io.dart';
 import 'package:crypto/crypto.dart';
 import 'package:meta/meta.dart';
 import 'package:saber/data/backup/backup_policy.dart';
+import 'package:saber/data/file_manager/note_compression.dart';
 
 typedef BackupProgressCallback = void Function(double progress);
 
@@ -29,12 +30,16 @@ class NoteFileStat {
     required this.name,
     required this.size,
     required this.modifiedMillis,
-  });
+    int? plainSize,
+  }) : plainSize = plainSize ?? size;
 
   /// The path relative to the notes folder, e.g. `folder/note.sbn2.0`.
   final String name;
   final int size;
   final int modifiedMillis;
+
+  /// The size before the note was compressed, or [size] if it isn't.
+  final int plainSize;
 
   @override
   bool operator ==(Object other) =>
@@ -110,17 +115,20 @@ NoteScan scanNotes(String root) {
 /// The current files of a note: its main file, the [knownAssets] that still
 /// exist, and any assets added after them. Null if there's no main file.
 List<NoteFileStat>? statNote(String root, String main, List<int> knownAssets) {
-  NoteFileStat? stat(String name) {
+  NoteFileStat? stat(String name, {bool isMain = false}) {
     final stat = FileStat.statSync('$root/$name');
     if (stat.type != FileSystemEntityType.file) return null;
     return NoteFileStat(
       name: name,
       size: stat.size,
       modifiedMillis: stat.modified.millisecondsSinceEpoch,
+      plainSize: isMain
+          ? NoteCompression.plainSizeSync('$root/$name', stat.size)
+          : null,
     );
   }
 
-  final mainStat = stat(main);
+  final mainStat = stat(main, isMain: true);
   if (mainStat == null) return null;
 
   final files = [mainStat];
@@ -137,10 +145,11 @@ List<NoteFileStat>? statNote(String root, String main, List<int> knownAssets) {
   return files;
 }
 
+/// Doesn't change if a note is only compressed, as that isn't worth a backup.
 String _fingerprint(Iterable<NoteFileStat> files) {
   final lines = [
     for (final file in files)
-      '${file.name}\u0000${file.size}\u0000${file.modifiedMillis}',
+      '${file.name}\u0000${file.plainSize}\u0000${file.modifiedMillis}',
   ]..sort();
   return sha256.convert(utf8.encode(lines.join('\n'))).toString();
 }
@@ -859,9 +868,32 @@ bool _isSameNote(BackupNote note, List<String> files, String existingMain) {
   if (existing == null || existing.length != files.length) return false;
   for (final (index, file) in existing.indexed) {
     if (file.name != '$name${suffixes[index]}') return false;
-    if (!_haveSameContents('$folder/${file.name}', files[index])) return false;
+    final path = '$folder/${file.name}';
+    if (_haveSameContents(path, files[index])) continue;
+    // Either of them can be compressed
+    if (index > 0 || !_haveSamePlainContents(path, files[index])) return false;
   }
   return true;
+}
+
+bool _haveSamePlainContents(String pathA, String pathB) {
+  final sizeA = File(pathA).lengthSync(), sizeB = File(pathB).lengthSync();
+  final plainSizeA = NoteCompression.plainSizeSync(pathA, sizeA);
+  final plainSizeB = NoteCompression.plainSizeSync(pathB, sizeB);
+  if (plainSizeA != plainSizeB) return false;
+  // Both are plain, which was already compared
+  if (plainSizeA == sizeA && plainSizeB == sizeB) return false;
+  try {
+    final a = NoteCompression.decode(File(pathA).readAsBytesSync());
+    final b = NoteCompression.decode(File(pathB).readAsBytesSync());
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  } on FormatException {
+    return false;
+  }
 }
 
 bool _haveSameContents(String pathA, String pathB) {

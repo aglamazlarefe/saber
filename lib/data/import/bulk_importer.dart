@@ -14,6 +14,7 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/file_manager/note_compression.dart';
 import 'package:saber/data/import/import_error.dart';
 import 'package:saber/data/import/import_files.dart';
 import 'package:saber/data/import/import_plan.dart';
@@ -279,8 +280,11 @@ class BulkImporter {
 
     var numAssets = 0;
     while (file.assets.containsKey('$numAssets')) numAssets++;
-    final contents = await File(source).readAsBytes();
-    await _checkNote(contents, file.extension, numAssets);
+    final contents = await _checkNote(
+      await File(source).readAsBytes(),
+      file.extension,
+      numAssets,
+    );
     return writeNewNote(
       path,
       extension: file.extension,
@@ -326,8 +330,7 @@ class BulkImporter {
       }
 
       final extension = p.extension(main.name).toLowerCase();
-      final contents = read(main);
-      await _checkNote(contents, extension, numAssets);
+      final contents = await _checkNote(read(main), extension, numAssets);
       return await writeNewNote(
         path,
         extension: extension,
@@ -341,21 +344,29 @@ class BulkImporter {
     }
   }
 
-  /// Throws if a note file can't be read, or needs more than [numAssets].
-  static Future<void> _checkNote(
+  /// Returns the plain form of a note file.
+  /// Throws if it can't be read, or needs more than [numAssets].
+  static Future<Uint8List> _checkNote(
     Uint8List contents,
     String extension,
     int numAssets,
   ) async {
     final int needed;
     try {
+      if (NoteCompression.isCompressed(contents)) {
+        contents = await _decodeInIsolate(contents);
+      }
       needed = await Isolate.run(() => countNoteAssets(contents, extension));
     } catch (e) {
       log.warning('Failed to read a note: $e', e);
       throw const ImportException(.corrupt);
     }
     if (needed > numAssets) throw const ImportException(.missingAssets);
+    return contents;
   }
+
+  static Future<Uint8List> _decodeInIsolate(Uint8List contents) =>
+      Isolate.run(() => NoteCompression.decode(contents));
 
   /// The number of separate asset files that a note file refers to.
   @visibleForTesting

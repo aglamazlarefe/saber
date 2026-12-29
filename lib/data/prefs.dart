@@ -30,6 +30,11 @@ List<String> _stringList(Object json) => [
   for (final item in json as List) item as String,
 ];
 
+Map<String, int> _intMap(Object json) => {
+  for (final MapEntry(:key, :value) in (json as Map).entries)
+    key as String: value as int,
+};
+
 class Stows {
   /// Call this before [runApp] to set [_isOnMainIsolate] to true.
   static void markAsOnMainIsolate() {
@@ -443,6 +448,30 @@ class Stows {
     'fileSyncResyncEverythingDate',
     DateTime.parse('2023-12-10T10:06:31.000Z'),
     codec: const DateTimeCodec(),
+    volatile: !_isOnMainIsolate,
+  );
+
+  final compressOldNotes = PlainStow(
+    'compressOldNotes',
+    true,
+    volatile: !_isOnMainIsolate,
+  );
+
+  /// The days are counted by `NoteUsage`. 0 means never.
+  final lastNoteCompression = PlainStow(
+    'lastNoteCompression',
+    0,
+    volatile: !_isOnMainIsolate,
+  );
+  final noteUsageSince = PlainStow(
+    'noteUsageSince',
+    0,
+    volatile: !_isOnMainIsolate,
+  );
+  final noteOpenedDays = PlainStow<Map<String, int>>(
+    'noteOpenedDays',
+    const {},
+    codec: const TypedJsonCodec<Map<String, int>>(fromJson: _intMap),
     volatile: !_isOnMainIsolate,
   );
 

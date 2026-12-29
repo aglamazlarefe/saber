@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:saber/data/file_manager/favourites.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/file_manager/note_usage.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/pages/editor/editor.dart';
@@ -168,7 +169,7 @@ class TrashManager {
   static Future<void> _rename(String from, String to) async {
     await debugBeforeRename?.call(from, to);
     if (_exists(to)) throw FileSystemException('Refusing to overwrite', to);
-    await File(from).rename(to);
+    await FileManager.trackChange(() => File(from).rename(to));
   }
 
   /// Undoes [moves], a list of (from, to) absolute paths.
@@ -436,6 +437,7 @@ class TrashManager {
     stows.recentFiles.value.removeWhere(moved.contains);
     stows.recentFiles.notifyListeners();
     for (final path in moved) {
+      NoteUsage.onFileRemoved(path);
       FileManager.broadcastFileWrite(FileOperationType.delete, path);
       // The file is gone locally, so this deletes it on the server
       syncer.uploader.enqueueRel(path);

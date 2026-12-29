@@ -49,6 +49,8 @@ import 'package:saber/data/editor/tape_tool.dart';
 import 'package:saber/data/extensions/change_notifier_extensions.dart';
 import 'package:saber/data/extensions/matrix4_extensions.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/file_manager/note_compressor.dart';
+import 'package:saber/data/file_manager/note_usage.dart';
 import 'package:saber/data/import/pdf_pages.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
@@ -519,6 +521,7 @@ class EditorState extends State<Editor> {
       (_) => _onStylusDoubleTap(),
     );
 
+    NoteCompressor.instance.editorOpened();
     _initFuture = _initAsync();
     if (widget.jumpToPageIndex case final pageIndex?) {
       unawaited(jumpToPage(pageIndex));
@@ -555,6 +558,7 @@ class EditorState extends State<Editor> {
 
   Future _loadCoreInfo(String filePath) async {
     textBoxes.finish();
+    unawaited(NoteUsage.markOpened(filePath));
     coreInfo = await EditorCoreInfo.loadFromFilePath(filePath);
     if (coreInfo.readOnly) {
       log.info('Loaded file as read-only: ${coreInfo.readOnlyReason}');
@@ -2762,6 +2766,7 @@ class EditorState extends State<Editor> {
 
   @override
   void dispose() {
+    NoteCompressor.instance.editorClosed();
     _syncPathFromTabs();
     widget.tabListener?.onNoteLeft(coreInfo.filePath, viewport);
     final finalSave = _cleanUpAsync();

@@ -15,6 +15,7 @@ import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/data/editor/note_colors.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/file_manager/note_compression.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/tools/stroke_properties.dart';
@@ -410,7 +411,8 @@ class EditorCoreInfo {
         onlyFirstPage,
       );
 
-      final length = jsonString?.length ?? bsonBytes!.length;
+      final length =
+          jsonString?.length ?? NoteCompression.plainLength(bsonBytes!);
       if (alwaysUseIsolate || length > 2 * 1024 * 1024) {
         // > 2 MB, run on a separate isolate
         final documentsDirectory = FileManager.documentsDirectory;
@@ -454,7 +456,7 @@ class EditorCoreInfo {
     final dynamic json;
     try {
       if (bsonBytes != null) {
-        final bsonBinary = BsonBinary.from(bsonBytes);
+        final bsonBinary = BsonBinary.from(NoteCompression.decode(bsonBytes));
         json = BsonCodec.deserialize(bsonBinary);
       } else if (jsonString != null) {
         json = jsonDecode(jsonString);

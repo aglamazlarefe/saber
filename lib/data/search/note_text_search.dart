@@ -9,6 +9,7 @@ import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/file_manager/note_compression.dart';
 import 'package:saber/data/file_manager/note_index.dart';
 import 'package:saber/data/search/note_text.dart';
 import 'package:saber/pages/editor/editor.dart';
@@ -387,10 +388,13 @@ List<String>? _readEntry(
   if (!file.existsSync()) return null;
   try {
     final json = jsonDecode(file.readAsStringSync()) as Map;
-    if (json['v'] != _indexVersion ||
-        json['s'] != stamp.size ||
-        json['m'] != stamp.modified) {
-      return null;
+    if (json['v'] != _indexVersion || json['m'] != stamp.modified) return null;
+    if (json['s'] != stamp.size) {
+      // The text is still the same if the note was only compressed
+      final path = '$root$notePath${Editor.extension}';
+      if (json['s'] != NoteCompression.plainSizeSync(path, stamp.size)) {
+        return null;
+      }
     }
     // PDFs can arrive after the note, e.g. when syncing
     for (final asset in json['x'] as List) {

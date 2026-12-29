@@ -19,6 +19,7 @@ import 'package:saber/components/theming/dynamic_material_app.dart';
 import 'package:saber/data/backup/backup_scheduler.dart';
 import 'package:saber/data/constants.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/file_manager/note_compressor.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/libreoffice_license.dart';
@@ -138,6 +139,7 @@ Future<void> appRunner(List<String> args) async {
   unawaited(McpService.init());
   setupBackgroundSync();
   unawaited(BackupScheduler.start(doBackgroundSync));
+  unawaited(NoteCompressor.instance.start());
 }
 
 void startSyncAfterLoaded() async {

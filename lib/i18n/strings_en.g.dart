@@ -1351,6 +1351,9 @@ class Translations$settings$prefLabels$en {
 	/// en: 'Custom notes folder'
 	String get customDataDir => 'Custom notes folder';
 
+	/// en: 'Compress old notes'
+	String get compressOldNotes => 'Compress old notes';
+
 	/// en: 'Error reporting'
 	String get sentry => 'Error reporting';
 }
@@ -1406,6 +1409,9 @@ class Translations$settings$prefDescriptions$en {
 
 	/// en: 'Tell me about updates as soon as they're available'
 	String get shouldAlwaysAlertForUpdates => 'Tell me about updates as soon as they\'re available';
+
+	/// en: 'Notes not opened for a month take up less space. Nothing is lost, and they open as usual'
+	String get compressOldNotes => 'Notes not opened for a month take up less space. Nothing is lost, and they open as usual';
 
 	late final Translations$settings$prefDescriptions$sentry$en sentry = Translations$settings$prefDescriptions$sentry$en.internal(_root);
 }

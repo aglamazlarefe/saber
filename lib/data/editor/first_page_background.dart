@@ -3,15 +3,17 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:saber/data/file_manager/note_compression.dart';
+
 /// Whether the first page of the note in [sbn2File] has a background image.
 ///
 /// This only reads BSON element headers and seeks past their values,
 /// so it's cheap even for large notes.
 /// Returns false if the file is missing or can't be read.
 bool firstPageHasBackgroundImage(File sbn2File) {
-  RandomAccessFile? file;
+  NoteFileReader? file;
   try {
-    file = sbn2File.openSync();
+    file = NoteFileReader.open(sbn2File);
     // document -> 'z' (pages array) -> '0' (first page) -> 'b'
     return _seekToElement(file, 'z', 0x04) &&
         _seekToElement(file, '0', 0x03) &&
@@ -28,7 +30,7 @@ bool firstPageHasBackgroundImage(File sbn2File) {
 /// With [file] positioned at the start of a BSON document,
 /// moves to the value of its element called [name] with the given [type].
 /// Returns false if there's no such element.
-bool _seekToElement(RandomAccessFile file, String name, int type) {
+bool _seekToElement(NoteFileReader file, String name, int type) {
   _readInt32(file); // document size
   while (true) {
     final elementType = file.readByteSync();
@@ -51,7 +53,7 @@ bool _seekToElement(RandomAccessFile file, String name, int type) {
   }
 }
 
-int _readInt32(RandomAccessFile file) {
+int _readInt32(NoteFileReader file) {
   final bytes = file.readSync(4);
   if (bytes.length < 4) throw const FormatException('Unexpected end of file');
   return ByteData.sublistView(bytes).getInt32(0, Endian.little);
@@ -67,9 +69,9 @@ class const FirstPageImages(
 /// without reading the images themselves.
 /// Returns null if the file is missing or can't be read.
 FirstPageImages? readFirstPageImages(File sbn2File) {
-  RandomAccessFile? file;
+  NoteFileReader? file;
   try {
-    file = sbn2File.openSync();
+    file = NoteFileReader.open(sbn2File);
     if (!_seekToElement(file, 'z', 0x04) || !_seekToElement(file, '0', 0x03)) {
       return null;
     }
@@ -118,7 +120,7 @@ FirstPageImages? readFirstPageImages(File sbn2File) {
 /// with [file] at the start of the element's value.
 /// Afterwards [file] is positioned at the end of the document.
 void _forEachElement(
-  RandomAccessFile file,
+  NoteFileReader file,
   void Function(String name, int type) visit,
 ) {
   final start = file.positionSync();
@@ -142,7 +144,7 @@ void _forEachElement(
   file.setPositionSync(end);
 }
 
-double? _readNumber(RandomAccessFile file, int type) {
+double? _readNumber(NoteFileReader file, int type) {
   final length = switch (type) {
     0x10 => 4,
     0x01 || 0x12 => 8,
@@ -162,7 +164,7 @@ double? _readNumber(RandomAccessFile file, int type) {
 /// The number of bytes left to skip for a value of [type],
 /// after reading its length prefix if it has one.
 /// Returns null for unknown types.
-int? _valueSize(RandomAccessFile file, int type) {
+int? _valueSize(NoteFileReader file, int type) {
   final size = switch (type) {
     0x01 || 0x09 || 0x11 || 0x12 => 8, // double, date, timestamp, int64
     0x02 => _readInt32(file), // string

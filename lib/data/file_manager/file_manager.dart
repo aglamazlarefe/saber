@@ -15,6 +15,9 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:saber/components/home/sort_button.dart';
 import 'package:saber/data/editor/open_notes.dart';
 import 'package:saber/data/file_manager/favourites.dart';
+import 'package:saber/data/file_manager/note_compression.dart';
+import 'package:saber/data/file_manager/note_compressor.dart';
+import 'package:saber/data/file_manager/note_usage.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
@@ -37,6 +40,21 @@ class FileManager {
   static late String documentsDirectory;
 
   static final fileWriteStream = StreamController<FileOperation>.broadcast();
+
+  /// How many files or folders are being written, moved or deleted right now.
+  /// While this is 0, a file can be replaced without an await in between.
+  static int get changesInProgress => _changesInProgress;
+  static var _changesInProgress = 0;
+
+  /// Counts [change], which must start its file operation right away.
+  static Future<T> trackChange<T>(Future<T> Function() change) async {
+    _changesInProgress++;
+    try {
+      return await change();
+    } finally {
+      _changesInProgress--;
+    }
+  }
 
   // TODO(adil192): Implement or remove this
   static String _sanitisePath(String path) => File(path).path;
@@ -110,8 +128,10 @@ class FileManager {
     if (oldDirEmpty) {
       log.fine('Old data directory is empty or missing, nothing to migrate');
     } else {
-      await moveDirContents(oldDir: oldDir, newDir: newDir);
-      await oldDir.delete(recursive: true);
+      await trackChange(() async {
+        await moveDirContents(oldDir: oldDir, newDir: newDir);
+        await oldDir.delete(recursive: true);
+      });
     }
   }
 
@@ -157,6 +177,7 @@ class FileManager {
     await rootDir.create(recursive: true);
     if (Platform.isIOS) return;
     rootDir.watch(recursive: true).listen((event) {
+      if (NoteCompressor.isOwnChange(event.path)) return;
       final FileOperationType type = switch (event.type) {
         FileSystemEvent.delete => .delete,
         FileSystemEvent.create => .write,
@@ -192,7 +213,8 @@ class FileManager {
     fileWriteStream.add(FileOperation(type, path));
   }
 
-  /// Returns the contents of the file at [filePath].
+  /// Returns the contents of the file at [filePath] as they are on disk.
+  /// A note can be compressed, see [NoteCompression].
   static Future<Uint8List?> readFile(String filePath, {int retries = 3}) async {
     filePath = _sanitisePath(filePath);
 
@@ -255,7 +277,8 @@ class FileManager {
     final file = getFile(filePath);
     await _createFileDirectory(filePath);
     Future writeFuture = Future.wait([
-      file.writeAsBytes(toWrite).then((file) async {
+      trackChange(() async {
+        await file.writeAsBytes(toWrite);
         if (lastModified != null) await file.setLastModified(lastModified);
       }),
       // if we're using a new format, also delete the old file
@@ -473,7 +496,7 @@ class FileManager {
     final toFile = getFile(toPath);
     await _createFileDirectory(toPath);
     if (fromFile.existsSync()) {
-      await fromFile.rename(toFile.path);
+      await trackChange(() => fromFile.rename(toFile.path));
     } else {
       log.warning('Tried to move non-existent file from $fromPath to $toPath');
     }
@@ -525,7 +548,7 @@ class FileManager {
 
     final file = getFile(filePath);
     if (!file.existsSync()) return;
-    await file.delete();
+    await trackChange(file.delete);
 
     if (alsoUpload) syncer.uploader.enqueueRel(filePath);
 
@@ -593,7 +616,7 @@ class FileManager {
     final String newPath =
         directoryPath.substring(0, directoryPath.lastIndexOf('/') + 1) +
         newName;
-    await directory.rename(documentsDirectory + newPath);
+    await trackChange(() => directory.rename(documentsDirectory + newPath));
 
     for (final child in children) {
       _renameReferences(directoryPath + child, newPath + child);
@@ -620,7 +643,7 @@ class FileManager {
       }
     }
 
-    await directory.delete(recursive: recursive);
+    await trackChange(() => directory.delete(recursive: recursive));
   }
 
   /// Gets the children of a directory, separated into
@@ -931,7 +954,7 @@ class FileManager {
       final mainFileContents = () {
         final output = OutputMemoryStream();
         mainFile.writeContent(output);
-        return output.getBytes();
+        return NoteCompression.decodeIfIntact(output.getBytes());
       }();
       writeFutures.add(
         writeFile(
@@ -967,7 +990,10 @@ class FileManager {
     } else {
       // import sbn or sbn2
       final file = File(path);
-      final fileContents = await file.readAsBytes();
+      // Other devices can only read the plain form
+      final fileContents = NoteCompression.decodeIfIntact(
+        await file.readAsBytes(),
+      );
       importedPath = await suffixFilePathToMakeItUnique(
         '${parentDir ?? '/'}$fileName',
         intendedExtension: extension.toLowerCase(),
@@ -996,6 +1022,7 @@ class FileManager {
 
   static Future _renameReferences(String fromPath, String toPath) async {
     Favourites.onFileRenamed(fromPath, toPath);
+    unawaited(NoteUsage.onFileRenamed(fromPath, toPath));
     // open tabs follow the note to its new path
     if (fromPath.endsWith(Editor.extension) &&
         toPath.endsWith(Editor.extension)) {
@@ -1020,6 +1047,7 @@ class FileManager {
   }
 
   static Future _removeReferences(String filePath) async {
+    unawaited(NoteUsage.onFileRemoved(filePath));
     // remove file from recently accessed
     for (int i = 0; i < stows.recentFiles.value.length; i++) {
       if (stows.recentFiles.value[i] != filePath) continue;

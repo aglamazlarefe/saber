@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:logging/logging.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/file_manager/note_compression.dart';
 import 'package:saber/data/search/note_text.dart';
 import 'package:saber/pages/editor/editor.dart';
 
@@ -45,10 +46,12 @@ class McpNoteText {
     if (extension == null) return null;
     final file = FileManager.getFile(notePath + extension);
     final stat = file.statSync();
+    // The same whether the note is compressed or not, as the text is too
+    final size = NoteCompression.plainSizeSync(file.path, stat.size);
     final key = sha256
         .convert(
           utf8.encode(
-            '$notePath\n${stat.modified.millisecondsSinceEpoch}\n${stat.size}',
+            '$notePath\n${stat.modified.millisecondsSinceEpoch}\n$size',
           ),
         )
         .toString();
