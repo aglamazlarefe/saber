@@ -521,8 +521,8 @@ class Translations$mcp$en {
 	/// en: 'Copied'
 	String get copied => 'Copied';
 
-	/// en: 'Text Claude reads is sent to Anthropic when you use it. The app itself sends nothing anywhere.'
-	String get privacy => 'Text Claude reads is sent to Anthropic when you use it. The app itself sends nothing anywhere.';
+	/// en: 'Text Claude reads is sent to Anthropic when you use it, and page images too if you allow them below. The app itself sends nothing anywhere.'
+	String get privacy => 'Text Claude reads is sent to Anthropic when you use it, and page images too if you allow them below. The app itself sends nothing anywhere.';
 
 	/// en: 'While the connection is on, a notification keeps the app running, even with Termux in front. Battery settings (on Huawei, the app launch and battery optimisation options) can still stop it. Allow this app there.'
 	String get battery => 'While the connection is on, a notification keeps the app running, even with Termux in front. Battery settings (on Huawei, the app launch and battery optimisation options) can still stop it. Allow this app there.';

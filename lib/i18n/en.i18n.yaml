@@ -631,7 +631,7 @@ mcp:
   commandSubtitle: Run this once on this tablet, where Claude Code is installed (e.g. Ubuntu in Termux).
   copy: Copy
   copied: Copied
-  privacy: Text Claude reads is sent to Anthropic when you use it. The app itself sends nothing anywhere.
+  privacy: Text Claude reads is sent to Anthropic when you use it, and page images too if you allow them below. The app itself sends nothing anywhere.
   battery: While the connection is on, a notification keeps the app running, even with Termux in front. Battery settings (on Huawei, the app launch and battery optimisation options) can still stop it. Allow this app there.
   notificationsOff: Notifications are off, so Android may stop the connection in the background.
   proposals: Organisation proposals

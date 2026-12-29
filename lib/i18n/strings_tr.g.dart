@@ -331,7 +331,7 @@ class _Translations$mcp$tr extends Translations$mcp$en {
 	@override String get commandSubtitle => 'Bu tablette, Claude Code\'un kurulu olduğu yerde bir kez çalıştırın (ör. Termux içindeki Ubuntu).';
 	@override String get copy => 'Kopyala';
 	@override String get copied => 'Kopyalandı';
-	@override String get privacy => 'Claude\'un okuduğu metin kullanıldığında Anthropic\'e gönderilir. Uygulamanın kendisi hiçbir yere bir şey göndermez.';
+	@override String get privacy => 'Claude\'un okuduğu metin, aşağıda izin verirseniz sayfa görüntüleri de, kullanıldığında Anthropic\'e gönderilir. Uygulamanın kendisi hiçbir yere bir şey göndermez.';
 	@override String get battery => 'Bağlantı açıkken bir bildirim, Termux önde olsa bile uygulamayı çalışır tutar. Pil ayarları (Huawei\'de uygulama başlatma ve pil optimizasyonu seçenekleri) yine de durdurabilir. Bu uygulamaya izin verin.';
 	@override String get notificationsOff => 'Bildirimler kapalı; Android bağlantıyı arka planda durdurabilir.';
 	@override String get proposals => 'Düzenleme önerileri';
