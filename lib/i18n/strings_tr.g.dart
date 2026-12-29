@@ -51,6 +51,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$mergeNotes$tr mergeNotes = _Translations$mergeNotes$tr._(_root);
 	@override late final _Translations$storage$tr storage = _Translations$storage$tr._(_root);
 	@override late final _Translations$noteSearch$tr noteSearch = _Translations$noteSearch$tr._(_root);
+	@override late final _Translations$flashcards$tr flashcards = _Translations$flashcards$tr._(_root);
 }
 
 // Path: common
@@ -304,7 +305,7 @@ class _Translations$mcp$tr extends Translations$mcp$en {
 	@override String get title => 'Yapay zekâ bağlantısı';
 	@override String get menu => 'Yapay zekâ';
 	@override String get enable => 'Yapay zekâ bağlantısına izin ver';
-	@override String get enableSubtitle => 'Claude Code\'un izin verdiğiniz klasörleri okumasını, düzenleme önermesini ve yeni not eklemesini sağlar. Mevcut notlarınızı değiştiremez veya silemez. Varsayılan olarak kapalıdır.';
+	@override String get enableSubtitle => 'Claude Code\'un izin verdiğiniz klasörleri okumasını, düzenleme önermesini, yeni not ve tekrar kartı eklemesini sağlar. Mevcut notlarınızı değiştiremez veya silemez. Varsayılan olarak kapalıdır.';
 	@override String get status => 'Durum';
 	@override String get statusOff => 'Kapalı';
 	@override String statusIdle({required Object n}) => 'Kapalı. Pil harcamamak için ${n} dakika istek gelmeyince kendiliğinden kapandı.';
@@ -358,6 +359,9 @@ class _Translations$mcp$tr extends Translations$mcp$en {
 	@override String noteCreated({required Object name}) => 'Claude yeni bir not oluşturdu: ${name}';
 	@override String notesCreated({required Object n}) => 'Claude ${n} yeni not oluşturdu';
 	@override String get openNote => 'Aç';
+	@override String get createFlashcards => 'Claude tekrar kartı ekleyebilsin';
+	@override String get createFlashcardsSubtitle => 'Yalnızca yeni kart ekler, mevcut kartlarınızı değiştiremez veya silemez. Eklediklerini destenin sayfasından tek seferde kaldırabilirsiniz.';
+	@override String flashcardsCreated({required Object deck, required Object n}) => 'Claude "${deck}" destesine ${n} kart ekledi';
 }
 
 // Path: bulkImport
@@ -451,6 +455,64 @@ class _Translations$noteSearch$tr extends Translations$noteSearch$en {
 	@override String get nothingInside => 'Notlarınızın içinde bir şey bulunamadı. El yazısı aranamaz.';
 	@override String limited({required Object n}) => 'Yalnızca ilk ${n} not listelendi. Daraltmak için biraz daha yazın.';
 	@override String get failed => 'Notlarınızın içinde arama yapılamadı.';
+}
+
+// Path: flashcards
+class _Translations$flashcards$tr extends Translations$flashcards$en {
+	_Translations$flashcards$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Tekrar kartları';
+	@override String get noDecks => 'Henüz deste yok. Bir deste oluşturun ya da not açıkken menüden "Tekrar kartı ekle"yi seçin.';
+	@override String get noCards => 'Bu destede henüz kart yok.';
+	@override String get newDeck => 'Yeni deste';
+	@override String get deckName => 'Deste adı';
+	@override String get deckNameEmpty => 'Deste adını yazın';
+	@override String get deckNameTaken => 'Bu adda bir deste zaten var';
+	@override String get renameDeck => 'Adını değiştir';
+	@override String get deleteDeck => 'Desteyi sil';
+	@override String confirmDeleteDeck({required Object name, required Object n}) => '"${name}" destesi ve içindeki ${n} kart kalıcı olarak silinsin mi?';
+	@override String cardCount({required Object n}) => '${n} kart';
+	@override String dueToday({required Object n}) => 'Bugün ${n} kart';
+	@override String get doneToday => 'Bugünlük bitti';
+	@override String dueDetails({required Object fresh, required Object learning, required Object review}) => '${fresh} yeni, ${learning} öğrenilen, ${review} tekrar';
+	@override String newLimit({required Object n}) => 'Her desteden günde en fazla ${n} yeni kart gösterilir.';
+	@override String get study => 'Çalış';
+	@override String get addCard => 'Kart ekle';
+	@override String get addFromNote => 'Tekrar kartı ekle';
+	@override String get editCard => 'Kartı düzenle';
+	@override String get deleteCard => 'Kartı sil';
+	@override String get cardDeleted => 'Kart silindi';
+	@override String cardAdded({required Object deck}) => 'Kart "${deck}" destesine eklendi';
+	@override String get front => 'Ön yüz (soru)';
+	@override String get back => 'Arka yüz (cevap)';
+	@override String get textEmpty => 'Bu alanı doldurun';
+	@override String get deck => 'Deste';
+	@override String get deckFull => 'Bu destede daha fazla kart olamaz. Başka bir deste seçin.';
+	@override String get save => 'Kaydet';
+	@override String get undo => 'Geri al';
+	@override String get openNote => 'Nottan aç';
+	@override String get noteNotFound => 'Not bulunamadı. Taşınmış, adı değişmiş veya silinmiş olabilir.';
+	@override String get showAnswer => 'Cevabı görmek için dokunun';
+	@override late final _Translations$flashcards$answers$tr answers = _Translations$flashcards$answers$tr._(_root);
+	@override String minutes({required Object n}) => '${n} dk';
+	@override String days({required Object n}) => '${n} gün';
+	@override String get finished => 'Bugünlük bu kadar!';
+	@override String finishedCount({required Object n}) => '${n} cevap verdiniz.';
+	@override String get undoLast => 'Son cevabı geri al';
+	@override String get fromClaude => 'Claude ekledi';
+	@override String get claudeBatches => 'Claude\'un ekledikleri';
+	@override String batch({required Object date, required Object n}) => '${date}, ${n} kart';
+	@override String get removeBatch => 'Kaldır';
+	@override String confirmRemoveBatch({required Object n}) => 'Claude\'un birlikte eklediği ${n} kart silinsin mi?';
+	@override String get damagedDeck => 'Bu deste okunamadı ve olduğu gibi bırakıldı. Bir yedekten geri yükleyebilirsiniz.';
+	@override String get newerDeck => 'Bu deste uygulamanın daha yeni bir sürümüyle kaydedilmiş. Uygulamayı güncelleyin.';
+	@override String get loadFailed => 'Desteler okunamadı.';
+	@override String get saveFailed => 'Kaydedilemedi. Lütfen tekrar deneyin.';
+	@override String restoreDecks({required Object n}) => '${n} deste. Var olan desteleriniz değiştirilmez.';
+	@override String get restoredAsCopy => 'ayrı bir deste olarak';
 }
 
 // Path: home.tabs
@@ -1471,6 +1533,19 @@ class _Translations$storage$cleanUp$tr extends Translations$storage$cleanUp$en {
 	@override String moved({required Object n}) => 'Son silinenler\'e taşınan: ${n}';
 	@override String skipped({required Object n}) => 'Kullanılıyor olabileceği için dokunulmayan: ${n}';
 	@override String failed({required Object n}) => 'Temizlenemeyen: ${n}';
+}
+
+// Path: flashcards.answers
+class _Translations$flashcards$answers$tr extends Translations$flashcards$answers$en {
+	_Translations$flashcards$answers$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get again => 'Tekrar';
+	@override String get hard => 'Zor';
+	@override String get good => 'İyi';
+	@override String get easy => 'Kolay';
 }
 
 // Path: sentry.consent.description

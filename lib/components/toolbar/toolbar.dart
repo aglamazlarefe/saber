@@ -64,6 +64,7 @@ class Toolbar extends StatefulWidget {
     required this.exportAsPdf,
     required this.exportAsPng,
     this.tapeActions,
+    this.addFlashcard,
   });
 
   final bool readOnly;
@@ -100,6 +101,7 @@ class Toolbar extends StatefulWidget {
   final Future Function(BuildContext)? exportAsPng;
 
   final TapeActions? tapeActions;
+  final VoidCallback? addFlashcard;
 
   @override
   State<Toolbar> createState() => ToolbarState();
@@ -406,6 +408,7 @@ class ToolbarState extends State<Toolbar> {
               toggleExportBar: toggleExportBar,
               toggleFullscreen: toggleFullscreen,
               tapeActions: widget.tapeActions,
+              addFlashcard: widget.addFlashcard,
             ),
             divider,
           ],

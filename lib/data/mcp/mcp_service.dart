@@ -13,6 +13,7 @@ import 'package:saber/data/file_manager/note_index.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/mcp/mcp_access.dart';
 import 'package:saber/data/mcp/mcp_created_notes.dart';
+import 'package:saber/data/mcp/mcp_flashcards.dart';
 import 'package:saber/data/mcp/mcp_http_server.dart';
 import 'package:saber/data/mcp/mcp_note_creator.dart';
 import 'package:saber/data/mcp/mcp_note_text.dart';
@@ -69,6 +70,16 @@ class McpService {
     onCreated: createdNotes.add,
   );
 
+  /// Flashcards that Claude added, for the message in the app.
+  static final createdCards = McpCreatedCardsNotice();
+
+  static final _flashcardCreator = McpFlashcardCreator(
+    access: () => access,
+    listNotes: _listNotes,
+    isAllowed: () => stows.mcpCreateFlashcards.value,
+    onCreated: createdCards.add,
+  );
+
   static final _lock = Mutex();
   static McpHttpServer? _server;
   static McpProposalStore? _proposals;
@@ -82,6 +93,7 @@ class McpService {
       stows.mcpAllowAll.waitUntilRead(),
       stows.mcpFolders.waitUntilRead(),
       stows.mcpCreateNotes.waitUntilRead(),
+      stows.mcpCreateFlashcards.waitUntilRead(),
     ]);
     if (Platform.isAndroid) {
       _serviceChannel.setMethodCallHandler((call) async {
@@ -230,7 +242,7 @@ class McpService {
     return McpEndpoint(
       port: port,
       tokenProvider: () => stows.mcpToken.value,
-      tools: buildMcpTools(context),
+      tools: [...buildMcpTools(context), _flashcardCreator.tool],
       onAuthenticatedRequest: () {
         lastRequest.value = DateTime.now();
         _restartIdleTimer();

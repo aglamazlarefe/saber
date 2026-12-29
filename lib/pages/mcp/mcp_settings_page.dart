@@ -195,6 +195,7 @@ class _McpSettingsPageState extends State<McpSettingsPage> {
           stows.mcpAllowAll,
           stows.mcpFolders,
           stows.mcpCreateNotes,
+          stows.mcpCreateFlashcards,
         ]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.only(bottom: 24),
@@ -287,6 +288,12 @@ class _McpSettingsPageState extends State<McpSettingsPage> {
               subtitle: Text(t.mcp.createNotesSubtitle),
               value: stows.mcpCreateNotes.value,
               onChanged: (value) => stows.mcpCreateNotes.value = value,
+            ),
+            SwitchListTile(
+              title: Text(t.mcp.createFlashcards),
+              subtitle: Text(t.mcp.createFlashcardsSubtitle),
+              value: stows.mcpCreateFlashcards.value,
+              onChanged: (value) => stows.mcpCreateFlashcards.value = value,
             ),
             const Divider(),
             ListTile(

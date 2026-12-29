@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
+import 'package:saber/data/flashcards/flashcard_files.dart';
 import 'package:saber/data/storage/storage_cleaner.dart';
 import 'package:saber/data/storage/storage_files.dart';
 import 'package:saber/data/storage/storage_report.dart';
@@ -122,6 +123,7 @@ class _Scan(final _ScanRequest request, final void Function(int) onProgress) {
     _scanNotesFolder(Directory(request.root), '');
     _add(.trash, _sizeOf(Directory('${request.root}${TrashManager.rootPath}')));
     _add(.backups, _sizeOf(Directory(request.backups)));
+    _add(.other, _sizeOf(Directory('${request.root}/$flashcardsFolder')));
     _scanTemporary();
     _findTrashLeftovers();
     notes.sort((a, b) {

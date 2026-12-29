@@ -96,6 +96,11 @@ class Stows {
     true,
     volatile: !_isOnMainIsolate,
   );
+  final mcpCreateFlashcards = PlainStow(
+    'mcpCreateFlashcards',
+    true,
+    volatile: !_isOnMainIsolate,
+  );
 
   final pfp = PlainStow<Uint8List?>(
     'pfp',

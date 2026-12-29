@@ -22,6 +22,7 @@ import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/libreoffice_license.dart';
+import 'package:saber/data/mcp/mcp_flashcards.dart';
 import 'package:saber/data/mcp/mcp_service.dart';
 import 'package:saber/data/nextcloud/background_sync.dart';
 import 'package:saber/data/nextcloud/nc_http_overrides.dart';
@@ -135,6 +136,7 @@ Future<void> appRunner(List<String> args) async {
   runApp(SentryWidget(child: TranslationProvider(child: const App())));
   startSyncAfterLoaded();
   McpService.createdNotes.showMessage = App.showCreatedNotes;
+  McpService.createdCards.showMessage = App.showCreatedCards;
   unawaited(McpService.init());
   setupBackgroundSync();
   unawaited(BackupScheduler.start(doBackgroundSync));
@@ -366,6 +368,20 @@ class const App({super.key}) extends StatefulWidget {
                     _router.push(RoutePaths.editFilePath(paths.single)),
               )
             : null,
+      ),
+    );
+  }
+
+  /// Tells the user that Claude added flashcards.
+  static void showCreatedCards(McpCreatedCards created) {
+    final context = _router.routerDelegate.navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        behavior: .floating,
+        content: Text(
+          t.mcp.flashcardsCreated(n: created.count, deck: created.deckName),
+        ),
       ),
     );
   }
