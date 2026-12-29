@@ -5,6 +5,7 @@ import 'package:flutter/painting.dart';
 import 'package:logging/logging.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/components/canvas/image/pdf_document_cache.dart';
+import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/list_eq.dart';
 
 /// A cache for assets that are loaded from disk.
@@ -71,10 +72,96 @@ class AssetCache {
     return false;
   }
 
+  /// What the asset files of this note contain, by path. Files that aren't
+  /// here have not been changed since the note was opened.
+  final Map<String, _WrittenAsset> _written = {};
+
+  /// Writes the [assets] of the note at [notePath] (ending with `.sbn2`),
+  /// except for files that already have the right content.
+  ///
+  /// Otherwise every save would read and write the whole PDF of a note again.
+  Future<void> writeAssets(OrderedAssetCache assets, String notePath) async {
+    // Assets change places when one is added or removed before them,
+    // so everything is read before any file is overwritten.
+    final changed = await Future.wait([
+      for (var i = 0; i < assets.length; i++)
+        _readIfChanged(assets, i, FileManager.getFile('$notePath.$i')),
+    ]);
+    await Future.wait([
+      for (final (i, bytes) in changed.indexed)
+        if (bytes != null) _writeAsset(assets._cache[i], bytes, '$notePath.$i'),
+    ]);
+  }
+
+  /// Returns null if [target] already contains the asset at [index].
+  Future<List<int>?> _readIfChanged(
+    OrderedAssetCache assets,
+    int index,
+    File target,
+  ) async {
+    final asset = assets._cache[index];
+    final written = _written[target.path];
+    if (written != null) {
+      if (written.matches(asset, target)) return null;
+    } else if (asset is File &&
+        asset.path == target.path &&
+        target.existsSync()) {
+      return null;
+    }
+
+    // The file that the asset came from may contain another asset by now
+    for (final MapEntry(key: path, value: written) in _written.entries) {
+      final file = File(path);
+      if (written.matches(asset, file)) return file.readAsBytes();
+    }
+    return assets.getBytes(index);
+  }
+
+  Future<void> _writeAsset(Object asset, List<int> bytes, String path) async {
+    await FileManager.writeFile(path, bytes, awaitWrite: true);
+    final file = FileManager.getFile(path);
+    _written[file.path] = _WrittenAsset(asset, file.statSync());
+  }
+
+  /// Call this after the note and its asset files were moved.
+  void onNoteMoved(String fromPath, String toPath) {
+    for (var i = 0; ; i++) {
+      final file = FileManager.getFile('$toPath.$i');
+      if (!file.existsSync()) return;
+      final oldFile = FileManager.getFile('$fromPath.$i');
+      final asset = _written.remove(oldFile.path)?.asset ?? oldFile;
+      _written[file.path] = _WrittenAsset(asset, file.statSync());
+    }
+  }
+
   void dispose() {
     _images.clear();
+    _written.clear();
     _cache.clear();
     pdfDocumentCache.dispose();
+  }
+}
+
+class _WrittenAsset {
+  new(this.asset, FileStat stat) : size = stat.size, modified = stat.modified;
+
+  /// An item of [OrderedAssetCache].
+  final Object asset;
+
+  /// The size and time of the file right after it was written,
+  /// to notice if something else changes it.
+  final int size;
+  final DateTime modified;
+
+  /// Whether [file] still contains [other].
+  bool matches(Object other, File file) {
+    final asset = this.asset;
+    final isSameAsset =
+        identical(asset, other) ||
+        (asset is File && other is File && asset.path == other.path);
+    if (!isSameAsset) return false;
+    final stat = file.statSync();
+    return stat.size == size && stat.modified == modified;
   }
 }
 

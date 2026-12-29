@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/hud/canvas_hud.dart';
 import 'package:saber/components/canvas/interactive_canvas.dart';
 import 'package:saber/data/editor/page.dart';
+import 'package:saber/data/editor/page_memory.dart';
 import 'package:saber/data/extensions/change_notifier_extensions.dart';
 import 'package:saber/data/extensions/matrix4_extensions.dart';
 import 'package:saber/data/prefs.dart';
@@ -146,7 +147,8 @@ class CanvasGestureDetector extends StatefulWidget {
   }
 }
 
-class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
+class CanvasGestureDetectorState extends State<CanvasGestureDetector>
+    with WidgetsBindingObserver {
   late var containerBounds = const BoxConstraints();
 
   /// If zooming is locked, this is the zoom level.
@@ -304,6 +306,7 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
   void initState() {
     setInitialTransform();
     widget._transformationController.addListener(onTransformChanged);
+    WidgetsBinding.instance.addObserver(this);
     _assignKeybindings();
     super.initState();
   }
@@ -345,6 +348,30 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
         transformationController: widget._transformationController,
       );
     }
+  }
+
+  /// The pages that were visible when old outlines were last dropped.
+  (int, int)? _trimmedAt;
+
+  void _onVisiblePagesBuilt(int first, int last) {
+    if (_trimmedAt == (first, last)) return;
+    _trimmedAt = (first, last);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _trimmedAt != (first, last)) return;
+      PageMemory.trim(widget.pages, first: first, last: last);
+    });
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    final (first, last) = _trimmedAt ?? (0, 0);
+    PageMemory.trim(
+      widget.pages,
+      first: first,
+      last: last,
+      margin: 0,
+      limit: 0,
+    );
   }
 
   Timer? _snapZoomTimer;
@@ -522,6 +549,7 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
                       placeholderPageBuilder: widget.placeholderPageBuilder,
                       boundingBox: _axisAlignedBoundingBox(viewport),
                       containerWidth: containerBounds.maxWidth,
+                      onVisiblePagesBuilt: _onVisiblePagesBuilt,
                     );
                   },
                 );
@@ -564,6 +592,7 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
     );
     widget._transformationController.removeListener(onTransformChanged);
     widget._transformationController.dispose();
+    WidgetsBinding.instance.removeObserver(this);
     _removeKeybindings();
     super.dispose();
   }
@@ -595,6 +624,7 @@ class _PagesBuilder extends StatelessWidget {
     required this.placeholderPageBuilder,
     required this.boundingBox,
     required this.containerWidth,
+    required this.onVisiblePagesBuilt,
   });
 
   final List<EditorPage> pages;
@@ -604,6 +634,9 @@ class _PagesBuilder extends StatelessWidget {
   final Rect boundingBox;
   final double containerWidth;
 
+  /// Called with the indices of the first and last page in the viewport.
+  final void Function(int first, int last) onVisiblePagesBuilt;
+
   @override
   Widget build(BuildContext context) {
     final List<Widget> children = [
@@ -611,6 +644,7 @@ class _PagesBuilder extends StatelessWidget {
       const SizedBox.square(dimension: Editor.gapBetweenPages),
     ];
 
+    int? firstVisible, lastVisible;
     double topOfPage = Editor.gapBetweenPages * 2;
     for (int pageIndex = 0; pageIndex < pages.length; pageIndex++) {
       final page = pages[pageIndex];
@@ -625,6 +659,10 @@ class _PagesBuilder extends StatelessWidget {
       final isInViewport =
           boundingBox.bottom >= topOfPage && boundingBox.top <= bottomOfPage;
       final shouldRender = isFocused || isInViewport;
+      if (isInViewport) {
+        firstVisible ??= pageIndex;
+        lastVisible = pageIndex;
+      }
 
       page.isRendered = shouldRender;
       children.add(
@@ -637,6 +675,8 @@ class _PagesBuilder extends StatelessWidget {
 
       topOfPage = bottomOfPage + Editor.gapBetweenPages;
     }
+
+    if (firstVisible != null) onVisiblePagesBuilt(firstVisible, lastVisible!);
 
     children.add(const SizedBox.square(dimension: Editor.gapBetweenPages));
     return Column(children: children);
