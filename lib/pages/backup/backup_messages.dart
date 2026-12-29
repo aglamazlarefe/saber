@@ -4,6 +4,7 @@ import 'package:saber/components/theming/adaptive_alert_dialog.dart';
 import 'package:saber/data/backup/backup_manager.dart';
 import 'package:saber/data/backup/backup_policy.dart';
 import 'package:saber/data/backup/remote_backup.dart';
+import 'package:saber/data/flashcards/flashcard_files.dart';
 import 'package:saber/i18n/strings.g.dart';
 
 String backupErrorMessage(BackupErrorKind kind) => switch (kind) {
@@ -60,7 +61,8 @@ String formatBackupSize(int bytes) {
 
 /// The first few of [names], so that the message stays short.
 String summariseNames(List<String> names, {int max = 8}) => [
-  for (final name in names.take(max)) '• $name',
+  for (final name in names.take(max))
+    if (isInFlashcardsFolder(name)) '• ${t.flashcards.title}' else '• $name',
   if (names.length > max) t.backup.status.andMore(n: names.length - max),
 ].join('\n');
 

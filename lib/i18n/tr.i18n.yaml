@@ -606,7 +606,7 @@ mcp:
   title: Yapay zekâ bağlantısı
   menu: Yapay zekâ
   enable: Yapay zekâ bağlantısına izin ver
-  enableSubtitle: Claude Code'un izin verdiğiniz klasörleri okumasını, düzenleme önermesini ve yeni not eklemesini sağlar. Mevcut notlarınızı değiştiremez veya silemez. Varsayılan olarak kapalıdır.
+  enableSubtitle: Claude Code'un izin verdiğiniz klasörleri okumasını, düzenleme önermesini, yeni not ve tekrar kartı eklemesini sağlar. Mevcut notlarınızı değiştiremez veya silemez. Varsayılan olarak kapalıdır.
   status: Durum
   statusOff: Kapalı
   statusIdle: Kapalı. Pil harcamamak için $n dakika istek gelmeyince kendiliğinden kapandı.
@@ -662,6 +662,9 @@ mcp:
   noteCreated: 'Claude yeni bir not oluşturdu: $name'
   notesCreated: Claude $n yeni not oluşturdu
   openNote: Aç
+  createFlashcards: Claude tekrar kartı ekleyebilsin
+  createFlashcardsSubtitle: Yalnızca yeni kart ekler, mevcut kartlarınızı değiştiremez veya silemez. Eklediklerini destenin sayfasından tek seferde kaldırabilirsiniz.
+  flashcardsCreated: Claude "$deck" destesine $n kart ekledi
 bulkImport:
   title: Toplu dosya ekle
   targetFolder: 'Notların ekleneceği yer: $folder'
@@ -752,3 +755,57 @@ noteSearch:
   nothingInside: Notlarınızın içinde bir şey bulunamadı. El yazısı aranamaz.
   limited: 'Yalnızca ilk $n not listelendi. Daraltmak için biraz daha yazın.'
   failed: Notlarınızın içinde arama yapılamadı.
+flashcards:
+  title: Tekrar kartları
+  noDecks: Henüz deste yok. Bir deste oluşturun ya da not açıkken menüden "Tekrar kartı ekle"yi seçin.
+  noCards: Bu destede henüz kart yok.
+  newDeck: Yeni deste
+  deckName: Deste adı
+  deckNameEmpty: Deste adını yazın
+  deckNameTaken: Bu adda bir deste zaten var
+  renameDeck: Adını değiştir
+  deleteDeck: Desteyi sil
+  confirmDeleteDeck: '"$name" destesi ve içindeki $n kart kalıcı olarak silinsin mi?'
+  cardCount: $n kart
+  dueToday: Bugün $n kart
+  doneToday: Bugünlük bitti
+  dueDetails: $fresh yeni, $learning öğrenilen, $review tekrar
+  newLimit: Her desteden günde en fazla $n yeni kart gösterilir.
+  study: Çalış
+  addCard: Kart ekle
+  addFromNote: Tekrar kartı ekle
+  editCard: Kartı düzenle
+  deleteCard: Kartı sil
+  cardDeleted: Kart silindi
+  cardAdded: Kart "$deck" destesine eklendi
+  front: Ön yüz (soru)
+  back: Arka yüz (cevap)
+  textEmpty: Bu alanı doldurun
+  deck: Deste
+  deckFull: Bu destede daha fazla kart olamaz. Başka bir deste seçin.
+  save: Kaydet
+  undo: Geri al
+  openNote: Nottan aç
+  noteNotFound: Not bulunamadı. Taşınmış, adı değişmiş veya silinmiş olabilir.
+  showAnswer: Cevabı görmek için dokunun
+  answers:
+    again: Tekrar
+    hard: Zor
+    good: İyi
+    easy: Kolay
+  minutes: $n dk
+  days: $n gün
+  finished: Bugünlük bu kadar!
+  finishedCount: $n cevap verdiniz.
+  undoLast: Son cevabı geri al
+  fromClaude: Claude ekledi
+  claudeBatches: Claude'un ekledikleri
+  batch: $date, $n kart
+  removeBatch: Kaldır
+  confirmRemoveBatch: Claude'un birlikte eklediği $n kart silinsin mi?
+  damagedDeck: Bu deste okunamadı ve olduğu gibi bırakıldı. Bir yedekten geri yükleyebilirsiniz.
+  newerDeck: Bu deste uygulamanın daha yeni bir sürümüyle kaydedilmiş. Uygulamayı güncelleyin.
+  loadFailed: Desteler okunamadı.
+  saveFailed: Kaydedilemedi. Lütfen tekrar deneyin.
+  restoreDecks: $n deste. Var olan desteleriniz değiştirilmez.
+  restoredAsCopy: ayrı bir deste olarak

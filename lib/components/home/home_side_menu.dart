@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:saber/components/home/flashcards_menu_tile.dart';
 import 'package:saber/components/home/refresh_when_visible.dart';
 import 'package:saber/data/file_manager/favourites.dart';
 import 'package:saber/data/file_manager/note_index.dart';
@@ -8,6 +9,7 @@ import 'package:saber/data/mcp/mcp_service.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/routes.dart';
 import 'package:saber/i18n/strings.g.dart';
+import 'package:saber/pages/flashcards/flashcards_page.dart';
 import 'package:saber/pages/home/home.dart';
 import 'package:saber/pages/home/trash.dart';
 import 'package:saber/pages/home/whiteboard.dart';
@@ -177,6 +179,7 @@ class _HomeSideMenuState extends State<HomeSideMenu> with RefreshWhenVisible {
               t.home.library.favourites,
               Favourites.existing().length,
             ),
+            FlashcardsMenuTile(onTap: () => openPage(const FlashcardsPage())),
             tile(
               icon: Icons.delete_outline,
               label: t.home.trash.title,

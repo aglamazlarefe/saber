@@ -68,21 +68,28 @@ void main() {
     });
   }
 
-  testWidgets('creating notes can be turned off', (tester) async {
-    addTearDown(() => stows.mcpCreateNotes.value = true);
-    expect(stows.mcpCreateNotes.value, isTrue);
+  testWidgets('creating notes and flashcards can be turned off', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       TranslationProvider(child: const MaterialApp(home: McpSettingsPage())),
     );
-    final title = find.text(t.mcp.createNotes);
-    await tester.scrollUntilVisible(
-      title,
-      100,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(title);
-    await tester.pumpAndSettle();
-    expect(stows.mcpCreateNotes.value, isFalse);
+    for (final (label, stow) in [
+      (t.mcp.createNotes, stows.mcpCreateNotes),
+      (t.mcp.createFlashcards, stows.mcpCreateFlashcards),
+    ]) {
+      addTearDown(() => stow.value = true);
+      expect(stow.value, isTrue);
+      final title = find.text(label);
+      await tester.scrollUntilVisible(
+        title,
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      expect(stow.value, isFalse);
+    }
   });
 
   testWidgets('seeing pages as images has to be turned on', (tester) async {

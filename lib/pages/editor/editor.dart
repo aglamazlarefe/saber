@@ -66,6 +66,7 @@ import 'package:saber/data/tools/select.dart';
 import 'package:saber/data/tools/shape_pen.dart';
 import 'package:saber/data/word_converter.dart';
 import 'package:saber/i18n/strings.g.dart';
+import 'package:saber/pages/flashcards/flashcard_dialog.dart';
 import 'package:saber/pages/home/whiteboard.dart';
 import 'package:sbn/change.dart';
 import 'package:super_clipboard/super_clipboard.dart';
@@ -400,6 +401,15 @@ class EditorState extends State<Editor> {
       revealed: revealed,
     ),
   );
+
+  void _addFlashcard() {
+    textBoxes.finish();
+    showAddFlashcardDialog(
+      context,
+      notePath: coreInfo.filePath,
+      pageIndex: currentPageIndex,
+    );
+  }
 
   /// Kept for as long as the note is open. See [_openNavigationPanel].
   PdfOutlines? _pdfOutlines;
@@ -2226,6 +2236,7 @@ class EditorState extends State<Editor> {
           exportAsPdf: exportAsPdf,
           exportAsPng: exportAsPng,
           tapeActions: _tapeActions,
+          addFlashcard: _addFlashcard,
         ),
       ),
     );
@@ -2377,6 +2388,7 @@ class EditorState extends State<Editor> {
                     toggleFullscreen: () =>
                         _toolbarKey.currentState?.toggleFullscreen(),
                     tapeActions: _tapeActions,
+                    addFlashcard: _addFlashcard,
                     openPageOptions: () {
                       showModalBottomSheet(
                         context: context,

@@ -2,6 +2,8 @@
 /// Kept free of I/O and Flutter so they are easy to test.
 library;
 
+import 'package:saber/data/flashcards/flashcard_files.dart';
+
 enum BackupSchedule {
   off,
   daily,
@@ -154,8 +156,9 @@ final _noteFileRegex = RegExp(r'^(.*\.sbn2?)(?:\.(\d+))?$', dotAll: true);
 
 /// Splits the name or path of a note's file into its main file and its asset
 /// number (null for the main file). Returns null for anything else,
-/// including previews.
+/// including previews, and for files in the folder with the flashcards.
 ({String main, int? asset})? parseNoteFile(String path) {
+  if (isInFlashcardsFolder(path)) return null;
   final match = _noteFileRegex.firstMatch(path);
   if (match == null) return null;
   final digits = match[2];
