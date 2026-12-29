@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:saber/components/home/refresh_when_visible.dart';
 import 'package:saber/data/file_manager/favourites.dart';
 import 'package:saber/data/file_manager/note_index.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
@@ -63,7 +64,7 @@ class HomeSideMenu extends StatefulWidget {
   State<HomeSideMenu> createState() => _HomeSideMenuState();
 }
 
-class _HomeSideMenuState extends State<HomeSideMenu> {
+class _HomeSideMenuState extends State<HomeSideMenu> with RefreshWhenVisible {
   late final changes = Listenable.merge([
     NoteIndex.notes,
     TrashManager.changes,
@@ -76,7 +77,20 @@ class _HomeSideMenuState extends State<HomeSideMenu> {
   @override
   void initState() {
     super.initState();
+    changes.addListener(_onChange);
     NoteIndex.watch();
+  }
+
+  @override
+  void dispose() {
+    changes.removeListener(_onChange);
+    super.dispose();
+  }
+
+  void _onChange() => refreshWhenVisible(_setState);
+
+  void _setState() {
+    if (mounted) setState(() {});
   }
 
   Widget tile({
@@ -140,68 +154,65 @@ class _HomeSideMenuState extends State<HomeSideMenu> {
       color: ColorScheme.of(context).surfaceContainerLow,
       child: SafeArea(
         right: false,
-        child: ListenableBuilder(
-          listenable: changes,
-          builder: (context, _) => ListView(
-            padding: const .all(12),
-            children: [
-              Padding(
-                padding: const .fromLTRB(16, 16, 16, 12),
-                child: Text(
-                  t.home.library.myNotes,
-                  style: TextTheme.of(context).labelLarge,
-                ),
+        child: ListView(
+          padding: const .all(12),
+          children: [
+            Padding(
+              padding: const .fromLTRB(16, 16, 16, 12),
+              child: Text(
+                t.home.library.myNotes,
+                style: TextTheme.of(context).labelLarge,
               ),
-              destination(
-                .allNotes,
-                Icons.description_outlined,
-                t.home.library.allNotes,
-                NoteIndex.notes.value?.length,
+            ),
+            destination(
+              .allNotes,
+              Icons.description_outlined,
+              t.home.library.allNotes,
+              NoteIndex.notes.value?.length,
+            ),
+            destination(.recent, Icons.history, t.home.library.recent),
+            destination(
+              .favourites,
+              Icons.star_outline,
+              t.home.library.favourites,
+              Favourites.existing().length,
+            ),
+            tile(
+              icon: Icons.delete_outline,
+              label: t.home.trash.title,
+              count: TrashManager.itemCount,
+              onTap: () => openPage(const TrashPage()),
+            ),
+            const Divider(),
+            tile(
+              icon: Icons.auto_awesome_outlined,
+              label: t.mcp.menu,
+              trailing: Switch(
+                value: McpService.isRunning.value,
+                onChanged: togglingAi ? null : toggleAi,
               ),
-              destination(.recent, Icons.history, t.home.library.recent),
-              destination(
-                .favourites,
-                Icons.star_outline,
-                t.home.library.favourites,
-                Favourites.existing().length,
-              ),
-              tile(
-                icon: Icons.delete_outline,
-                label: t.home.trash.title,
-                count: TrashManager.itemCount,
-                onTap: () => openPage(const TrashPage()),
-              ),
+              onTap: () => openPage(const McpSettingsPage()),
+            ),
+            tile(
+              icon: Icons.drive_file_move_outlined,
+              label: t.mcp.proposalsTitle,
+              count: McpService.pendingProposals.value,
+              onTap: () => openPage(const ProposalsPage()),
+            ),
+            if (widget.showDestinations) ...[
               const Divider(),
-              tile(
-                icon: Icons.auto_awesome_outlined,
-                label: t.mcp.menu,
-                trailing: Switch(
-                  value: McpService.isRunning.value,
-                  onChanged: togglingAi ? null : toggleAi,
-                ),
-                onTap: () => openPage(const McpSettingsPage()),
+              destination(
+                .whiteboard,
+                Icons.draw_outlined,
+                t.home.tabs.whiteboard,
               ),
-              tile(
-                icon: Icons.drive_file_move_outlined,
-                label: t.mcp.proposalsTitle,
-                count: McpService.pendingProposals.value,
-                onTap: () => openPage(const ProposalsPage()),
+              destination(
+                .settings,
+                Icons.settings_outlined,
+                t.home.tabs.settings,
               ),
-              if (widget.showDestinations) ...[
-                const Divider(),
-                destination(
-                  .whiteboard,
-                  Icons.draw_outlined,
-                  t.home.tabs.whiteboard,
-                ),
-                destination(
-                  .settings,
-                  Icons.settings_outlined,
-                  t.home.tabs.settings,
-                ),
-              ],
             ],
-          ),
+          ],
         ),
       ),
     );

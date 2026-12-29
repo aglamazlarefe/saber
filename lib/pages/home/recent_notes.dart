@@ -1,13 +1,12 @@
 import 'dart:async';
 
-import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/home/notes_view.dart';
+import 'package:saber/components/home/refresh_when_visible.dart';
 import 'package:saber/components/home/welcome.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/prefs.dart';
-import 'package:saber/data/routes.dart';
 import 'package:saber/i18n/strings.g.dart';
 
 class const RecentPage({super.key}) extends StatefulWidget {
@@ -15,7 +14,7 @@ class const RecentPage({super.key}) extends StatefulWidget {
   State<RecentPage> createState() => _RecentPageState();
 }
 
-class _RecentPageState extends State<RecentPage> {
+class _RecentPageState extends State<RecentPage> with RefreshWhenVisible {
   final List<String> filePaths = [];
   var failed = false;
 
@@ -68,17 +67,13 @@ class _RecentPageState extends State<RecentPage> {
 
   StreamSubscription? fileWriteSubscription;
   void fileWriteListener(FileOperation event) {
-    findRecentlyAccessedNotes(fromFileListener: true);
+    // the previews and other assets of a note aren't listed
+    if (FileManager.assetFileRegex.hasMatch(event.filePath)) return;
+    refreshWhenVisible(findRecentlyAccessedNotes);
   }
 
-  Future findRecentlyAccessedNotes({bool fromFileListener = false}) async {
+  Future findRecentlyAccessedNotes() async {
     if (!mounted) return;
-
-    if (fromFileListener) {
-      // don't refresh if we're not on the home page
-      final location = GoRouterState.of(context).uri.toString();
-      if (!location.startsWith(RoutePaths.prefixOfHome)) return;
-    }
 
     final children = await FileManager.getRecentlyAccessed();
     filePaths.clear();

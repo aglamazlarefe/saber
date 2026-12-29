@@ -23,6 +23,7 @@ import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/libreoffice_license.dart';
 import 'package:saber/data/mcp/mcp_service.dart';
+import 'package:saber/data/nextcloud/background_sync.dart';
 import 'package:saber/data/nextcloud/nc_http_overrides.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
@@ -171,15 +172,17 @@ void setLocale() {
 
 void setupBackgroundSync() {
   if (!Platform.isAndroid && !Platform.isIOS) return;
-  if (!stows.syncInBackground.loaded) {
-    return stows.syncInBackground.addListener(setupBackgroundSync);
-  } else {
-    stows.syncInBackground.removeListener(setupBackgroundSync);
-  }
-  if (!stows.syncInBackground.value) return;
-
-  Workmanager().initialize(doBackgroundSync);
   const uniqueName = 'background-sync';
+  unawaited(
+    BackgroundSync(
+      register: () => _registerBackgroundSync(uniqueName),
+      cancel: () => Workmanager().cancelByUniqueName(uniqueName),
+    ).start(),
+  );
+}
+
+void _registerBackgroundSync(String uniqueName) {
+  Workmanager().initialize(doBackgroundSync);
   const initialDelay = Duration(hours: 12);
   final constraints = Constraints(
     networkType: NetworkType.unmetered,
@@ -214,6 +217,11 @@ void doBackgroundSync() {
     }
 
     FlavorConfig.setupFromEnvironment();
+    // Without an account nothing is ever transferred, so the code below would
+    // keep running until Android stops the task.
+    // Prefs aren't read in this isolate, so this is always the case here.
+    if (!stows.loggedIn) return true;
+
     StrokeOptionsExtension.setDefaults();
     Editor.canRasterPdf = false;
 

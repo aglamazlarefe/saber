@@ -1028,9 +1028,15 @@ class EditorState extends State<Editor> {
       (currentTool as Pen).onDragUpdate(position, currentPressure);
       page.redrawLiveStroke();
     } else if (currentTool is Eraser) {
-      (currentTool as Eraser).erase(previousPosition, position, page.strokes);
-      page.redrawStrokes();
-      removeExcessPages();
+      // Most of the drag is often over empty paper
+      if ((currentTool as Eraser).erase(
+        previousPosition,
+        position,
+        page.strokes,
+      )) {
+        page.redrawStrokes();
+        removeExcessPages();
+      }
     } else if (currentTool is Select) {
       final select = currentTool as Select;
       if (select.doneSelecting) {
@@ -1081,13 +1087,14 @@ class EditorState extends State<Editor> {
           );
           pageNew.redrawStrokes();
         }
+        page.redrawStrokes();
       } else {
         select.onDragUpdate(position);
+        page.redrawLiveStroke();
       }
-      page.redrawStrokes();
     } else if (currentTool is LaserPointer) {
       (currentTool as LaserPointer).onDragUpdate(position);
-      page.redrawStrokes();
+      page.redrawLiveStroke();
     } else if (currentTool is TapeTool) {
       (currentTool as TapeTool).onDragUpdate(position);
       page.redrawLiveStroke();
@@ -2725,19 +2732,12 @@ class EditorState extends State<Editor> {
     required double screenWidth,
     required List<EditorPage> pages,
   }) {
-    for (int pageIndex = 0; pageIndex < pages.length; pageIndex++) {
-      final bottomOfPage = CanvasGestureDetector.getTopOfPage(
-        pageIndex: pageIndex + 1, // top of next page
-        pages: pages,
-        screenWidth: screenWidth,
-      );
-
-      if (scrollY < bottomOfPage) {
-        return pageIndex;
-      }
-    }
-    // below the last page
-    return pages.length - 1;
+    // This runs on every frame while scrolling, so visit each page only once
+    return CanvasGestureDetector.getPageIndex(
+      scrollY: scrollY,
+      pages: pages,
+      screenWidth: screenWidth,
+    );
   }
 
   @override
