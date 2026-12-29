@@ -3,11 +3,10 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
-import 'package:bson/bson.dart';
 import 'package:crypto/crypto.dart';
 import 'package:logging/logging.dart';
-import 'package:pdfrx/pdfrx.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/search/note_text.dart';
 import 'package:saber/pages/editor/editor.dart';
 
 enum McpPageKind { text, handwriting, noText }
@@ -108,10 +107,11 @@ class McpNoteText {
     }
   }
 
-  static Future<_RawNote> _decode(Uint8List bytes, bool legacy) async {
+  static Future<List<RawNotePage>> _decode(Uint8List bytes, bool legacy) async {
+    if (legacy) return const [];
     try {
       // Decoding can be slow for big notes, so keep it off the UI isolate.
-      return await Isolate.run(() => _parseNote(bytes, legacy: legacy));
+      return await Isolate.run(() => parseNotePages(bytes));
     } catch (e) {
       log.warning('Failed to decode a note: ${e.runtimeType}');
       throw const McpNoteUnreadable();
@@ -119,13 +119,15 @@ class McpNoteText {
   }
 
   /// Adds the text layers of PDFs (read on the UI isolate, as pdfrx needs it).
-  Future<List<McpPage>> _resolve(String notePath, _RawNote raw) async {
-    if (raw.legacy) return const [];
+  Future<List<McpPage>> _resolve(
+    String notePath,
+    List<RawNotePage> rawPages,
+  ) async {
     final pdfTexts = await _readPdfTexts(notePath, {
-      for (final page in raw.pages) ...page.pdfs,
+      for (final page in rawPages) ...page.pdfs,
     });
     final pages = <McpPage>[];
-    for (final page in raw.pages) {
+    for (final page in rawPages) {
       final text = [
         page.text,
         for (final ref in page.pdfs) pdfTexts[ref] ?? '',
@@ -155,78 +157,15 @@ class McpNoteText {
         '$notePath${Editor.extension}.${entry.key}',
       );
       if (!file.existsSync()) continue;
-      PdfDocument? document;
       try {
-        final bytes = await file.readAsBytes();
-        document = await PdfDocument.openData(bytes, sourceName: file.path);
-        for (final pageIndex in entry.value) {
-          if (pageIndex < 0 || pageIndex >= document.pages.length) continue;
-          final text = await document.pages[pageIndex].loadText();
-          texts[(entry.key, pageIndex)] = (text?.fullText ?? '').trim();
+        final pages = const PdfrxTextSource().read(file, entry.value);
+        await for (final (pageIndex, text) in pages) {
+          texts[(entry.key, pageIndex)] = text;
         }
       } catch (e) {
         log.warning('Failed to read a PDF text layer: ${e.runtimeType}');
-      } finally {
-        document?.dispose();
       }
     }
     return texts;
   }
 }
-
-typedef _RawPage = ({String text, bool drawing, List<(int, int)> pdfs});
-typedef _RawNote = ({List<_RawPage> pages, bool legacy});
-
-/// Decodes the structure of a note without changing anything.
-/// Runs in an isolate, so it must not use Flutter objects.
-_RawNote _parseNote(Uint8List bytes, {required bool legacy}) {
-  if (legacy) return (pages: const [], legacy: true);
-  final json = BsonCodec.deserialize(BsonBinary.from(bytes));
-
-  final pages = <_RawPage>[];
-  for (final page in (json['z'] as List?) ?? const []) {
-    if (page is! Map) {
-      pages.add((text: '', drawing: false, pdfs: const []));
-      continue;
-    }
-
-    final typed = StringBuffer();
-    for (final op in (page['q'] as List?) ?? const []) {
-      if (op is Map && op['insert'] is String) {
-        typed.write(op['insert'] as String);
-      }
-    }
-
-    final boxes = [
-      for (final box in (page['tb'] as List?) ?? const [])
-        if (box is Map) box,
-    ]..sort((a, b) => _num(a['y']).compareTo(_num(b['y'])));
-    final boxTexts = [
-      for (final box in boxes)
-        if (box['t'] is String) (box['t'] as String).trim(),
-    ];
-
-    var drawing = ((page['s'] as List?)?.isNotEmpty ?? false);
-    final pdfs = <(int, int)>[];
-    // an imported PDF page is the background of the page
-    for (final image in [page['b'], ...?(page['i'] as List?)]) {
-      if (image is! Map) continue;
-      if (image['e'] == '.pdf') {
-        if (image['a'] is num) {
-          pdfs.add((_num(image['a']).toInt(), _num(image['pdfi']).toInt()));
-        }
-      } else {
-        drawing = true;
-      }
-    }
-
-    final text = [
-      typed.toString().trim(),
-      ...boxTexts,
-    ].where((part) => part.isNotEmpty).join('\n');
-    pages.add((text: text, drawing: drawing, pdfs: pdfs));
-  }
-  return (pages: pages, legacy: false);
-}
-
-num _num(Object? value) => value is num ? value : 0;

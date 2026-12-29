@@ -279,6 +279,7 @@ class const App({super.key}) extends StatefulWidget {
         builder: (context, state) => EditorTabsHost(
           path: state.uri.queryParameters['path'],
           pdfPath: state.uri.queryParameters['pdfPath'],
+          pageIndex: int.tryParse(state.uri.queryParameters['page'] ?? ''),
         ),
       ),
       GoRoute(

@@ -50,6 +50,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$bulkImport$tr bulkImport = _Translations$bulkImport$tr._(_root);
 	@override late final _Translations$mergeNotes$tr mergeNotes = _Translations$mergeNotes$tr._(_root);
 	@override late final _Translations$storage$tr storage = _Translations$storage$tr._(_root);
+	@override late final _Translations$noteSearch$tr noteSearch = _Translations$noteSearch$tr._(_root);
 }
 
 // Path: common
@@ -433,6 +434,23 @@ class _Translations$storage$tr extends Translations$storage$en {
 	@override String get largestNotes => 'En büyük notlar';
 	@override String get noNotes => 'Henüz not yok';
 	@override String get moveToTrash => 'Son silinenler\'e taşı';
+}
+
+// Path: noteSearch
+class _Translations$noteSearch$tr extends Translations$noteSearch$en {
+	_Translations$noteSearch$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get hint => 'Notlarda arayın';
+	@override String get inNotes => 'Not içinde';
+	@override String reading({required Object done, required Object total}) => 'Notlar okunuyor: ${done} / ${total}';
+	@override String page({required Object n}) => 'Sayfa ${n}';
+	@override String more({required Object n}) => '${n} sayfa daha göster';
+	@override String get nothingInside => 'Notlarınızın içinde bir şey bulunamadı. El yazısı aranamaz.';
+	@override String limited({required Object n}) => 'Yalnızca ilk ${n} not listelendi. Daraltmak için biraz daha yazın.';
+	@override String get failed => 'Notlarınızın içinde arama yapılamadı.';
 }
 
 // Path: home.tabs

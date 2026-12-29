@@ -52,6 +52,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$bulkImport$en bulkImport = Translations$bulkImport$en.internal(_root);
 	late final Translations$mergeNotes$en mergeNotes = Translations$mergeNotes$en.internal(_root);
 	late final Translations$storage$en storage = Translations$storage$en.internal(_root);
+	late final Translations$noteSearch$en noteSearch = Translations$noteSearch$en.internal(_root);
 }
 
 // Path: common
@@ -770,6 +771,39 @@ class Translations$storage$en {
 
 	/// en: 'Move to Recently deleted'
 	String get moveToTrash => 'Move to Recently deleted';
+}
+
+// Path: noteSearch
+class Translations$noteSearch$en {
+	Translations$noteSearch$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Search in notes'
+	String get hint => 'Search in notes';
+
+	/// en: 'In notes'
+	String get inNotes => 'In notes';
+
+	/// en: 'Reading notes: $done of $total'
+	String reading({required Object done, required Object total}) => 'Reading notes: ${done} of ${total}';
+
+	/// en: 'Page $n'
+	String page({required Object n}) => 'Page ${n}';
+
+	/// en: 'Show $n more pages'
+	String more({required Object n}) => 'Show ${n} more pages';
+
+	/// en: 'Nothing was found inside your notes. Handwriting can't be searched.'
+	String get nothingInside => 'Nothing was found inside your notes. Handwriting can\'t be searched.';
+
+	/// en: 'Only the first $n notes are listed. Type more to narrow it down.'
+	String limited({required Object n}) => 'Only the first ${n} notes are listed. Type more to narrow it down.';
+
+	/// en: 'The text of your notes couldn't be searched.'
+	String get failed => 'The text of your notes couldn\'t be searched.';
 }
 
 // Path: home.tabs

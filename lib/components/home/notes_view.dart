@@ -7,6 +7,7 @@ import 'package:saber/components/home/home_layout_button.dart';
 import 'package:saber/components/home/home_side_menu.dart';
 import 'package:saber/components/home/move_note_button.dart';
 import 'package:saber/components/home/new_item_target.dart';
+import 'package:saber/components/home/note_search_results.dart';
 import 'package:saber/components/home/preview_card.dart';
 import 'package:saber/components/home/refresh_when_visible.dart';
 import 'package:saber/components/home/rename_folder_button.dart';
@@ -21,6 +22,7 @@ import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/file_manager/note_index.dart';
 import 'package:saber/data/file_manager/trash_manager.dart';
 import 'package:saber/data/prefs.dart';
+import 'package:saber/data/search/note_text_search.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/editor/editor.dart';
 import 'package:saber/pages/import/merge_notes_dialog.dart';
@@ -556,6 +558,8 @@ class _NotesViewState extends State<NotesView> with RefreshWhenVisible {
     final textTheme = TextTheme.of(context);
     final files = shownFiles;
     final folders = searching ? const <String>[] : widget.folders;
+    final searchingInside =
+        searching && NoteTextSearch.isSearchable(searchController.text);
 
     return PopScope(
       canPop: !searching && !isSelecting,
@@ -591,7 +595,7 @@ class _NotesViewState extends State<NotesView> with RefreshWhenVisible {
                       autofocus: true,
                       textInputAction: .search,
                       decoration: InputDecoration(
-                        hintText: t.home.library.searchHint,
+                        hintText: t.noteSearch.hint,
                         border: InputBorder.none,
                       ),
                       onChanged: (_) => setState(() {}),
@@ -616,7 +620,12 @@ class _NotesViewState extends State<NotesView> with RefreshWhenVisible {
                 padding: const .only(top: 8),
                 sliver: buildContent(files, folders),
               ),
-              if (files.isEmpty && folders.isEmpty)
+              if (searchingInside)
+                NoteSearchResults(
+                  query: searchController.text.trim(),
+                  hasNameMatches: files.isNotEmpty,
+                )
+              else if (files.isEmpty && folders.isEmpty)
                 SliverToBoxAdapter(
                   child: searching
                       ? Padding(

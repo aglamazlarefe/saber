@@ -739,3 +739,12 @@ storage:
   largestNotes: Largest notes
   noNotes: There are no notes yet
   moveToTrash: Move to Recently deleted
+noteSearch:
+  hint: Search in notes
+  inNotes: In notes
+  reading: 'Reading notes: $done of $total'
+  page: 'Page $n'
+  more: 'Show $n more pages'
+  nothingInside: Nothing was found inside your notes. Handwriting can't be searched.
+  limited: 'Only the first $n notes are listed. Type more to narrow it down.'
+  failed: The text of your notes couldn't be searched.

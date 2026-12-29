@@ -739,3 +739,12 @@ storage:
   largestNotes: En büyük notlar
   noNotes: Henüz not yok
   moveToTrash: Son silinenler'e taşı
+noteSearch:
+  hint: Notlarda arayın
+  inNotes: Not içinde
+  reading: 'Notlar okunuyor: $done / $total'
+  page: 'Sayfa $n'
+  more: '$n sayfa daha göster'
+  nothingInside: Notlarınızın içinde bir şey bulunamadı. El yazısı aranamaz.
+  limited: 'Yalnızca ilk $n not listelendi. Daraltmak için biraz daha yazın.'
+  failed: Notlarınızın içinde arama yapılamadı.
