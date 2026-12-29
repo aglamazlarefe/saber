@@ -79,6 +79,7 @@ class Editor extends StatefulWidget {
     this.promptName = false,
     this.tabBar,
     this.initialViewport,
+    this.jumpToPageIndex,
     this.tabListener,
   }) : initialPath = path != null
            ? Future.value(path)
@@ -102,6 +103,9 @@ class Editor extends StatefulWidget {
 
   /// The scroll and zoom to show when the note is opened.
   final Matrix4? initialViewport;
+
+  /// The page to show when the note is opened, whatever was shown last time.
+  final int? jumpToPageIndex;
 
   /// Notified about changes that the tabs need to follow.
   final EditorTabListener? tabListener;
@@ -399,6 +403,19 @@ class EditorState extends State<Editor> {
     transformationController: _transformationController,
   );
 
+  /// Shows a page as soon as the note is loaded.
+  Future<void> jumpToPage(int pageIndex) async {
+    try {
+      await _initFuture;
+    } catch (_) {
+      return;
+    }
+    // The canvas restores the last scroll position in the first frame
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || coreInfo.pages.isEmpty) return;
+    _goToPage(pageIndex.clamp(0, coreInfo.pages.length - 1));
+  }
+
   void _setBookmark(EditorPage page, PageBookmark? bookmark) {
     if (coreInfo.readOnly || page.bookmark == bookmark) return;
     textBoxes.finish();
@@ -480,6 +497,9 @@ class EditorState extends State<Editor> {
     );
 
     _initFuture = _initAsync();
+    if (widget.jumpToPageIndex case final pageIndex?) {
+      unawaited(jumpToPage(pageIndex));
+    }
     _assignKeybindings();
     // The system may close the app without warning once it's in the background
     _lifecycleListener = AppLifecycleListener(

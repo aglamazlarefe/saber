@@ -15,12 +15,15 @@ import 'package:saber/pages/editor/editor.dart';
 /// shown switches that host to the note and removes the new host.
 class EditorTabsHost extends StatefulWidget {
   /// Opens [path] in a tab, or a new note if [path] is `null`.
-  const new({super.key, this.path, this.pdfPath});
+  const new({super.key, this.path, this.pdfPath, this.pageIndex});
 
   final String? path;
 
   /// A PDF to import into the note at [path].
   final String? pdfPath;
+
+  /// The page of [path] to show, instead of the last viewed one.
+  final int? pageIndex;
 
   @override
   State<EditorTabsHost> createState() => _EditorTabsHostState();
@@ -46,6 +49,7 @@ class _EditorTabsHostState extends State<EditorTabsHost> {
   var _promptName = false;
   String? _pdfPath;
   Matrix4? _initialViewport;
+  int? _pageIndex;
 
   /// All tab actions run one after another, so switching quickly can't mix notes.
   Future<void> _queue = Future.value();
@@ -58,7 +62,9 @@ class _EditorTabsHostState extends State<EditorTabsHost> {
         existing.mounted &&
         ModalRoute.of(existing.context)?.isActive == true) {
       // another tab host is shown: use it and remove this one
-      existing._enqueue(() => existing._open(widget.path, widget.pdfPath));
+      existing._enqueue(
+        () => existing._open(widget.path, widget.pdfPath, widget.pageIndex),
+      );
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _popThisRoute();
       });
@@ -69,7 +75,7 @@ class _EditorTabsHostState extends State<EditorTabsHost> {
     // a new note that was just closed may not be on disk yet
     _enqueue(EditorState.waitForFinalSaves);
     _enqueue(() => _pruneMissing());
-    _enqueue(() => _open(widget.path, widget.pdfPath));
+    _enqueue(() => _open(widget.path, widget.pdfPath, widget.pageIndex));
   }
 
   @override
@@ -93,7 +99,7 @@ class _EditorTabsHostState extends State<EditorTabsHost> {
   }
 
   /// Opens [path] (or a new note) and shows it.
-  Future<void> _open(String? path, String? pdfPath) async {
+  Future<void> _open(String? path, [String? pdfPath, int? pageIndex]) async {
     if (path == null) {
       final newPath = await FileManager.newFilePath('/');
       await _activate(newPath, isNew: true, promptName: true);
@@ -103,7 +109,7 @@ class _EditorTabsHostState extends State<EditorTabsHost> {
     final isNew =
         pdfPath != null ||
         (!_notes.contains(path) && !EditorState.noteFileExists(path));
-    await _activate(path, isNew: isNew, pdfPath: pdfPath);
+    await _activate(path, isNew: isNew, pdfPath: pdfPath, pageIndex: pageIndex);
   }
 
   /// Shows the note at [path] in the editor.
@@ -112,10 +118,14 @@ class _EditorTabsHostState extends State<EditorTabsHost> {
     bool isNew = false,
     bool promptName = false,
     String? pdfPath,
+    int? pageIndex,
   }) async {
     if (!mounted) return;
     if (path == _loadedPath && pdfPath == null) {
       _notes.activate(path);
+      if (pageIndex != null) {
+        unawaited(_editorKey.currentState?.jumpToPage(pageIndex));
+      }
       return;
     }
 
@@ -143,6 +153,7 @@ class _EditorTabsHostState extends State<EditorTabsHost> {
       _promptName = promptName;
       _pdfPath = pdfPath;
       _initialViewport = note.viewport;
+      _pageIndex = pageIndex;
       _editorKey = GlobalKey<EditorState>();
     });
   }
@@ -225,6 +236,7 @@ class _EditorTabsHostState extends State<EditorTabsHost> {
       promptName: _promptName,
       pdfPath: _pdfPath,
       initialViewport: _initialViewport,
+      jumpToPageIndex: _pageIndex,
       tabListener: _TabOfEditor(_loadedNote!),
       tabBar: PreferredSize(
         preferredSize: const Size.fromHeight(_tabBarHeight),
@@ -234,7 +246,7 @@ class _EditorTabsHostState extends State<EditorTabsHost> {
           child: EditorTabStrip(
             onSelect: (path) => _enqueue(() => _activate(path)),
             onClose: (path) => _enqueue(() => _close(path)),
-            onNew: () => _enqueue(() => _open(null, null)),
+            onNew: () => _enqueue(() => _open(null)),
           ),
         ),
       ),

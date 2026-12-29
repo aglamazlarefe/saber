@@ -14,8 +14,10 @@ abstract class RoutePaths {
 
   static const prefixOfHome = '/home';
 
-  static String editFilePath(String filePath) {
-    return '$edit?path=${Uri.encodeQueryComponent(filePath)}';
+  /// [pageIndex] is the page to show, or null to show the last viewed one.
+  static String editFilePath(String filePath, {int? pageIndex}) {
+    return '$edit?path=${Uri.encodeQueryComponent(filePath)}'
+        '${pageIndex == null ? '' : '&page=$pageIndex'}';
   }
 
   static String editImportPdf(String filePath, String pdfPath) {
