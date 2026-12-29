@@ -16,6 +16,7 @@ import 'package:saber/data/mcp/mcp_created_notes.dart';
 import 'package:saber/data/mcp/mcp_http_server.dart';
 import 'package:saber/data/mcp/mcp_note_creator.dart';
 import 'package:saber/data/mcp/mcp_note_text.dart';
+import 'package:saber/data/mcp/mcp_page_image.dart';
 import 'package:saber/data/mcp/mcp_proposals.dart';
 import 'package:saber/data/mcp/mcp_protocol.dart';
 import 'package:saber/data/mcp/mcp_security.dart';
@@ -69,6 +70,9 @@ class McpService {
     onCreated: createdNotes.add,
   );
 
+  /// Kept while the connection is off, so that there is only ever one.
+  static final _pageRenderer = McpPageRenderer();
+
   static final _lock = Mutex();
   static McpHttpServer? _server;
   static McpProposalStore? _proposals;
@@ -82,6 +86,7 @@ class McpService {
       stows.mcpAllowAll.waitUntilRead(),
       stows.mcpFolders.waitUntilRead(),
       stows.mcpCreateNotes.waitUntilRead(),
+      stows.mcpViewPages.waitUntilRead(),
     ]);
     if (Platform.isAndroid) {
       _serviceChannel.setMethodCallHandler((call) async {
@@ -226,6 +231,8 @@ class McpService {
       proposals: await proposals(),
       canCreateNotes: () => stows.mcpCreateNotes.value,
       creator: _noteCreator,
+      canViewPages: () => stows.mcpViewPages.value,
+      pageRenderer: _pageRenderer,
     );
     return McpEndpoint(
       port: port,

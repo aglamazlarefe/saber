@@ -590,6 +590,12 @@ class Translations$mcp$en {
 	/// en: 'For example summaries or practice questions, in the folders you allow. It only adds notes and never changes the ones you have.'
 	String get createNotesSubtitle => 'For example summaries or practice questions, in the folders you allow. It only adds notes and never changes the ones you have.';
 
+	/// en: 'Claude may see pages as images'
+	String get viewPages => 'Claude may see pages as images';
+
+	/// en: 'Lets Claude read handwriting, drawings and scanned pages. When this is on, an image of each page Claude asks for is sent to Anthropic. Parts covered with tape stay covered in the image. Off by default.'
+	String get viewPagesSubtitle => 'Lets Claude read handwriting, drawings and scanned pages. When this is on, an image of each page Claude asks for is sent to Anthropic. Parts covered with tape stay covered in the image. Off by default.';
+
 	/// en: 'Source: $note'
 	String createdSource({required Object note}) => 'Source: ${note}';
 

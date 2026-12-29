@@ -15,6 +15,12 @@ abstract final class McpLimits {
   /// cached, so the next search gets further.
   static const maxSearchTime = Duration(seconds: 25);
 
+  /// For `view_page`. The image is sent as base64, which adds a third.
+  static const maxImageBytes = 1024 * 1024;
+
+  /// Larger PNGs are sent as JPEG instead.
+  static const maxPngBytes = 400 * 1024;
+
   /// For `create_note`.
   static const maxNoteContentBytes = 200 * 1024;
   static const maxNotePages = 60;

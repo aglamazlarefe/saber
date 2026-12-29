@@ -354,6 +354,8 @@ class _Translations$mcp$tr extends Translations$mcp$en {
 	@override String get statusRejected => 'İzin yok';
 	@override String get createNotes => 'Claude yeni not oluşturabilsin';
 	@override String get createNotesSubtitle => 'Örneğin izin verdiğiniz klasörlere özet veya alıştırma soruları ekler. Yalnızca yeni not ekler, mevcut notlarınızı asla değiştirmez.';
+	@override String get viewPages => 'Claude sayfaları görüntü olarak görebilsin';
+	@override String get viewPagesSubtitle => 'Claude\'un el yazısını, çizimleri ve taranmış sayfaları okumasını sağlar. Açıkken Claude\'un istediği her sayfanın görüntüsü Anthropic\'e gönderilir. Bantla kapattığınız yerler görüntüde kapalı kalır. Varsayılan olarak kapalıdır.';
 	@override String createdSource({required Object note}) => 'Kaynak: ${note}';
 	@override String noteCreated({required Object name}) => 'Claude yeni bir not oluşturdu: ${name}';
 	@override String notesCreated({required Object n}) => 'Claude ${n} yeni not oluşturdu';

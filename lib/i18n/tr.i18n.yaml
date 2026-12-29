@@ -654,6 +654,8 @@ mcp:
   statusRejected: İzin yok
   createNotes: Claude yeni not oluşturabilsin
   createNotesSubtitle: Örneğin izin verdiğiniz klasörlere özet veya alıştırma soruları ekler. Yalnızca yeni not ekler, mevcut notlarınızı asla değiştirmez.
+  viewPages: Claude sayfaları görüntü olarak görebilsin
+  viewPagesSubtitle: Claude'un el yazısını, çizimleri ve taranmış sayfaları okumasını sağlar. Açıkken Claude'un istediği her sayfanın görüntüsü Anthropic'e gönderilir. Bantla kapattığınız yerler görüntüde kapalı kalır. Varsayılan olarak kapalıdır.
   createdSource: 'Kaynak: $note'
   noteCreated: 'Claude yeni bir not oluşturdu: $name'
   notesCreated: Claude $n yeni not oluşturdu
