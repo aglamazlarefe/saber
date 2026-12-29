@@ -12,7 +12,7 @@ class EditorPageManager extends StatefulWidget {
     super.key,
     required this.coreInfo,
     required this.currentPageIndex,
-    required this.redrawAndSave,
+    required this.movePage,
     required this.insertPageAfter,
     required this.duplicatePage,
     required this.clearPage,
@@ -22,12 +22,12 @@ class EditorPageManager extends StatefulWidget {
 
   final EditorCoreInfo coreInfo;
   final int? currentPageIndex;
-  final VoidCallback redrawAndSave;
 
   final void Function(int) insertPageAfter;
   final void Function(int) duplicatePage;
   final void Function(int) clearPage;
   final void Function(int) deletePage;
+  final void Function(int from, int to) movePage;
 
   final TransformationController transformationController;
 
@@ -155,18 +155,7 @@ class _EditorPageManagerState extends State<EditorPageManager> {
         },
         onReorderItem: (oldIndex, newIndex) {
           if (oldIndex == newIndex) return;
-          widget.coreInfo.pages.insert(
-            newIndex,
-            widget.coreInfo.pages.removeAt(oldIndex),
-          );
-
-          // reassign pageIndex of pages' strokes and images
-          for (int i = 0; i < widget.coreInfo.pages.length; i++) {
-            final page = widget.coreInfo.pages[i];
-            page.updatePageIndex(i);
-          }
-
-          widget.redrawAndSave();
+          setState(() => widget.movePage(oldIndex, newIndex));
         },
       ),
     );
