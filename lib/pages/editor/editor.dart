@@ -11,6 +11,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart' as flutter_quill;
+import 'package:flutter_quill/quill_delta.dart' show Delta;
 import 'package:go_router/go_router.dart';
 import 'package:keybinder/keybinder.dart';
 import 'package:logging/logging.dart';
@@ -779,7 +780,7 @@ class EditorState extends State<Editor> {
   void undo([Historic? historic]) {
     if (historic == null) {
       // the pages must not change under the pen
-      if (_isDrawing) return;
+      if (_isDrawing || coreInfo.readOnly) return;
       textBoxes.finish();
       if (!history.canUndo) return;
 
@@ -922,13 +923,12 @@ class EditorState extends State<Editor> {
 
       case (final HistoricQuillChange historic):
         _createPages(historic.pageIndex + 1);
-        final quill = coreInfo.pages[historic.pageIndex].quill;
-        _replayText(quill.controller.undo);
+        final flutter_quill.DocChange(:before, :change) = historic.quillChange;
+        _replayText(historic.pageIndex, change.invert(before));
 
       case (final HistoricQuillReverseChange historic):
         _createPages(historic.pageIndex + 1);
-        final quill = coreInfo.pages[historic.pageIndex].quill;
-        _replayText(quill.controller.redo);
+        _replayText(historic.pageIndex, historic.quillChange.change);
 
       case (final HistoricTextBoxChange historic):
         final page = _textBoxPage(historic.page, historic.pageIndex);
@@ -953,6 +953,14 @@ class EditorState extends State<Editor> {
 
       case (final HistoricBackgroundPatternChange historic):
         coreInfo.backgroundPattern = historic.change.previous;
+
+      case (final HistoricBackgroundImageChange historic):
+        createPage(historic.pageIndex);
+        final page = coreInfo.pages[historic.pageIndex];
+        page.backgroundImage = historic.before.background;
+        page.images
+          ..clear()
+          ..addAll(historic.before.images);
     }
 
     if (historic is! HistoricMove) {
@@ -974,18 +982,21 @@ class EditorState extends State<Editor> {
     return coreInfo.pages[pageIndex];
   }
 
-  /// Whether text is being undone or redone, which isn't a new change.
-  var _isReplayingText = false;
-
-  void _replayText(VoidCallback replay) {
-    _isReplayingText = true;
-    replay();
-    // The change is reported in a microtask
-    scheduleMicrotask(() => _isReplayingText = false);
+  /// Undoes or redoes a change of the text, like Quill's own undo would.
+  void _replayText(int pageIndex, Delta delta) {
+    final controller = coreInfo.pages[pageIndex].quill.controller;
+    // silent, since this isn't a new change
+    controller.document.compose(delta, .silent);
+    // put the cursor at the end of the change
+    var offset = 0;
+    for (final op in delta.toList()) {
+      if (!op.isDelete) offset += op.length!;
+    }
+    controller.updateSelection(.collapsed(offset: offset), .local);
   }
 
   void redo() {
-    if (_isDrawing) return;
+    if (_isDrawing || coreInfo.readOnly) return;
     textBoxes.finish();
     if (!history.canRedo) return;
     final historic = history.redo();
@@ -1009,6 +1020,12 @@ class EditorState extends State<Editor> {
   /// Used to move a selection.
   Offset previousPosition = .zero;
 
+  /// Whether redo was possible before the current touch.
+  var _wasRedoPossible = false;
+
+  /// What the last touch recorded in the history, if anything.
+  Historic? _touchChange;
+
   /// The total offset of the current move gesture.
   /// Used to record a move in the history.
   Offset moveOffset = .zero;
@@ -1030,19 +1047,22 @@ class EditorState extends State<Editor> {
       return false;
     } else if (details.pointerCount >= 2) {
       // is a zoom gesture, remove accidental stroke
+      final item = _touchChange;
+      _touchChange = null;
       if (lastSeenPointerCount == 1 &&
           stows.editorFingerDrawing.value &&
-          (currentTool is Pen ||
-              currentTool is Eraser ||
-              currentTool is TapeTool)) {
-        final item = history.removeAccidentalStroke();
-        if (item != null) undo(item);
+          item != null &&
+          history.removeLast(item)) {
+        history.canRedo = _wasRedoPossible;
+        undo(item);
       }
       lastSeenPointerCount = details.pointerCount;
       return false;
     } else {
       // is a stroke
       lastSeenPointerCount = details.pointerCount;
+      _touchChange = null;
+      _wasRedoPossible = history.canRedo;
     }
 
     if (currentTool == Tool.textEditing) return false;
@@ -1291,6 +1311,8 @@ class EditorState extends State<Editor> {
       return;
     }
     final page = coreInfo.pages[dragPageIndex!];
+    final previousChange = history.lastChange;
+    final wasSelecting = currentTool is Select;
     bool shouldSave = true;
     setState(() {
       if (currentTool is Pen) {
@@ -1371,6 +1393,13 @@ class EditorState extends State<Editor> {
       }
     });
 
+    if (identical(history.lastChange, previousChange)) {
+      // see [onDrawStart]
+      if (_wasRedoPossible) history.canRedo = true;
+    } else if (!wasSelecting) {
+      _touchChange = history.lastChange;
+    }
+
     if (shouldSave) autosaveAfterDelay();
   }
 
@@ -1430,6 +1459,11 @@ class EditorState extends State<Editor> {
   }
 
   void onDeleteImage(EditorImage image) {
+    final page = coreInfo.pages[image.pageIndex];
+    if (page.backgroundImage == image) {
+      return _setBackgroundImage(page, null, page.images);
+    }
+
     history.recordChange(HistoricDelete(strokes: [], images: [image]));
     setState(() {
       coreInfo.pages[image.pageIndex].images.remove(image);
@@ -1437,7 +1471,36 @@ class EditorState extends State<Editor> {
     autosaveAfterDelay();
   }
 
+  /// Changes the background of the [page], and its other [images].
+  void _setBackgroundImage(
+    EditorPage page,
+    EditorImage? background,
+    Iterable<EditorImage> images,
+  ) {
+    final pageIndex = coreInfo.pages.indexOf(page);
+    if (coreInfo.readOnly || pageIndex == -1) return;
+
+    final change = HistoricBackgroundImageChange(
+      pageIndex: pageIndex,
+      before: (background: page.backgroundImage, images: page.images.toList()),
+      after: (background: background, images: images.toList()),
+    );
+    // the new background may be selected
+    Select.currentSelect.unselect();
+    setState(() {
+      page.backgroundImage = background;
+      page.images
+        ..clear()
+        ..addAll(change.after.images);
+      history.recordChange(change);
+    });
+    autosaveAfterDelay();
+  }
+
   void listenToQuillChanges(QuillStruct quill) {
+    // Text is undone with [history] instead. Quill's own history merges and
+    // drops steps without telling, and its Ctrl+Z would undo a second change.
+    quill.controller.document.history.ignoreChange = true;
     quill.changeSubscription?.cancel();
     quill.changeSubscription = quill.controller.changes.listen((event) {
       // the page may have moved since this was called
@@ -1445,14 +1508,14 @@ class EditorState extends State<Editor> {
         (page) => identical(page.quill, quill),
       );
       if (pageIndex == -1) return;
-      final undoRedoButtonsNeedUpdating = !history.canUndo || history.canRedo;
+      final undoRedoButtons = (history.canUndo, history.canRedo);
       _addQuillChangeToHistory(
         quill: quill,
         pageIndex: pageIndex,
         event: event,
       );
       createPage(pageIndex); // create empty last page
-      if (undoRedoButtonsNeedUpdating) {
+      if (undoRedoButtons != (history.canUndo, history.canRedo)) {
         setState(() {});
       }
       autosaveAfterDelay();
@@ -1472,30 +1535,54 @@ class EditorState extends State<Editor> {
     required int pageIndex,
     required flutter_quill.DocChange event,
   }) {
-    final eventWasUndo = quill.controller.hasRedo;
-    if (eventWasUndo || _isReplayingText) return;
+    if (event.source == .silent) return; // see [_replayText]
 
-    // the change subscription sometimes fires multiple times for the same change
-    // so compare the "before" of each change to merge them
-    if (history.canUndo && !history.canRedo) {
-      final lastChange = history.peekUndo();
-      if (lastChange is HistoricQuillChange &&
-          lastChange.pageIndex == pageIndex &&
-          lastChange.quillChange.before == event.before) {
-        // Remove the last change, to be replaced.
-        // This only pops it from the list; [this.undo] is not called.
-        history.undo();
-      }
+    var flutter_quill.DocChange(:before, :change) = event;
+    final last = history.lastChange;
+    final clock = quill.controller.document.history;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    HistoricQuillChange? previous;
+    if (last is HistoricQuillChange &&
+        last.pageIndex == pageIndex &&
+        !history.canRedo &&
+        now < clock.lastRecorded + clock.interval) {
+      // Typed without a pause, so it's undone together with the last change
+      previous = last;
+      before = last.quillChange.before;
+      change = last.quillChange.change.compose(change);
+    } else {
+      clock.lastRecorded = now;
     }
 
-    history.recordChange(
-      HistoricQuillChange(pageIndex: pageIndex, quillChange: event),
+    if (before.compose(change) == before) {
+      // e.g. a letter was typed and deleted, so there is nothing to undo
+      if (previous != null) history.removeLast(previous);
+      return;
+    }
+    history.recordOrReplace(
+      previous,
+      HistoricQuillChange(
+        pageIndex: pageIndex,
+        quillChange: flutter_quill.DocChange(before, change, event.source),
+      ),
     );
+  }
+
+  /// Shows the version of this note that was just downloaded.
+  @visibleForTesting
+  Future<void> reload(String filePath) async {
+    await _loadCoreInfo(filePath);
+    // these refer to the pages, strokes and images of the previous version
+    history = EditorHistory();
+    Select.currentSelect.unselect();
+    cancelAutosaveAndMarkSaved();
   }
 
   void _refreshCurrentNote() async {
     if (coreInfo.readOnlyReason != .watchingServer) return;
     if (!stows.loggedIn) return;
+    // don't replace changes that aren't on disk yet
+    if (!history.isCurrentStateSaved || _inFlightSave != null) return;
 
     final relativeFilePath = coreInfo.filePath;
     assert(relativeFilePath.isNotEmpty, 'Cannot refresh unnamed file');
@@ -1515,8 +1602,12 @@ class EditorState extends State<Editor> {
     void listener(SaberSyncFile transferred) {
       if (transferred != syncFile) return;
       subscription.cancel();
-      _loadCoreInfo(relativeFilePath)
-          .then((_) => coreInfo.readOnlyReason = .watchingServer);
+      bool isWatching() => mounted && _watchServerTimer != null;
+      // The note may have been changed if it's not being watched anymore
+      if (!isWatching() && (!mounted || !history.isCurrentStateSaved)) return;
+      reload(relativeFilePath).then((_) {
+        if (isWatching()) coreInfo.readOnlyReason ??= .watchingServer;
+      });
     }
 
     subscription = syncer.downloader.transferStream.listen(listener);
@@ -2191,7 +2282,7 @@ class EditorState extends State<Editor> {
               final duplicatedImages = images.map((image) {
                 return image.copy()
                   ..id = coreInfo.nextImageId++
-                  ..dstRect.shift(duplicationFeedbackOffset);
+                  ..dstRect = image.dstRect.shift(duplicationFeedbackOffset);
               }).toList();
 
               page.strokes.addAll(duplicatedStrokes);
@@ -2566,11 +2657,9 @@ class EditorState extends State<Editor> {
         if (coreInfo.readOnly) return;
 
         final page = coreInfo.pages[currentPageIndex];
-        if (page.backgroundImage == null) return;
-        page.images.add(page.backgroundImage!);
-        page.backgroundImage = null;
-
-        _saveUnrecordedChange();
+        final background = page.backgroundImage;
+        if (background == null) return;
+        _setBackgroundImage(page, null, [...page.images, background]);
       }),
       redrawImage: () => setState(() {}),
       clearPage: () {
@@ -2594,6 +2683,8 @@ class EditorState extends State<Editor> {
           );
           if (coreInfo.readOnlyReason != .watchingServer) {
             assert(coreInfo.readOnlyReason == null);
+            // nothing is saved while the note is read-only
+            unawaited(saveToFile());
             coreInfo.readOnlyReason = .watchingServer;
             if (mounted) setState(() {});
           }
@@ -2632,18 +2723,15 @@ class EditorState extends State<Editor> {
         return selectResult;
       }(),
       setAsBackground: (EditorImage image) {
-        if (page.backgroundImage != null) {
+        _setBackgroundImage(page, image, [
+          for (final other in page.images)
+            if (other != image) other,
           // restore previous background image as normal image
-          page.images.add(page.backgroundImage!);
-        }
-        page.images.remove(image);
-        page.backgroundImage = image;
+          ?page.backgroundImage,
+        ]);
 
         CanvasImage.activeListener
             .notifyListenersPlease(); // un-select active image
-
-        _saveUnrecordedChange();
-        setState(() {});
       },
       currentTool: currentTool,
       currentScale: _transformationController.value.approxScale,

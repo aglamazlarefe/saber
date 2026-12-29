@@ -129,24 +129,14 @@ class EditorHistory {
         _unrecordedChanges == _savedUnrecordedChanges;
   }
 
-  /// Removes the last history item due to a rejected stroke.
-  /// This does essentially the opposite of [recordChange].
-  Historic? removeAccidentalStroke() {
-    _isRedoPossible = true;
-    if (_past.isEmpty) return null;
-    assert(
-      _past.last is HistoricAdd,
-      'No accidental stroke, found ${_past.last}',
-    );
-    assert(
-      (_past.last as HistoricAdd).strokes.length == 1,
-      'Accidental strokes should be single-stroke',
-    );
-    assert(
-      (_past.last as HistoricAdd).images.isEmpty,
-      'Accidental strokes should not contain images',
-    );
-    return _past.removeLast();
+  /// Removes [item] if it's the last history item, e.g. due to a rejected
+  /// stroke. Unlike [undo], it can't be redone.
+  ///
+  /// Returns whether [item] was removed.
+  bool removeLast(Historic item) {
+    if (!identical(_past.lastOrNull, item)) return false;
+    _past.removeLast();
+    return true;
   }
 
   /// Returns true if there is something to undo.
@@ -275,6 +265,25 @@ class HistoricPageMove extends Historic {
   @override
   HistoricPageMove reverse() => .new(from: to, to: from);
 }
+
+/// The background image of the page at [pageIndex] was set, replaced, removed
+/// or deleted. A background becomes a normal image when it's removed, and the
+/// other way around, so this has all of the page's images too.
+/// Not const, since [EditorHistory] compares items by identity.
+class HistoricBackgroundImageChange extends Historic {
+  new({required this.pageIndex, required this.before, required this.after});
+
+  final int pageIndex;
+  final PageImages before;
+  final PageImages after;
+
+  @override
+  HistoricBackgroundImageChange reverse() =>
+      .new(pageIndex: pageIndex, before: after, after: before);
+}
+
+/// The images of a page.
+typedef PageImages = ({EditorImage? background, List<EditorImage> images});
 
 /// A change in the Quill text editor.
 class const HistoricQuillChange({

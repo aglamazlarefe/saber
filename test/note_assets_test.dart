@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:saber/components/canvas/canvas.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/editor_history.dart';
@@ -134,6 +135,50 @@ void main() {
     state.history.recordChange(HistoricAdd(strokes: [], images: [last]));
     await save(tester, state);
     expect(await onDisk(tester), unorderedEquals([2, 3, 4, 5]));
+    await pumpApp(tester, const SizedBox());
+    // Images are only unloaded a few seconds after they were shown
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('a background keeps its photo when it is deleted and restored', (
+    tester,
+  ) async {
+    Future<int?> backgroundOnDisk() => tester
+        .runAsync(() async {
+          final note = await EditorCoreInfo.loadFromFilePath(path);
+          final image = note.pages.first.backgroundImage as PngEditorImage?;
+          if (image == null) return -1;
+          return (image.imageProvider as FileImage).file.readAsBytesSync().last;
+        })
+        .then((id) => id == -1 ? null : id);
+
+    final state = await open(tester);
+    final page = state.coreInfo.pages.first;
+    final image = newImage(state, 6);
+    page.images.insert(0, image);
+    state.history.recordChange(HistoricAdd(strokes: [], images: [image]));
+    final dynamic wrapper = state.pageBuilder(state.context, 0);
+    (wrapper.child as Canvas).setAsBackground!(image);
+    await save(tester, state);
+    expect(await backgroundOnDisk(), 6);
+
+    state.onDeleteImage(image);
+    // must not take the place of the deleted photo
+    final other = newImage(state, 7);
+    page.images.add(other);
+    state.history.recordChange(HistoricAdd(strokes: [], images: [other]));
+    await save(tester, state);
+    expect(await backgroundOnDisk(), isNull);
+
+    state
+      ..undo()
+      ..undo();
+    await save(tester, state);
+    expect(await backgroundOnDisk(), 6);
+    state.undo();
+    await save(tester, state);
+    expect(await backgroundOnDisk(), isNull);
+    expect(await onDisk(tester), contains(6));
     await pumpApp(tester, const SizedBox());
     // Images are only unloaded a few seconds after they were shown
     await tester.pump(const Duration(seconds: 10));

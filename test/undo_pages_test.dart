@@ -2,26 +2,32 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_quill/flutter_quill.dart'
-    show FlutterQuillLocalizations;
+    show Attribute, FlutterQuillLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
 import 'package:perfect_freehand/perfect_freehand.dart';
 import 'package:saber/components/canvas/_stroke.dart';
+import 'package:saber/components/canvas/canvas.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
+import 'package:saber/components/canvas/save_indicator.dart';
+import 'package:saber/components/toolbar/editor_bottom_sheet.dart';
 import 'package:saber/components/toolbar/editor_page_manager.dart';
 import 'package:saber/components/toolbar/toolbar.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/editor_history.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/editor/page_bookmark.dart';
+import 'package:saber/data/editor/tape_tool.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/prefs.dart';
+import 'package:saber/data/tools/_tool.dart';
 import 'package:saber/data/tools/eraser.dart';
 import 'package:saber/data/tools/pen.dart';
 import 'package:saber/data/tools/select.dart';
+import 'package:saber/data/tools/shape_pen.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/editor/editor.dart';
 
@@ -371,6 +377,290 @@ void main() {
     await note.undoAndRedoAll();
   });
 
+  group('background image', () {
+    testWidgets('can be set, replaced and removed', (tester) async {
+      final note = await _Note.open(tester);
+      await note.step(() => note.addImage(0));
+      final first = note.images(0).single;
+      await note.step(() => note.setBackground(0, first));
+      expect(note.state.coreInfo.pages.first.backgroundImage, first);
+      expect(note.images(0), isEmpty);
+
+      note.state.undo();
+      expect(note.images(0), [first]);
+      expect(note.state.coreInfo.pages.first.backgroundImage, isNull);
+      note.state.redo();
+
+      await note.step(() => note.addImage(0));
+      await note.step(() => note.setBackground(0, note.images(0).single));
+      expect(note.images(0), [first]);
+      await note.showFirstPage();
+      await note.step(note.sheet.removeBackgroundImage);
+      expect(note.images(0), hasLength(2));
+      await note.undoAndRedoAll();
+      while (note.state.history.canUndo) note.state.undo();
+      expect(note.snapshot(), isEmpty);
+      while (note.state.history.canRedo) note.state.redo();
+      expect(note.images(0), hasLength(2));
+      await note.close();
+    });
+
+    testWidgets('can be deleted from the menu', (tester) async {
+      final note = await _Note.open(tester);
+      await note.step(() => note.addImage(0));
+      final image = note.images(0).single;
+      await note.step(() => note.setBackground(0, image));
+      note.state.cancelAutosaveAndMarkSaved();
+      await note.step(() => note.state.onDeleteImage(image));
+      expect(note.snapshot(), isEmpty);
+      expect(note.state.history.isCurrentStateSaved, isFalse);
+      await note.undoAndRedoAll();
+      await note.close();
+    });
+
+    testWidgets('a deleted selection does not bring it back twice', (
+      tester,
+    ) async {
+      final note = await _Note.open(tester);
+      await note.step(() => note.addImage(0));
+      final image = note.images(0).single;
+      note.selectImage(0, image);
+      await note.step(() => note.setBackground(0, image));
+      await note.step(note.toolbar.deleteSelection);
+      await note.undoAndRedoAll();
+      await note.close();
+    });
+  });
+
+  group('an accidental touch', () {
+    testWidgets('that recorded nothing leaves the note alone', (tester) async {
+      final note = await _Note.open(tester);
+      await note.step(() => note.draw(0));
+      await note.accidentalTouch(() => note.erase(1));
+      await note.step(() => note.addImage(1));
+      await note.accidentalTouch(() => note.erase(1));
+      await note.step(() => note.state.insertPageAfter(0));
+      await note.accidentalTouch(() => note.erase(1));
+      await note.undoAndRedoAll();
+      await note.close();
+    });
+
+    testWidgets('is undone, and redo is possible again', (tester) async {
+      for (final whole in [true, false]) {
+        stows.eraserWholeStrokes.value = whole;
+        final note = await _Note.open(tester);
+        await note.step(() => note.draw(0));
+        await note.accidentalTouch(() => note.erase(0));
+        await note.step(() => note.draw(1));
+        await note.accidentalTouch(() => note.erase(1));
+        note.state.undo();
+        expect(note.state.history.canRedo, isTrue);
+        await note.accidentalTouch(() => note.draw(0));
+        await note.accidentalTouch(() => note.erase(0));
+        await note.accidentalTouch(() => note.erase(1));
+        note.state.redo();
+        await note.undoAndRedoAll();
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('does not bring back a redo that was over', (tester) async {
+      final note = await _Note.open(tester);
+      note.draw(0);
+      note.state.undo();
+      note.draw(0);
+      expect(note.state.history.canRedo, isFalse);
+      await note.accidentalTouch(() => note.draw(0));
+    });
+
+    testWidgets('of a real pinch', (tester) async {
+      final note = await _Note.open(tester);
+      await note.step(() => note.draw(0));
+      await note.step(() => note.addImage(0));
+      await note.showFirstPage();
+      final before = note.snapshot();
+      final box = note.state.coreInfo.pages.first.renderBox!;
+
+      Future<void> pinch(Tool tool, Offset start) async {
+        note.state.currentTool = tool;
+        final position = box.localToGlobal(start);
+        final first = await tester.startGesture(position, pointer: 7);
+        for (var i = 0; i < 4; i++) {
+          await first.moveBy(const Offset(15, 0));
+        }
+        final second = await tester.startGesture(
+          position + const Offset(0, 100),
+          pointer: 8,
+        );
+        for (var i = 0; i < 4; i++) {
+          await first.moveBy(const Offset(0, -10));
+          await second.moveBy(const Offset(0, 10));
+        }
+        await first.up();
+        await second.up();
+        await tester.pumpAndSettle();
+        expect(note.snapshot(), before, reason: '$tool');
+        await note.showFirstPage();
+      }
+
+      await pinch(Eraser(), const Offset(500, 600)); // nothing there
+      await pinch(Eraser(), const Offset(190, 105)); // on the stroke
+      await pinch(Pen.currentPen, const Offset(500, 600));
+      await pinch(ShapePen(), const Offset(500, 600));
+      await pinch(TapeTool.currentTape, const Offset(500, 600));
+      await note.undoAndRedoAll();
+      await note.close();
+    });
+  });
+
+  group('text', () {
+    testWidgets('typed quickly is undone in one step', (tester) async {
+      final note = await _Note.open(tester);
+      await note.typeFast(0, 'abc');
+      await note.undoAll();
+      note.state.redo();
+      expect(note.text(0), 'abc');
+      expect(note.state.history.canRedo, isFalse);
+    });
+
+    testWidgets('typed and deleted again leaves nothing to undo', (
+      tester,
+    ) async {
+      final note = await _Note.open(tester);
+      await note.step(() => note.type(0, 'one '));
+      await note.step(() => note.draw(0));
+      note.state.cancelAutosaveAndMarkSaved();
+      final document = note.state.coreInfo.pages.first.quill.controller.document
+        ..insert(0, 'x');
+      await tester.idle();
+      expect(note.state.history.isCurrentStateSaved, isFalse);
+      document.delete(0, 1);
+      await tester.idle();
+      expect(note.state.history.isCurrentStateSaved, isTrue);
+      document.insert(0, 'y');
+      await tester.idle();
+      expect(note.state.history.isCurrentStateSaved, isFalse);
+      note.state.undo();
+      expect(note.text(0), 'one');
+      expect(note.strokeCounts.first, 1);
+      note.state.undo();
+      expect(note.text(0), 'one');
+      expect(note.strokeCounts.first, 0);
+      note.state.undo();
+      expect(note.snapshot(), isEmpty);
+    });
+
+    testWidgets('typed quickly between strokes and on two pages', (
+      tester,
+    ) async {
+      final note = await _Note.open(tester);
+      await note.typeFast(0, 'ab');
+      note.draw(0);
+      await note.typeFast(0, 'cd');
+      await note.typeFast(1, 'ef');
+      await note.typeFast(0, 'gh');
+      note.state.insertPageAfter(-1);
+      await note.typeFast(1, 'ij');
+      await note.undoAll();
+    });
+
+    testWidgets('gets back its formatting', (tester) async {
+      final note = await _Note.open(tester);
+      final controller = note.state.coreInfo.pages.first.quill.controller;
+      final document = controller.document;
+      final states = [document.toDelta()];
+      Future<void> change(void Function() change) async {
+        document.history.lastRecorded = 0;
+        change();
+        await tester.idle();
+        states.add(document.toDelta());
+      }
+
+      await change(() => document.insert(0, 'first\nsecond\nthird'));
+      await change(() => document.format(2, 8, Attribute.bold));
+      await change(() => document.format(6, 1, Attribute.ul));
+      // e.g. a word replaced by the keyboard
+      await change(() => controller.replaceText(1, 7, 'çok', null));
+      await change(() => document.delete(2, 6));
+      for (var round = 0; round < 2; round++) {
+        for (final state in states.reversed.skip(1)) {
+          note.state.undo();
+          await tester.idle();
+          expect(document.toDelta(), state);
+        }
+        expect(note.state.history.canUndo, isFalse);
+        for (final state in states.skip(1)) {
+          note.state.redo();
+          await tester.idle();
+          expect(document.toDelta(), state);
+        }
+        expect(note.state.history.canRedo, isFalse);
+      }
+    });
+
+    testWidgets("isn't undone twice by a keyboard shortcut", (tester) async {
+      final note = await _Note.open(tester);
+      await note.step(() => note.type(0, 'one '));
+      await note.step(() => note.type(0, 'two '));
+      final controller = note.state.coreInfo.pages.first.quill.controller;
+      note.state.undo();
+      // the text editor has its own Ctrl+Z
+      controller.undo();
+      await tester.idle();
+      expect(note.text(0), 'one');
+      note.state.redo();
+      controller.redo();
+      await tester.idle();
+      expect(note.text(0), 'two one');
+      await note.undoAndRedoAll();
+    });
+  });
+
+  testWidgets('a reloaded note has no history', (tester) async {
+    final note = await _Note.open(tester);
+    note.draw(0);
+    note.draw(0);
+    note.addImage(0);
+    note.select(0);
+    final state = note.state;
+    await tester.runAsync(() async {
+      state.autosaveAfterDelay();
+      await state.saveToFile();
+    });
+    note.draw(0); // not saved
+    expect(state.history.isCurrentStateSaved, isFalse);
+    await tester.runAsync(() => state.reload(state.coreInfo.filePath));
+    await tester.pump();
+    expect(note.strokeCounts.first, 2);
+    expect(state.history.isCurrentStateSaved, isTrue);
+    expect(state.savingState.value, SavingState.saved);
+    expect(Select.currentSelect.doneSelecting, isFalse);
+
+    final before = note.snapshot();
+    while (state.history.canUndo) state.undo();
+    expect(note.snapshot(), before);
+    note.draw(0);
+    expect(state.history.isCurrentStateSaved, isFalse);
+    state.undo();
+    expect(note.snapshot(), before);
+    expect(state.history.isCurrentStateSaved, isTrue);
+    await note.close();
+  });
+
+  testWidgets('copies of images are moved like copies of strokes', (
+    tester,
+  ) async {
+    final note = await _Note.open(tester);
+    await note.step(() => note.addImage(0));
+    note.selectImage(0, note.images(0).single);
+    await note.step(note.toolbar.duplicateSelection);
+    final [original, copy] = note.images(0);
+    expect(original.dstRect, const Rect.fromLTWH(10, 10, 50, 50));
+    expect(copy.dstRect, original.dstRect.shift(const Offset(25, -25)));
+    await note.undoAndRedoAll();
+    await note.close();
+  });
+
   for (var seed = 0; seed < 20; seed++) {
     testWidgets('random changes, seed $seed', (tester) async {
       stows.eraserWholeStrokes.value = seed.isEven;
@@ -443,6 +733,14 @@ class _Note {
   EditorPageManager get manager =>
       state.pageManager(state.context) as EditorPageManager;
 
+  EditorBottomSheet get sheet =>
+      state.bottomSheet(state.context) as EditorBottomSheet;
+
+  Toolbar get toolbar => tester.widget(find.byType(Toolbar));
+
+  String text(int page) =>
+      state.coreInfo.pages[page].quill.controller.document.toPlainText().trim();
+
   List<EditorImage> images(int page) => state.coreInfo.pages[page].images;
 
   List<int> get strokeCounts => [
@@ -491,7 +789,15 @@ class _Note {
     change();
     await tester.idle();
     expectRightPageIndices();
-    if (identical(state.history.lastChange, before)) return;
+    final after = state.history.lastChange;
+    if (identical(after, before)) return;
+    if (before is HistoricQuillChange &&
+        after is HistoricQuillChange &&
+        identical(before.quillChange.before, after.quillChange.before)) {
+      // typed right after the last change, so it's part of that
+      _snapshots[_current] = snapshot();
+      return;
+    }
     _snapshots.length = _current + 1;
     _snapshots.add(snapshot());
     _current++;
@@ -541,7 +847,49 @@ class _Note {
     expect(state.history.canRedo, isFalse);
   }
 
+  /// The scroll position is remembered between notes, and so between tests.
+  Future<void> showFirstPage() async {
+    state.transformationControllerForTest.value = Matrix4.identity();
+    final jump = state.jumpToPage(0);
+    await tester.pump();
+    await jump;
+    await tester.pumpAndSettle();
+  }
+
+  /// Undoes everything, and checks that each step does something.
+  Future<void> undoAll() async {
+    while (state.history.canUndo) {
+      final before = snapshot();
+      state.undo();
+      await tester.idle();
+      expect(snapshot(), isNot(before));
+    }
+    expect(snapshot(), isEmpty);
+  }
+
+  /// Does [touch] with one finger, which turns out to be the start of a pinch.
+  Future<void> accidentalTouch(void Function() touch) async {
+    final before = snapshot();
+    final lastChange = state.history.lastChange;
+    final couldRedo = state.history.canRedo;
+    touch();
+    state.isDrawGesture(ScaleStartDetails(pointerCount: 2));
+    state.lastSeenPointerCount = 0;
+    expect(snapshot(), before);
+    expect(state.history.lastChange, same(lastChange));
+    expect(state.history.canRedo, couldRedo);
+    expectRightPageIndices();
+  }
+
+  /// What happens when a finger or the pen touches the screen.
+  void _startTouch() {
+    state.lastSeenPointerCount = 0;
+    state.isDrawGesture(ScaleStartDetails(pointerCount: 1));
+    state.history.canRedo = false; // as in onDrawStart
+  }
+
   void draw(int page) {
+    _startTouch();
     state.createPage(page);
     final pen = Pen.currentPen;
     state.currentTool = pen;
@@ -558,6 +906,7 @@ class _Note {
   }
 
   void erase(int page) {
+    _startTouch();
     final eraser = Eraser(size: 10);
     state.currentTool = eraser;
     state.dragPageIndex = page;
@@ -580,6 +929,24 @@ class _Note {
       pageIndexStart: page,
     );
     select.doneSelecting = true;
+  }
+
+  void selectImage(int page, EditorImage image) {
+    final select = Select.currentSelect;
+    state.currentTool = select;
+    select.selectResult = SelectResult(
+      pageIndex: page,
+      strokes: [],
+      images: [image],
+      path: Path(),
+      pageIndexStart: page,
+    );
+    select.doneSelecting = true;
+  }
+
+  void setBackground(int page, EditorImage image) {
+    final dynamic wrapper = state.pageBuilder(state.context, page);
+    (wrapper.child as Canvas).setAsBackground!(image);
   }
 
   void moveStroke(int page, int pageOffset) {
@@ -638,6 +1005,16 @@ class _Note {
     document.insert(0, text);
   }
 
+  /// Types [text] one letter at a time, without a pause.
+  Future<void> typeFast(int page, String text) async {
+    state.createPage(page);
+    final document = state.coreInfo.pages[page].quill.controller.document;
+    for (var i = 0; i < text.length; i++) {
+      document.insert(i, text[i]);
+      await tester.idle();
+    }
+  }
+
   /// Adds or removes a bookmark.
   void bookmark(int index) {
     state.createPage(index);
@@ -677,7 +1054,7 @@ class _Note {
     final page = random.nextInt(pages.length);
     final other = random.nextInt(pages.length);
     final hasStrokes = pages[page].strokes.isNotEmpty;
-    switch (random.nextInt(18)) {
+    switch (random.nextInt(23)) {
       case 0 || 1 || 2:
         await step(() => draw(page));
       case 3 || 4:
@@ -713,6 +1090,23 @@ class _Note {
         await step(() => manager.clearPage(page));
       case 17:
         await step(() => bookmark(page));
+      case 18:
+        if (images(page).isEmpty) return;
+        await step(() => setBackground(page, images(page).first));
+      case 19:
+        await step(sheet.removeBackgroundImage);
+      case 20:
+        final background = pages[page].backgroundImage;
+        if (background == null) return;
+        await step(() => state.onDeleteImage(background));
+      case 21:
+        await accidentalTouch(
+          () => random.nextBool() ? draw(page) : erase(page),
+        );
+      case 22:
+        await step(() {
+          pages[page].quill.controller.document.insert(0, 'fast ');
+        });
     }
   }
 }
