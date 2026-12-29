@@ -654,6 +654,8 @@ mcp:
   statusRejected: Not allowed
   createNotes: Claude may create new notes
   createNotesSubtitle: For example summaries or practice questions, in the folders you allow. It only adds notes and never changes the ones you have.
+  viewPages: Claude may see pages as images
+  viewPagesSubtitle: Lets Claude read handwriting, drawings and scanned pages. When this is on, an image of each page Claude asks for is sent to Anthropic. Parts covered with tape stay covered in the image. Off by default.
   createdSource: 'Source: $note'
   noteCreated: 'Claude created a new note: $name'
   notesCreated: Claude created $n new notes

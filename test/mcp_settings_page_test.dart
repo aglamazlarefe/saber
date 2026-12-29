@@ -84,4 +84,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(stows.mcpCreateNotes.value, isFalse);
   });
+
+  testWidgets('seeing pages as images has to be turned on', (tester) async {
+    addTearDown(() => stows.mcpViewPages.value = false);
+    expect(stows.mcpViewPages.value, isFalse);
+    await tester.pumpWidget(
+      TranslationProvider(child: const MaterialApp(home: McpSettingsPage())),
+    );
+    final title = find.text(t.mcp.viewPages);
+    await tester.scrollUntilVisible(
+      title,
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(title);
+    await tester.pumpAndSettle();
+    await tester.tap(title);
+    await tester.pumpAndSettle();
+    expect(stows.mcpViewPages.value, isTrue);
+  });
 }

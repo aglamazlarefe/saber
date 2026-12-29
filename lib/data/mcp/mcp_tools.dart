@@ -4,6 +4,7 @@ import 'package:saber/data/file_manager/note_index.dart';
 import 'package:saber/data/mcp/mcp_access.dart';
 import 'package:saber/data/mcp/mcp_note_creator.dart';
 import 'package:saber/data/mcp/mcp_note_text.dart';
+import 'package:saber/data/mcp/mcp_page_image.dart';
 import 'package:saber/data/mcp/mcp_proposals.dart';
 import 'package:saber/data/mcp/mcp_protocol.dart';
 import 'package:saber/data/mcp/mcp_security.dart';
@@ -19,6 +20,8 @@ class McpToolContext {
     required this.proposals,
     required this.canCreateNotes,
     required this.creator,
+    required this.canViewPages,
+    required this.pageRenderer,
   });
 
   /// Read on each call, so changes in the app apply at once.
@@ -35,6 +38,10 @@ class McpToolContext {
   /// Whether the user lets Claude add notes. Read on each call.
   final bool Function() canCreateNotes;
   final McpNoteCreator creator;
+
+  /// Whether the user lets Claude see pictures of pages. Read on each call.
+  final bool Function() canViewPages;
+  final McpPageRenderer pageRenderer;
 }
 
 /// The tools offered to Claude. None of them changes an existing note:
@@ -86,7 +93,9 @@ List<McpToolDef> buildMcpTools(McpToolContext context) => [
         'Read the text of a note, page by page. Covers typed text, text '
         'boxes and text in imported PDFs or Word files. Handwriting is NOT '
         'recognised: pagesWithOnlyHandwriting counts pages that have only '
-        'handwriting, so an empty-looking note may not be empty.',
+        'handwriting, so an empty-looking note may not be empty. If the user '
+        'allows it, view_page shows such pages; viewPageHint in the reply '
+        'names the pages with little or no text.',
     inputSchema: _schema(
       {
         'path': {
@@ -104,6 +113,36 @@ List<McpToolDef> buildMcpTools(McpToolContext context) => [
     ),
     readOnly: true,
     handler: (args) => _readNote(context, args),
+  ),
+  // Always listed, since clients ask for the list only once: the user can turn
+  // it on while Claude is running, and Claude can say where.
+  McpToolDef(
+    name: 'view_page',
+    description:
+        'See one page of a note as an image, to read handwriting, drawings, '
+        'diagrams, formulas and scanned pages. Use read_note first, and this '
+        'only for pages where its text is missing or not enough. The user has '
+        'to allow it in the app; until then it gives an error. Shows the '
+        'saved note, so what the user wrote in the last few seconds may be '
+        'missing. Opaque strips of tape hide answers that the user wants to '
+        'remember by themselves: what is below is not shown, so don\'t guess '
+        'or give it away unless asked.',
+    inputSchema: _schema(
+      {
+        'path': {
+          'type': 'string',
+          'description': 'Note path from list_notes, e.g. /Physics/Week 3.',
+        },
+        'page': {
+          'type': 'integer',
+          'minimum': 1,
+          'description': 'Page number as in read_note. The first page is 1.',
+        },
+      },
+      required: ['path', 'page'],
+    ),
+    readOnly: true,
+    handler: (args) => _viewPage(context, args),
   ),
   McpToolDef(
     name: 'propose_organization',
@@ -439,6 +478,13 @@ Future<Object?> _readNote(
     });
   }
 
+  final littleText = [
+    if (context.canViewPages())
+      for (var number = range.$1; number <= range.$2; number++)
+        if (number <= pages.length &&
+            pages[number - 1].text.length < _littleTextChars)
+          number,
+  ];
   final legacy =
       await McpNoteText.existingExtension(note.key) == Editor.extensionOldJson;
   return {
@@ -452,9 +498,60 @@ Future<Object?> _readNote(
         .where((page) => page.kind == McpPageKind.noText)
         .length,
     if (truncated) 'truncated': true,
+    if (littleText.isNotEmpty)
+      'viewPageHint':
+          'Little or no text on page ${littleText.join(', ')}. '
+          'Use view_page to see handwriting, drawings or scans there.',
     if (legacy)
-      'note': 'This is an old .sbn note. Its text can\'t be read yet.',
+      'note':
+          'This is an old .sbn note. Its text can\'t be read yet.'
+          '${context.canViewPages() ? ' view_page can show its pages.' : ''}',
   };
+}
+
+/// Pages with less text are likely to have more to see, e.g. a scan with only
+/// a page number as text.
+const _littleTextChars = 80;
+
+const _viewPagesOff = McpToolError(
+  'The user has not allowed Claude to see pages as images. They can turn it '
+  'on in the notes app, in the settings of the AI connection: "Claude may see '
+  'pages as images" (Turkish: "Claude sayfaları görüntü olarak görebilsin"). '
+  'It works right after that, without reconnecting.',
+);
+
+Future<Object?> _viewPage(
+  McpToolContext context,
+  Map<String, Object?> args,
+) async {
+  if (!context.canViewPages()) throw _viewPagesOff;
+  final rawPath = _optionalString(args, 'path');
+  if (rawPath == null) throw const McpToolError('"path" is required.');
+  final number = args['page'];
+  if (number is! num || number < 1 || number != number.truncate()) {
+    throw const McpToolError('"page" must be a page number, 1 or more.');
+  }
+
+  final note = await _visibleNote(context, rawPath);
+  if (note == null) throw const McpToolError(_notFound);
+  final image = await context.pageRenderer.render(note.key, number.toInt());
+
+  // The settings may have changed while this waited for other pages
+  if (!context.canViewPages()) throw _viewPagesOff;
+  if (!context.access().allows(note.key)) throw const McpToolError(_notFound);
+  return McpImageResult(
+    bytes: image.bytes,
+    mimeType: image.mimeType,
+    text: [
+      'Page ${number.toInt()} of ${image.pageCount} of ${note.key}, as last '
+          'saved.',
+      if (image.hasTape)
+        'The user covered parts of this page with tape to hide answers. They '
+            'are covered in the image too.',
+      if (image.incomplete)
+        'An image or PDF on this page could not be loaded and is missing.',
+    ].join(' '),
+  );
 }
 
 String _cleanReason(String raw) {

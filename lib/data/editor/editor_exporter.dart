@@ -164,6 +164,10 @@ abstract class EditorExporter {
   /// See [shouldRasterizeStroke] for more details, or set
   /// [rasterizeAllStrokes] to true to include all strokes in the screenshot.
   ///
+  /// The widgets that draw the page are kept in memory along with the page,
+  /// if it has images. Set [unmountWidgets] to remove them, which can also
+  /// load out images that an open editor is using.
+  ///
   /// You must dispose this image when you're done.
   static Future<ui.Image> screenshotPage({
     required EditorCoreInfo coreInfo,
@@ -172,6 +176,7 @@ abstract class EditorExporter {
     Size? targetSize,
     double? cropHeight,
     double pixelRatio = 2,
+    bool unmountWidgets = false,
   }) async {
     final page = coreInfo.pages[pageIndex].cloneForRasterization(
       rasterizeAllStrokes: rasterizeAllStrokes,
@@ -184,6 +189,7 @@ abstract class EditorExporter {
     await Future.wait(imagesToLoad.map((image) => image.loadIn()))
         .timeout(const Duration(seconds: 10), onTimeout: () => const []);
 
+    _UnmountableState? unmountable;
     try {
       targetSize ??= page.size;
       coreInfo = coreInfo.copyWith(
@@ -192,10 +198,13 @@ abstract class EditorExporter {
       return await ScreenshotController.widgetToUiImage(
         EditorExporterTheme(
           targetSize: targetSize,
-          child: CanvasPreview(
-            pageIndex: pageIndex,
-            height: cropHeight,
-            coreInfo: coreInfo,
+          child: _Unmountable(
+            onInit: (state) => unmountable = state,
+            child: CanvasPreview(
+              pageIndex: pageIndex,
+              height: cropHeight,
+              coreInfo: coreInfo,
+            ),
           ),
         ),
         pixelRatio: pixelRatio,
@@ -203,10 +212,43 @@ abstract class EditorExporter {
         delay: isThisATest ? .zero : const Duration(milliseconds: 200),
       );
     } finally {
+      if (unmountWidgets) unmountable?.unmountChild();
       for (final image in imagesToLoad) unawaited(image.loadOut());
       page.disposeClonedData();
     }
   }
+}
+
+/// Allows its [child] to be removed from a tree that is never drawn again.
+class _Unmountable extends StatefulWidget {
+  const new({required this.onInit, required this.child});
+
+  final void Function(_UnmountableState state) onInit;
+  final Widget child;
+
+  @override
+  State<_Unmountable> createState() => _UnmountableState();
+}
+
+class _UnmountableState extends State<_Unmountable> {
+  var _removed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.onInit(this);
+  }
+
+  void unmountChild() {
+    setState(() => _removed = true);
+    final owner = context.owner!;
+    owner.buildScope(context as Element);
+    owner.finalizeTree();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _removed ? const SizedBox() : widget.child;
 }
 
 /// Applies a consistent theme to its [child] so that exports

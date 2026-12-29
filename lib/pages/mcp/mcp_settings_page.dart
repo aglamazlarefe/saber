@@ -195,6 +195,7 @@ class _McpSettingsPageState extends State<McpSettingsPage> {
           stows.mcpAllowAll,
           stows.mcpFolders,
           stows.mcpCreateNotes,
+          stows.mcpViewPages,
         ]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.only(bottom: 24),
@@ -287,6 +288,12 @@ class _McpSettingsPageState extends State<McpSettingsPage> {
               subtitle: Text(t.mcp.createNotesSubtitle),
               value: stows.mcpCreateNotes.value,
               onChanged: (value) => stows.mcpCreateNotes.value = value,
+            ),
+            SwitchListTile(
+              title: Text(t.mcp.viewPages),
+              subtitle: Text(t.mcp.viewPagesSubtitle),
+              value: stows.mcpViewPages.value,
+              onChanged: (value) => stows.mcpViewPages.value = value,
             ),
             const Divider(),
             ListTile(
