@@ -5,7 +5,6 @@ import 'dart:math';
 import 'dart:typed_data' show BytesBuilder;
 import 'dart:ui' as ui;
 
-import 'package:bson/bson.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_svg/flutter_svg.dart' show vg;
@@ -16,6 +15,7 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
+import 'package:saber/data/editor/note_bson.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/file_manager/note_compression.dart';
@@ -201,9 +201,6 @@ class McpPageRenderer {
       }
     }
 
-    Map<String, dynamic> decode(Uint8List document) =>
-        BsonCodec.deserialize(BsonBinary.from(document));
-
     var pageCount = 0;
     Map<String, dynamic>? page;
     final others = BytesBuilder(copy: false)..add(Uint8List(4));
@@ -211,7 +208,7 @@ class McpPageRenderer {
       if (name == 'z' && type == 0x04) {
         for (final (type, _, from, to) in valuesAt(from)) {
           if (pageCount++ == index && type == 0x03) {
-            page = decode(bytes.sublist(from, to));
+            page = NoteBson.decode(bytes.sublist(from, to));
           }
         }
       } else {
@@ -223,7 +220,7 @@ class McpPageRenderer {
 
     final document = (others..addByte(0)).takeBytes();
     ByteData.sublistView(document).setInt32(0, document.length, Endian.little);
-    final json = decode(document);
+    final json = NoteBson.decode(document);
     if (json['s'] != null || json['i'] != null) return (null, pageCount);
     return (json..['z'] = [page], pageCount);
   }

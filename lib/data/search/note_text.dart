@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:bson/bson.dart';
 import 'package:pdfrx/pdfrx.dart';
+import 'package:saber/data/editor/note_bson.dart';
 import 'package:saber/data/file_manager/note_compression.dart';
 import 'package:saber/data/file_manager/note_index.dart';
 
@@ -12,9 +12,7 @@ typedef RawNotePage = ({String text, bool drawing, List<(int, int)> pdfs});
 /// Reads the pages of an `.sbn2` note without changing anything.
 /// Runs in an isolate, so it must not use Flutter objects.
 List<RawNotePage> parseNotePages(Uint8List bytes) {
-  final json = BsonCodec.deserialize(
-    BsonBinary.from(NoteCompression.decode(bytes)),
-  );
+  final json = NoteBson.decode(NoteCompression.decode(bytes));
 
   final pages = <RawNotePage>[];
   for (final page in (json['z'] as List?) ?? const []) {

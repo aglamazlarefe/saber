@@ -5,13 +5,13 @@ import 'dart:isolate';
 import 'dart:math';
 
 import 'package:archive/archive_io.dart';
-import 'package:bson/bson.dart';
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
+import 'package:saber/data/editor/note_bson.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/file_manager/note_compression.dart';
@@ -372,7 +372,7 @@ class BulkImporter {
   @visibleForTesting
   static int countNoteAssets(Uint8List contents, String extension) {
     final json = extension == Editor.extension
-        ? BsonCodec.deserialize(BsonBinary.from(contents))
+        ? NoteBson.decode(contents)
         : jsonDecode(utf8.decode(contents));
     // The oldest format is only a list of strokes
     if (json is List) return 0;

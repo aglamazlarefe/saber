@@ -12,6 +12,7 @@ import 'package:path/path.dart' as p;
 import 'package:saber/components/canvas/_asset_cache.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
+import 'package:saber/data/editor/note_bson.dart';
 import 'package:saber/data/editor/note_colors.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
@@ -456,8 +457,7 @@ class EditorCoreInfo {
     final dynamic json;
     try {
       if (bsonBytes != null) {
-        final bsonBinary = BsonBinary.from(NoteCompression.decode(bsonBytes));
-        json = BsonCodec.deserialize(bsonBinary);
+        json = NoteBson.decode(NoteCompression.decode(bsonBytes));
       } else if (jsonString != null) {
         json = jsonDecode(jsonString);
       } else {
