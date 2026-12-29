@@ -15,6 +15,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:saber/components/home/sort_button.dart';
 import 'package:saber/data/editor/open_notes.dart';
 import 'package:saber/data/file_manager/favourites.dart';
+import 'package:saber/data/file_manager/file_replacer.dart';
 import 'package:saber/data/file_manager/note_compression.dart';
 import 'package:saber/data/file_manager/note_compressor.dart';
 import 'package:saber/data/file_manager/note_usage.dart';
@@ -125,6 +126,7 @@ class FileManager {
     }
 
     documentsDirectory = newDir.path;
+    await FileReplacer.waitForWrites(oldDir.path);
     if (oldDirEmpty) {
       log.fine('Old data directory is empty or missing, nothing to migrate');
     } else {
@@ -258,6 +260,9 @@ class FileManager {
 
   /// Writes [toWrite] to [filePath].
   ///
+  /// If this fails or the app is killed, the old contents are kept.
+  /// If the same file is written several times, the last call wins.
+  ///
   /// The file at [toPath] will have its last modified timestamp set to
   /// [lastModified], if specified.
   /// This is useful when downloading remote files, to make sure that the
@@ -272,37 +277,56 @@ class FileManager {
     filePath = _sanitisePath(filePath);
     log.fine('Writing to $filePath');
 
-    await _saveFileAsRecentlyAccessed(filePath);
+    Future<void> prepare() async {
+      await _saveFileAsRecentlyAccessed(filePath);
+      await _createFileDirectory(filePath);
+    }
 
-    final file = getFile(filePath);
-    await _createFileDirectory(filePath);
-    Future writeFuture = Future.wait([
-      trackChange(() async {
-        await file.writeAsBytes(toWrite);
-        if (lastModified != null) await file.setLastModified(lastModified);
-      }),
-      // if we're using a new format, also delete the old file
-      if (filePath.endsWith(Editor.extension))
-        getFile(
-          '${filePath.substring(0, filePath.length - Editor.extension.length)}'
-          '${Editor.extensionOldJson}',
-        ).delete()
-        // ignore if the file doesn't exist
-        .catchError((_) => File(''), test: (e) => e is PathNotFoundException),
-    ]);
+    // if we're using a new format, also delete the old file
+    final oldFilePath = filePath.endsWith(Editor.extension)
+        ? '${filePath.substring(0, filePath.length - Editor.extension.length)}'
+              '${Editor.extensionOldJson}'
+        : null;
 
     void afterWrite() {
       broadcastFileWrite(FileOperationType.write, filePath);
       if (alsoUpload) syncer.uploader.enqueueRel(filePath);
-      if (filePath.endsWith(Editor.extension)) {
-        _removeReferences(
-          '${filePath.substring(0, filePath.length - Editor.extension.length)}'
-          '${Editor.extensionOldJson}',
-        );
-      }
+      if (oldFilePath != null) _removeReferences(oldFilePath);
     }
 
-    writeFuture = writeFuture.then((_) => afterWrite());
+    final file = getFile(filePath);
+    final oldFile = oldFilePath == null ? null : getFile(oldFilePath);
+    final root = documentsDirectory;
+    // The error is kept, since it's thrown below and not by the write
+    final prepared = prepare().then<AsyncError?>(
+      (_) => null,
+      onError: AsyncError.new,
+    );
+    // No await before this, since it keeps the order of the calls
+    final writeFuture = trackChange(
+      () => FileReplacer.inOrder(file.path, () async {
+        if (await prepared != null) return;
+        await FileReplacer.replace(
+          file,
+          toWrite,
+          root: root,
+          lastModified: lastModified,
+        );
+        if (oldFile != null) {
+          // Only now that the new file is complete
+          try {
+            await oldFile.delete();
+          } on PathNotFoundException {
+            // there is no old file
+          }
+        }
+        afterWrite();
+      }),
+    );
+
+    if (await prepared case final e?) {
+      Error.throwWithStackTrace(e.error, e.stackTrace);
+    }
     if (awaitWrite) await writeFuture;
   }
 
@@ -330,7 +354,7 @@ class FileManager {
       }
       await temp.setLastModified(DateTime.now());
       // No await in between, so that nothing can be written there meanwhile
-      if (target.existsSync()) {
+      if (target.existsSync() || FileReplacer.isWriting(target.path)) {
         throw FileSystemException('Refusing to overwrite', target.path);
       }
       temp.renameSync(target.path);
@@ -495,6 +519,8 @@ class FileManager {
     final fromFile = getFile(fromPath);
     final toFile = getFile(toPath);
     await _createFileDirectory(toPath);
+    await FileReplacer.waitForWrites(fromFile.path);
+    await FileReplacer.waitForWrites(toFile.path);
     if (fromFile.existsSync()) {
       await trackChange(() => fromFile.rename(toFile.path));
     } else {
@@ -545,6 +571,7 @@ class FileManager {
     bool alsoDeleteAssets = true,
   }) async {
     filePath = _sanitisePath(filePath);
+    await FileReplacer.waitForWrites(getFile(filePath).path);
 
     final file = getFile(filePath);
     if (!file.existsSync()) return;
@@ -605,6 +632,8 @@ class FileManager {
       return;
     }
 
+    await FileReplacer.waitForWrites('${directory.path}/');
+
     /// recursively find children of [directory] for [_renameReferences]
     final List<String> children = [];
     await for (final entity in directory.list(recursive: true)) {
@@ -616,6 +645,7 @@ class FileManager {
     final String newPath =
         directoryPath.substring(0, directoryPath.lastIndexOf('/') + 1) +
         newName;
+    await FileReplacer.waitForWrites('${directory.path}/');
     await trackChange(() => directory.rename(documentsDirectory + newPath));
 
     for (final child in children) {
@@ -633,6 +663,7 @@ class FileManager {
 
     final directory = Directory(documentsDirectory + directoryPath);
     if (!directory.existsSync()) return;
+    await FileReplacer.waitForWrites('${directory.path}/');
 
     if (recursive) {
       // call [deleteFile] on all files that are descendants of the directory
@@ -825,10 +856,12 @@ class FileManager {
     return directory.existsSync();
   }
 
+  /// Also true for a new file that is still being written,
+  /// so that its name isn't used for another one.
   static bool doesFileExist(String filePath) {
     filePath = _sanitisePath(filePath);
     final file = getFile(filePath);
-    return file.existsSync();
+    return file.existsSync() || FileReplacer.isWriting(file.path);
   }
 
   static DateTime lastModified(String filePath) {

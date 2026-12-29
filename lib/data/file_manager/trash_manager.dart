@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:saber/data/file_manager/favourites.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/file_manager/file_replacer.dart';
 import 'package:saber/data/file_manager/note_usage.dart';
 import 'package:saber/data/flashcards/flashcard_files.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
@@ -124,10 +125,12 @@ class TrashManager {
   /// Whether [path] (relative to the documents directory) is in the trash,
   /// or in the folder with the flashcards, which is hidden in the same way:
   /// neither listed, watched, synced nor available to the user or Claude.
+  /// The same goes for temporary files of [FileReplacer] anywhere else.
   static bool isTrashPath(String path) {
     var normalised = path.replaceAll('\\', '/').replaceAll(RegExp('/+'), '/');
     if (!normalised.startsWith('/')) normalised = '/$normalised';
     normalised = normalised.toLowerCase();
+    if (normalised.endsWith(FileReplacer.tempSuffix)) return true;
     return _hiddenFolders.any(
       (folder) =>
           normalised == '/$folder' || normalised.startsWith('/$folder/'),
@@ -175,6 +178,8 @@ class TrashManager {
   /// Renames a file, refusing to overwrite anything.
   static Future<void> _rename(String from, String to) async {
     await debugBeforeRename?.call(from, to);
+    await FileReplacer.waitForWrites(from);
+    await FileReplacer.waitForWrites(to);
     if (_exists(to)) throw FileSystemException('Refusing to overwrite', to);
     await FileManager.trackChange(() => File(from).rename(to));
   }
@@ -284,6 +289,7 @@ class TrashManager {
       for (var notePath in paths.toSet()) {
         if (!notePath.startsWith('/')) notePath = '/$notePath';
         if (isTrashPath(notePath)) continue;
+        await FileReplacer.waitForWrites(_abs('$notePath.'));
         final parent = notePath.substring(0, notePath.lastIndexOf('/') + 1);
         final base = _basename(notePath);
         final files = <String>[];
@@ -315,6 +321,8 @@ class TrashManager {
 
       final directory = Directory(_abs(path));
       if (!directory.existsSync()) return;
+
+      await FileReplacer.waitForWrites('${directory.path}/');
 
       final byNote = <String, List<String>>{};
       final others = <List<String>>[];
@@ -707,7 +715,8 @@ class TrashManager {
     await _removeItemIfEmpty(id);
   }
 
-  /// Recovers interrupted moves and purges expired items.
+  /// Recovers interrupted moves, purges expired items
+  /// and deletes unfinished temporary files.
   /// Never throws, so that the app can always start.
   static Future<void> cleanUpAtStartup({DateTime? now}) async {
     try {
@@ -715,6 +724,14 @@ class TrashManager {
       await purgeExpired(now: now);
     } catch (e, st) {
       log.severe('Failed to clean up the trash: $e', e, st);
+    }
+    try {
+      await FileReplacer.deleteLeftovers(
+        FileManager.documentsDirectory,
+        now: now,
+      );
+    } catch (e, st) {
+      log.warning('Failed to delete temporary files', e, st);
     }
   }
 
