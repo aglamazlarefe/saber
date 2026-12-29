@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:collapsible/collapsible.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, setEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -573,8 +574,11 @@ class EditorState extends State<Editor> {
       log.info('Loaded file as read-only: ${coreInfo.readOnlyReason}');
     }
 
-    for (int pageIndex = 0; pageIndex < coreInfo.pages.length; pageIndex++) {
-      listenToQuillChanges(coreInfo.pages[pageIndex].quill, pageIndex);
+    _disposeHiddenPages();
+    for (final (pageIndex, page) in coreInfo.pages.indexed) {
+      // Older versions saved wrong indices after a page was inserted
+      page.updatePageIndex(pageIndex);
+      listenToQuillChanges(page.quill);
     }
 
     if (coreInfo.isEmpty) {
@@ -664,14 +668,67 @@ class EditorState extends State<Editor> {
     if (_ctrlShiftZ != null) Keybinder.remove(_ctrlShiftZ!);
   }
 
+  /// The blank pages that [removeExcessPages] took off the end of the note,
+  /// with the one that comes first last. [createPage] brings them back, since
+  /// the history may still refer to them.
+  final _hiddenPages = <EditorPage>[];
+
+  void _disposeHiddenPages() {
+    for (final page in _hiddenPages) page.dispose();
+    _hiddenPages.clear();
+  }
+
   /// Creates pages until the given page index exists,
   /// plus an extra blank page
-  void createPage(int pageIndex) {
-    while (pageIndex >= coreInfo.pages.length - 1) {
+  void createPage(int pageIndex) => _createPages(pageIndex + 2);
+
+  /// Creates pages until there are at least [count].
+  void _createPages(int count) {
+    while (coreInfo.pages.length < count) {
+      if (_hiddenPages.isNotEmpty) {
+        coreInfo.pages.add(_hiddenPages.removeLast());
+        continue;
+      }
       final page = EditorPage();
       coreInfo.pages.add(page);
-      listenToQuillChanges(page.quill, coreInfo.pages.length - 1);
+      listenToQuillChanges(page.quill);
     }
+  }
+
+  /// Every [change] to the order of the pages goes through here,
+  /// so that whatever is on a page knows its new index.
+  void _changePages(void Function(List<EditorPage> pages) change) {
+    final pages = coreInfo.pages;
+    final select = Select.currentSelect;
+    final selectedPage = select.doneSelecting
+        ? pages.elementAtOrNull(select.selectResult.pageIndex)
+        : null;
+
+    change(pages);
+    _createPages(1);
+    for (final (i, page) in pages.indexed) page.updatePageIndex(i);
+
+    if (selectedPage == null) return;
+    final selectedIndex = pages.indexOf(selectedPage);
+    if (selectedIndex == -1) return select.unselect();
+    select.selectResult.pageIndex = selectedIndex;
+    select.selectResult.pageIndexStart = selectedIndex;
+  }
+
+  /// Moves a page while keeping the page being read where it is on screen.
+  void _movePage(int from, int to) {
+    final pages = coreInfo.pages;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    double topOf(EditorPage page) => CanvasGestureDetector.getTopOfPage(
+      pageIndex: pages.indexOf(page),
+      pages: pages,
+      screenWidth: screenWidth,
+    );
+    final reading = pages[currentPageIndex];
+    final topBefore = topOf(reading);
+    _changePages((pages) => pages.insert(to, pages.removeAt(from)));
+    _transformationController.value = _transformationController.value.clone()
+      ..translateByDouble(0, topBefore - topOf(reading), 0, 1);
   }
 
   void removeExcessPages() {
@@ -682,8 +739,7 @@ class EditorState extends State<Editor> {
       final thisPage = coreInfo.pages[i];
       final prevPage = coreInfo.pages[i - 1];
       if (thisPage.isEmpty && prevPage.isEmpty && thisPage.bookmark == null) {
-        final page = coreInfo.pages.removeAt(i);
-        page.dispose();
+        _hiddenPages.add(coreInfo.pages.removeAt(i));
         removedAPage = true;
       } else {
         break;
@@ -718,6 +774,8 @@ class EditorState extends State<Editor> {
 
   void undo([Historic? historic]) {
     if (historic == null) {
+      // the pages must not change under the pen
+      if (_isDrawing) return;
       textBoxes.finish();
       if (!history.canUndo) return;
 
@@ -784,55 +842,38 @@ class EditorState extends State<Editor> {
         createPage(historic.pageIndex - 1);
 
         // insert the page at the correct index
-        coreInfo.pages.insert(historic.pageIndex, historic.page);
-
-        // fix the page indices of all following pages
-        for (int i = historic.pageIndex + 1; i < coreInfo.pages.length; ++i) {
-          final page = coreInfo.pages[i];
-          page.updatePageIndex(i);
-        }
+        _changePages(
+          (pages) => pages.insert(historic.pageIndex, historic.page),
+        );
 
       case (final HistoricMultiplePageDelete historic):
         // make sure we already have a (blank/otherwise) page at this index
         createPage(historic.pageIndex - 1);
 
         // insert the pages at the correct index
-        coreInfo.pages.insertAll(historic.pageIndex, historic.pages);
-
-        // fix the page indices of all following pages
-        for (
-          var i = historic.pageIndex + historic.pages.length;
-          i < coreInfo.pages.length;
-          ++i
-        ) {
-          final page = coreInfo.pages[i];
-          page.updatePageIndex(i);
-        }
-
-      case (final HistoricPageInsert historic):
-        // remove the page at the given index
-        coreInfo.pages.removeAt(historic.pageIndex);
-
-        // fix the page indices of all following pages
-        for (int i = historic.pageIndex; i < coreInfo.pages.length; ++i) {
-          final page = coreInfo.pages[i];
-          page.updatePageIndex(i);
-        }
-
-      case (final HistoricMultiplePageInsert historic):
-        // remove the page at the given index
-        coreInfo.pages.removeRange(
-          historic.pageIndex,
-          historic.pageIndex + historic.pages.length,
+        _changePages(
+          (pages) => pages.insertAll(historic.pageIndex, historic.pages),
         );
 
-        // fix the page indices of all following pages
-        for (var i = historic.pageIndex; i < coreInfo.pages.length; ++i) {
-          final page = coreInfo.pages[i];
-          page.updatePageIndex(i);
-        }
+      case (final HistoricPageInsert historic):
+        // the page may have been removed for being empty
+        _createPages(historic.pageIndex + 1);
+        // remove the page at the given index
+        _changePages((pages) => pages.removeAt(historic.pageIndex));
+
+      case (final HistoricMultiplePageInsert historic):
+        final end = historic.pageIndex + historic.pages.length;
+        _createPages(end);
+        // remove the pages at the given index
+        _changePages((pages) => pages.removeRange(historic.pageIndex, end));
+
+      case (final HistoricPageMove historic):
+        _createPages(max(historic.from, historic.to) + 1);
+        _movePage(historic.to, historic.from);
 
       case (final HistoricMove historic):
+        // the page may have been removed for being empty
+        _createPages(historic.prevPageIndex + 1);
         for (final stroke in historic.strokes) {
           stroke.shift(Offset(-historic.offset.left, -historic.offset.top));
           if (historic.pageIndex != historic.prevPageIndex) {
@@ -844,7 +885,17 @@ class EditorState extends State<Editor> {
           }
         }
         final select = Select.currentSelect;
-        if (select.doneSelecting) {
+        if (!setEquals(
+              select.selectResult.strokes.toSet(),
+              historic.strokes.toSet(),
+            ) ||
+            !setEquals(
+              select.selectResult.images.toSet(),
+              historic.images.toSet(),
+            )) {
+          // something else is selected
+          select.unselect();
+        } else if (select.doneSelecting) {
           select.selectResult.path = select.selectResult.path.shift(
             Offset(-historic.offset.left, -historic.offset.top),
           );
@@ -866,12 +917,14 @@ class EditorState extends State<Editor> {
         }
 
       case (final HistoricQuillChange historic):
+        _createPages(historic.pageIndex + 1);
         final quill = coreInfo.pages[historic.pageIndex].quill;
-        quill.controller.undo();
+        _replayText(quill.controller.undo);
 
       case (final HistoricQuillReverseChange historic):
+        _createPages(historic.pageIndex + 1);
         final quill = coreInfo.pages[historic.pageIndex].quill;
-        quill.controller.redo();
+        _replayText(quill.controller.redo);
 
       case (final HistoricTextBoxChange historic):
         final page = _textBoxPage(historic.page, historic.pageIndex);
@@ -884,6 +937,10 @@ class EditorState extends State<Editor> {
 
       case (final HistoricBookmarkChange historic):
         historic.page.bookmark = historic.before;
+        // bring the page back if it was removed for being empty
+        while (_hiddenPages.contains(historic.page)) {
+          _createPages(coreInfo.pages.length + 1);
+        }
 
       case (final HistoricColorChange historic):
         for (final entry in historic.colorChanges.entries) {
@@ -913,7 +970,18 @@ class EditorState extends State<Editor> {
     return coreInfo.pages[pageIndex];
   }
 
+  /// Whether text is being undone or redone, which isn't a new change.
+  var _isReplayingText = false;
+
+  void _replayText(VoidCallback replay) {
+    _isReplayingText = true;
+    replay();
+    // The change is reported in a microtask
+    scheduleMicrotask(() => _isReplayingText = false);
+  }
+
   void redo() {
+    if (_isDrawing) return;
     textBoxes.finish();
     if (!history.canRedo) return;
     final historic = history.redo();
@@ -1014,7 +1082,6 @@ class EditorState extends State<Editor> {
     } else if (currentTool is Eraser) {
       (currentTool as Eraser).erase(position, position, page.strokes);
       page.redrawStrokes();
-      removeExcessPages();
     } else if (currentTool is Select) {
       final select = currentTool as Select;
       if (select.doneSelecting &&
@@ -1073,7 +1140,6 @@ class EditorState extends State<Editor> {
         page.strokes,
       )) {
         page.redrawStrokes();
-        removeExcessPages();
       }
     } else if (currentTool is Select) {
       final select = currentTool as Select;
@@ -1250,6 +1316,8 @@ class EditorState extends State<Editor> {
         }
         if (erased == null) return;
         history.recordChange(erased);
+        // not while dragging, since the page may be the one being erased
+        removeExcessPages();
       } else if (currentTool is Select) {
         if (moveOffset == .zero) return;
         final select = currentTool as Select;
@@ -1365,9 +1433,14 @@ class EditorState extends State<Editor> {
     autosaveAfterDelay();
   }
 
-  void listenToQuillChanges(QuillStruct quill, int pageIndex) {
+  void listenToQuillChanges(QuillStruct quill) {
     quill.changeSubscription?.cancel();
     quill.changeSubscription = quill.controller.changes.listen((event) {
+      // the page may have moved since this was called
+      final pageIndex = coreInfo.pages.indexWhere(
+        (page) => identical(page.quill, quill),
+      );
+      if (pageIndex == -1) return;
       final undoRedoButtonsNeedUpdating = !history.canUndo || history.canRedo;
       _addQuillChangeToHistory(
         quill: quill,
@@ -1396,7 +1469,7 @@ class EditorState extends State<Editor> {
     required flutter_quill.DocChange event,
   }) {
     final eventWasUndo = quill.controller.hasRedo;
-    if (eventWasUndo) return;
+    if (eventWasUndo || _isReplayingText) return;
 
     // the change subscription sometimes fires multiple times for the same change
     // so compare the "before" of each change to merge them
@@ -1858,18 +1931,19 @@ class EditorState extends State<Editor> {
     textBoxes.finish();
     // insert before the empty page
     final startPageIndex = coreInfo.pages.length - 1;
-    final newPages = insertPdfPages(
-      coreInfo,
-      pdfDocument,
-      path,
-      onMoveImage: onMoveImage,
-      onDeleteImage: onDeleteImage,
-      onMiscChange: _saveUnrecordedChange,
-      onLoad: () => setState(() {}),
+    late final List<EditorPage> newPages;
+    _changePages(
+      (_) => newPages = insertPdfPages(
+        coreInfo,
+        pdfDocument,
+        path,
+        onMoveImage: onMoveImage,
+        onDeleteImage: onDeleteImage,
+        onMiscChange: _saveUnrecordedChange,
+        onLoad: () => setState(() {}),
+      ),
     );
-    for (final (i, page) in newPages.indexed) {
-      listenToQuillChanges(page.quill, startPageIndex + i);
-    }
+    for (final page in newPages) listenToQuillChanges(page.quill);
 
     history.recordChange(
       HistoricMultiplePageInsert(pageIndex: startPageIndex, pages: newPages),
@@ -2577,22 +2651,15 @@ class EditorState extends State<Editor> {
     return EditorPageManager(
       coreInfo: coreInfo,
       currentPageIndex: currentPageIndex,
-      redrawAndSave: () => setState(() {
-        if (coreInfo.readOnly) return;
-        _saveUnrecordedChange();
-      }),
       insertPageAfter: insertPageAfter,
       duplicatePage: (int pageIndex) => setState(() {
         if (coreInfo.readOnly) return;
         textBoxes.finish();
+        _createPages(pageIndex + 1);
         final page = coreInfo.pages[pageIndex];
         final newPage = page.copyWith(
-          strokes: page.strokes
-              .map((stroke) => stroke.copy()..pageIndex += 1)
-              .toList(),
-          images: page.images
-              .map((image) => image.copy()..pageIndex += 1)
-              .toList(),
+          strokes: page.strokes.map((stroke) => stroke.copy()).toList(),
+          images: page.images.map((image) => image.copy()).toList(),
           quill: QuillStruct(
             controller: flutter_quill.QuillController(
               document: flutter_quill.Document.fromDelta(
@@ -2603,10 +2670,10 @@ class EditorState extends State<Editor> {
             focusNode: FocusNode(debugLabel: 'Quill Focus Node'),
           ),
           textBoxes: List.of(page.textBoxes),
-          backgroundImage: page.backgroundImage?.copy()?..pageIndex += 1,
+          backgroundImage: page.backgroundImage?.copy(),
         );
-        coreInfo.pages.insert(pageIndex + 1, newPage);
-        listenToQuillChanges(newPage.quill, pageIndex + 1);
+        _changePages((pages) => pages.insert(pageIndex + 1, newPage));
+        listenToQuillChanges(newPage.quill);
         history.recordChange(
           HistoricPageInsert(pageIndex: pageIndex + 1, page: newPage),
         );
@@ -2616,11 +2683,21 @@ class EditorState extends State<Editor> {
       deletePage: (int pageIndex) => setState(() {
         if (coreInfo.readOnly) return;
         textBoxes.finish();
-        final page = coreInfo.pages.removeAt(pageIndex);
+        _createPages(pageIndex + 1);
+        final page = coreInfo.pages[pageIndex];
+        _changePages((pages) => pages.removeAt(pageIndex));
         createPage(pageIndex - 1);
         history.recordChange(
           HistoricPageDelete(pageIndex: pageIndex, page: page),
         );
+        autosaveAfterDelay();
+      }),
+      movePage: (int from, int to) => setState(() {
+        if (coreInfo.readOnly) return;
+        textBoxes.finish();
+        _createPages(max(from, to) + 1);
+        _movePage(from, to);
+        history.recordChange(HistoricPageMove(from: from, to: to));
         autosaveAfterDelay();
       }),
       transformationController: _transformationController,
@@ -2630,9 +2707,10 @@ class EditorState extends State<Editor> {
   void insertPageAfter(int pageIndex) => setState(() {
     if (coreInfo.readOnly) return;
     textBoxes.finish();
+    _createPages(pageIndex + 1);
     final page = EditorPage();
-    coreInfo.pages.insert(pageIndex + 1, page);
-    listenToQuillChanges(page.quill, pageIndex + 1);
+    _changePages((pages) => pages.insert(pageIndex + 1, page));
+    listenToQuillChanges(page.quill);
     history.recordChange(
       HistoricPageInsert(pageIndex: pageIndex + 1, page: page),
     );
@@ -2840,6 +2918,7 @@ class EditorState extends State<Editor> {
         _updateCover().whenComplete(() {
           _coreInfoDisposed = true;
           coreInfo.dispose();
+          _disposeHiddenPages();
         }),
       );
     }

@@ -169,6 +169,11 @@ class EditorHistory {
 }
 
 /// A history item representing a change in the editor state.
+///
+/// Changes are undone and redone strictly in order, so when it's an item's
+/// turn, the pages are where they were when it was recorded. Its page indices
+/// are thus right again, and must not be changed in between. The same goes for
+/// the page index of a stroke or image that is only in the history.
 sealed class Historic {
   @protected
   const new();
@@ -257,6 +262,18 @@ class const HistoricMultiplePageDelete({
   @override
   HistoricMultiplePageInsert reverse() =>
       .new(pageIndex: pageIndex, pages: pages);
+}
+
+/// The page at [from] was moved to [to], e.g. in the page manager.
+/// Not const, since [EditorHistory] compares items by identity.
+class HistoricPageMove extends Historic {
+  new({required this.from, required this.to});
+
+  final int from;
+  final int to;
+
+  @override
+  HistoricPageMove reverse() => .new(from: to, to: from);
 }
 
 /// A change in the Quill text editor.
