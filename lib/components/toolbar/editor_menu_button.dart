@@ -21,6 +21,7 @@ class EditorMenuButton extends StatelessWidget {
     required this.toggleExportBar,
     required this.toggleFullscreen,
     this.openPageOptions,
+    this.addFlashcard,
     this.tapeActions,
   });
 
@@ -31,6 +32,7 @@ class EditorMenuButton extends StatelessWidget {
   final VoidCallback toggleExportBar;
   final VoidCallback toggleFullscreen;
   final VoidCallback? openPageOptions;
+  final VoidCallback? addFlashcard;
   final TapeActions? tapeActions;
 
   @override
@@ -83,6 +85,12 @@ class EditorMenuButton extends StatelessWidget {
               action: () => actions.setRevealed(revealed: true),
             ),
           ],
+          if (addFlashcard case final addFlashcard?)
+            _item(
+              icon: Icons.style_outlined,
+              label: t.flashcards.addFromNote,
+              action: addFlashcard,
+            ),
           if (openPageOptions case final openPageOptions?)
             _item(
               icon: Icons.tune,

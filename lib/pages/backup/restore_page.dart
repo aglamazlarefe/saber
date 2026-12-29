@@ -30,6 +30,7 @@ class _RestorePageState extends State<RestorePage> {
 
   late final notes = widget.contents.notes;
   late final selected = {...notes};
+  late var restoreDecks = widget.contents.decks.isNotEmpty;
   var isRestoring = false;
 
   Future<void> restore() async {
@@ -37,8 +38,11 @@ class _RestorePageState extends State<RestorePage> {
     String message;
     var isDone = false;
     try {
-      final report = await BackupRestorer(widget.manager)
-          .restore(widget.zip, notes.where(selected.contains).toList());
+      final report = await BackupRestorer(widget.manager).restore(
+        widget.zip,
+        notes.where(selected.contains).toList(),
+        decks: restoreDecks ? widget.contents.decks : const [],
+      );
       if (report == null) {
         message = t.backup.errors.busy;
       } else {
@@ -104,7 +108,9 @@ class _RestorePageState extends State<RestorePage> {
               Padding(
                 padding: const .all(16),
                 child: FilledButton.icon(
-                  onPressed: isRestoring || selected.isEmpty ? null : restore,
+                  onPressed: isRestoring || (selected.isEmpty && !restoreDecks)
+                      ? null
+                      : restore,
                   icon: const Icon(Icons.restore),
                   label: Text(
                     isAllSelected
@@ -150,6 +156,15 @@ class _RestorePageState extends State<RestorePage> {
             subtitle: Text(summariseNames(failedNotes)),
           ),
         const Divider(),
+        if (widget.contents.decks case final decks when decks.isNotEmpty)
+          CheckboxListTile(
+            title: Text(t.flashcards.title),
+            subtitle: Text(t.flashcards.restoreDecks(n: decks.length)),
+            value: restoreDecks,
+            onChanged: isRestoring
+                ? null
+                : (value) => setState(() => restoreDecks = value ?? false),
+          ),
         if (notes.isEmpty)
           ListTile(title: Text(t.backup.restore.empty))
         else

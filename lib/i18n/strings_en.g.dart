@@ -53,6 +53,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$mergeNotes$en mergeNotes = Translations$mergeNotes$en.internal(_root);
 	late final Translations$storage$en storage = Translations$storage$en.internal(_root);
 	late final Translations$noteSearch$en noteSearch = Translations$noteSearch$en.internal(_root);
+	late final Translations$flashcards$en flashcards = Translations$flashcards$en.internal(_root);
 }
 
 // Path: common
@@ -440,8 +441,8 @@ class Translations$mcp$en {
 	/// en: 'Allow AI connection'
 	String get enable => 'Allow AI connection';
 
-	/// en: 'Lets Claude Code read the folders you allow, suggest how to organise them and add new notes. It can't change or delete your notes. Off by default.'
-	String get enableSubtitle => 'Lets Claude Code read the folders you allow, suggest how to organise them and add new notes. It can\'t change or delete your notes. Off by default.';
+	/// en: 'Lets Claude Code read the folders you allow, suggest how to organise them, and add new notes and flashcards. It can't change or delete your notes. Off by default.'
+	String get enableSubtitle => 'Lets Claude Code read the folders you allow, suggest how to organise them, and add new notes and flashcards. It can\'t change or delete your notes. Off by default.';
 
 	/// en: 'Status'
 	String get status => 'Status';
@@ -607,6 +608,15 @@ class Translations$mcp$en {
 
 	/// en: 'Open'
 	String get openNote => 'Open';
+
+	/// en: 'Claude may add flashcards'
+	String get createFlashcards => 'Claude may add flashcards';
+
+	/// en: 'It only adds cards and can't change or delete the ones you have. You can remove what it added in one go on the page of the deck.'
+	String get createFlashcardsSubtitle => 'It only adds cards and can\'t change or delete the ones you have. You can remove what it added in one go on the page of the deck.';
+
+	/// en: 'Claude added flashcards to "$deck": $n'
+	String flashcardsCreated({required Object deck, required Object n}) => 'Claude added flashcards to "${deck}": ${n}';
 }
 
 // Path: bulkImport
@@ -810,6 +820,161 @@ class Translations$noteSearch$en {
 
 	/// en: 'The text of your notes couldn't be searched.'
 	String get failed => 'The text of your notes couldn\'t be searched.';
+}
+
+// Path: flashcards
+class Translations$flashcards$en {
+	Translations$flashcards$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Flashcards'
+	String get title => 'Flashcards';
+
+	/// en: 'No decks yet. Create one, or choose "Add flashcard" in the menu of an open note.'
+	String get noDecks => 'No decks yet. Create one, or choose "Add flashcard" in the menu of an open note.';
+
+	/// en: 'This deck has no cards yet.'
+	String get noCards => 'This deck has no cards yet.';
+
+	/// en: 'New deck'
+	String get newDeck => 'New deck';
+
+	/// en: 'Deck name'
+	String get deckName => 'Deck name';
+
+	/// en: 'Enter a name for the deck'
+	String get deckNameEmpty => 'Enter a name for the deck';
+
+	/// en: 'There is already a deck with this name'
+	String get deckNameTaken => 'There is already a deck with this name';
+
+	/// en: 'Rename'
+	String get renameDeck => 'Rename';
+
+	/// en: 'Delete deck'
+	String get deleteDeck => 'Delete deck';
+
+	/// en: 'Permanently delete the deck "$name" and its $n cards?'
+	String confirmDeleteDeck({required Object name, required Object n}) => 'Permanently delete the deck "${name}" and its ${n} cards?';
+
+	/// en: 'Cards: $n'
+	String cardCount({required Object n}) => 'Cards: ${n}';
+
+	/// en: 'Due today: $n'
+	String dueToday({required Object n}) => 'Due today: ${n}';
+
+	/// en: 'Done for today'
+	String get doneToday => 'Done for today';
+
+	/// en: 'New: $fresh, learning: $learning, review: $review'
+	String dueDetails({required Object fresh, required Object learning, required Object review}) => 'New: ${fresh}, learning: ${learning}, review: ${review}';
+
+	/// en: 'At most $n new cards of each deck are shown per day.'
+	String newLimit({required Object n}) => 'At most ${n} new cards of each deck are shown per day.';
+
+	/// en: 'Study'
+	String get study => 'Study';
+
+	/// en: 'Add card'
+	String get addCard => 'Add card';
+
+	/// en: 'Add flashcard'
+	String get addFromNote => 'Add flashcard';
+
+	/// en: 'Edit card'
+	String get editCard => 'Edit card';
+
+	/// en: 'Delete card'
+	String get deleteCard => 'Delete card';
+
+	/// en: 'Card deleted'
+	String get cardDeleted => 'Card deleted';
+
+	/// en: 'Card added to "$deck"'
+	String cardAdded({required Object deck}) => 'Card added to "${deck}"';
+
+	/// en: 'Front (question)'
+	String get front => 'Front (question)';
+
+	/// en: 'Back (answer)'
+	String get back => 'Back (answer)';
+
+	/// en: 'Fill this in'
+	String get textEmpty => 'Fill this in';
+
+	/// en: 'Deck'
+	String get deck => 'Deck';
+
+	/// en: 'This deck can't have more cards. Choose another one.'
+	String get deckFull => 'This deck can\'t have more cards. Choose another one.';
+
+	/// en: 'Save'
+	String get save => 'Save';
+
+	/// en: 'Undo'
+	String get undo => 'Undo';
+
+	/// en: 'Open note'
+	String get openNote => 'Open note';
+
+	/// en: 'The note wasn't found. It may have been moved, renamed or deleted.'
+	String get noteNotFound => 'The note wasn\'t found. It may have been moved, renamed or deleted.';
+
+	/// en: 'Tap to see the answer'
+	String get showAnswer => 'Tap to see the answer';
+
+	late final Translations$flashcards$answers$en answers = Translations$flashcards$answers$en.internal(_root);
+
+	/// en: '$n min'
+	String minutes({required Object n}) => '${n} min';
+
+	/// en: '$n d'
+	String days({required Object n}) => '${n} d';
+
+	/// en: 'That's it for today!'
+	String get finished => 'That\'s it for today!';
+
+	/// en: 'Answers given: $n'
+	String finishedCount({required Object n}) => 'Answers given: ${n}';
+
+	/// en: 'Undo last answer'
+	String get undoLast => 'Undo last answer';
+
+	/// en: 'Added by Claude'
+	String get fromClaude => 'Added by Claude';
+
+	/// en: 'Added by Claude'
+	String get claudeBatches => 'Added by Claude';
+
+	/// en: '$date, cards: $n'
+	String batch({required Object date, required Object n}) => '${date}, cards: ${n}';
+
+	/// en: 'Remove'
+	String get removeBatch => 'Remove';
+
+	/// en: 'Delete the cards that Claude added together? Cards: $n'
+	String confirmRemoveBatch({required Object n}) => 'Delete the cards that Claude added together? Cards: ${n}';
+
+	/// en: 'This deck couldn't be read and was left as it is. You can restore it from a backup.'
+	String get damagedDeck => 'This deck couldn\'t be read and was left as it is. You can restore it from a backup.';
+
+	/// en: 'This deck was saved by a newer version of the app. Please update the app.'
+	String get newerDeck => 'This deck was saved by a newer version of the app. Please update the app.';
+
+	/// en: 'The decks couldn't be read.'
+	String get loadFailed => 'The decks couldn\'t be read.';
+
+	/// en: 'Couldn't save. Please try again.'
+	String get saveFailed => 'Couldn\'t save. Please try again.';
+
+	/// en: 'Decks: $n. The decks you have are never changed.'
+	String restoreDecks({required Object n}) => 'Decks: ${n}. The decks you have are never changed.';
+
+	/// en: 'as a separate deck'
+	String get restoredAsCopy => 'as a separate deck';
 }
 
 // Path: home.tabs
@@ -2698,6 +2863,27 @@ class Translations$storage$cleanUp$en {
 
 	/// en: 'Couldn't be cleaned up: $n'
 	String failed({required Object n}) => 'Couldn\'t be cleaned up: ${n}';
+}
+
+// Path: flashcards.answers
+class Translations$flashcards$answers$en {
+	Translations$flashcards$answers$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Again'
+	String get again => 'Again';
+
+	/// en: 'Hard'
+	String get hard => 'Hard';
+
+	/// en: 'Good'
+	String get good => 'Good';
+
+	/// en: 'Easy'
+	String get easy => 'Easy';
 }
 
 // Path: sentry.consent.description

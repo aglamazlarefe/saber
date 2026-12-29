@@ -604,7 +604,7 @@ mcp:
   title: AI connection
   menu: AI (Claude)
   enable: Allow AI connection
-  enableSubtitle: Lets Claude Code read the folders you allow, suggest how to organise them and add new notes. It can't change or delete your notes. Off by default.
+  enableSubtitle: Lets Claude Code read the folders you allow, suggest how to organise them, and add new notes and flashcards. It can't change or delete your notes. Off by default.
   status: Status
   statusOff: Off
   statusIdle: Off. It turned itself off after $n minutes without a request, to save the battery.
@@ -660,6 +660,9 @@ mcp:
   noteCreated: 'Claude created a new note: $name'
   notesCreated: Claude created $n new notes
   openNote: Open
+  createFlashcards: Claude may add flashcards
+  createFlashcardsSubtitle: It only adds cards and can't change or delete the ones you have. You can remove what it added in one go on the page of the deck.
+  flashcardsCreated: 'Claude added flashcards to "$deck": $n'
 bulkImport:
   title: Add several files
   targetFolder: 'Notes will be added to: $folder'
@@ -750,3 +753,57 @@ noteSearch:
   nothingInside: Nothing was found inside your notes. Handwriting can't be searched.
   limited: 'Only the first $n notes are listed. Type more to narrow it down.'
   failed: The text of your notes couldn't be searched.
+flashcards:
+  title: Flashcards
+  noDecks: No decks yet. Create one, or choose "Add flashcard" in the menu of an open note.
+  noCards: This deck has no cards yet.
+  newDeck: New deck
+  deckName: Deck name
+  deckNameEmpty: Enter a name for the deck
+  deckNameTaken: There is already a deck with this name
+  renameDeck: Rename
+  deleteDeck: Delete deck
+  confirmDeleteDeck: 'Permanently delete the deck "$name" and its $n cards?'
+  cardCount: 'Cards: $n'
+  dueToday: 'Due today: $n'
+  doneToday: Done for today
+  dueDetails: 'New: $fresh, learning: $learning, review: $review'
+  newLimit: At most $n new cards of each deck are shown per day.
+  study: Study
+  addCard: Add card
+  addFromNote: Add flashcard
+  editCard: Edit card
+  deleteCard: Delete card
+  cardDeleted: Card deleted
+  cardAdded: Card added to "$deck"
+  front: Front (question)
+  back: Back (answer)
+  textEmpty: Fill this in
+  deck: Deck
+  deckFull: This deck can't have more cards. Choose another one.
+  save: Save
+  undo: Undo
+  openNote: Open note
+  noteNotFound: The note wasn't found. It may have been moved, renamed or deleted.
+  showAnswer: Tap to see the answer
+  answers:
+    again: Again
+    hard: Hard
+    good: Good
+    easy: Easy
+  minutes: $n min
+  days: $n d
+  finished: That's it for today!
+  finishedCount: 'Answers given: $n'
+  undoLast: Undo last answer
+  fromClaude: Added by Claude
+  claudeBatches: Added by Claude
+  batch: '$date, cards: $n'
+  removeBatch: Remove
+  confirmRemoveBatch: 'Delete the cards that Claude added together? Cards: $n'
+  damagedDeck: This deck couldn't be read and was left as it is. You can restore it from a backup.
+  newerDeck: This deck was saved by a newer version of the app. Please update the app.
+  loadFailed: The decks couldn't be read.
+  saveFailed: Couldn't save. Please try again.
+  restoreDecks: 'Decks: $n. The decks you have are never changed.'
+  restoredAsCopy: as a separate deck

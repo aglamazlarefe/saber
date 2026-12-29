@@ -11,6 +11,7 @@ import 'package:archive/archive_io.dart';
 import 'package:crypto/crypto.dart';
 import 'package:meta/meta.dart';
 import 'package:saber/data/backup/backup_policy.dart';
+import 'package:saber/data/flashcards/flashcard_files.dart';
 
 typedef BackupProgressCallback = void Function(double progress);
 
@@ -49,10 +50,17 @@ class NoteFileStat {
 
 /// The notes found in the notes folder.
 class NoteScan {
-  const new({required this.notes, required this.unreadableFolders});
+  const new({
+    required this.notes,
+    required this.decks,
+    required this.unreadableFolders,
+  });
 
   /// The main file of each note to the sorted asset numbers.
   final Map<String, List<int>> notes;
+
+  /// The files with flashcards.
+  final List<String> decks;
   final List<String> unreadableFolders;
 }
 
@@ -60,6 +68,7 @@ class NoteScan {
 NoteScan scanNotes(String root) {
   final mains = <String>{};
   final assets = <String, List<int>>{};
+  final decks = <String>[];
   final unreadable = <String>[];
   final visited = <String>{};
 
@@ -88,7 +97,7 @@ NoteScan scanNotes(String root) {
       } else if (child is File) {
         switch (parseNoteFile(name)) {
           case null:
-            break;
+            if (deckIdOf(name) != null) decks.add(name);
           case (:final main, asset: null):
             mains.add(main);
           case (:final main, :final int asset):
@@ -103,6 +112,7 @@ NoteScan scanNotes(String root) {
       for (final main in mains.toList()..sort())
         main: (assets[main] ?? [])..sort(),
     },
+    decks: decks..sort(),
     unreadableFolders: unreadable,
   );
 }
@@ -158,6 +168,7 @@ String _fingerprint(Iterable<NoteFileStat> files) {
     fingerprint: _fingerprint([
       for (final MapEntry(key: main, value: assets) in scan.notes.entries)
         ...?statNote(root, main, assets),
+      for (final deck in scan.decks) ...?statNote(root, deck, const []),
     ]),
     noteCount: scan.notes.length,
   );
@@ -297,6 +308,9 @@ class _BackupWriter {
       for (final folder in scan.unreadableFolders) {
         if (handled.add('$folder/')) failed.add('$folder/');
       }
+      for (final deck in scan.decks) {
+        if (handled.add(deck)) await _writeNote(deck, const []);
+      }
       final notes = scan.notes.entries
           .where((note) => !handled.contains(note.key))
           .toList();
@@ -309,6 +323,7 @@ class _BackupWriter {
     }
   }
 
+  /// Also used for flashcards, which are a single file without assets.
   Future<void> _writeNote(String main, List<int> assets) async {
     // It couldn't be restored, so don't pretend that it's safe
     if (unsafeEntryReason(main) != null) {
@@ -346,7 +361,7 @@ class _BackupWriter {
 
         staged.forEach(_addToZip);
         totalBytes += size;
-        noteCount++;
+        if (deckIdOf(main) == null) noteCount++;
         captured.addAll(before);
         return;
       } on _SourceException {
@@ -383,7 +398,7 @@ class _BackupWriter {
   /// assets are mostly images and PDFs, which already are.
   _StagedFile _stage(NoteFileStat file, int index) {
     final path = '${request.workFolder}/$index.staged';
-    final deflate = file.size > 0 && parseNoteFile(file.name)!.asset == null;
+    final deflate = file.size > 0 && parseNoteFile(file.name)?.asset == null;
     final filter = deflate ? RawZLibFilter.deflateFilter(raw: true) : null;
 
     final RandomAccessFile source;
@@ -468,7 +483,10 @@ class _BackupWriter {
   void _verify() {
     try {
       final contents = readBackup(request.target);
-      final entries = [for (final note in contents.notes) ...note.entries];
+      final entries = [
+        for (final note in contents.notes) ...note.entries,
+        ...contents.decks,
+      ];
       if (contents.manifest.noteCount != noteCount ||
           contents.notes.length != noteCount ||
           entries.length != written.length) {
@@ -567,11 +585,15 @@ class BackupContents {
   const new({
     required this.manifest,
     required this.notes,
+    this.decks = const [],
     required this.fileSize,
   });
 
   final BackupManifest manifest;
   final List<BackupNote> notes;
+
+  /// The files with flashcards.
+  final List<BackupEntry> decks;
   final int fileSize;
 }
 
@@ -606,6 +628,7 @@ BackupContents readBackup(
   BackupEntry? manifestEntry;
   final names = <String>{};
   final mains = <String, BackupEntry>{};
+  final decks = <BackupEntry>[];
   final assets = <String, Map<int, BackupEntry>>{};
   for (final header in directory.fileHeaders) {
     var name = header.filename;
@@ -617,7 +640,8 @@ BackupContents readBackup(
     if (isFolder) continue;
 
     final note = parseNoteFile(name);
-    if (note == null && name != BackupManifest.entryName) continue;
+    final isDeck = deckIdOf(name) != null;
+    if (note == null && !isDeck && name != BackupManifest.entryName) continue;
     if (!names.add(name)) {
       throw BackupException(.damaged, 'Duplicate entry: $name');
     }
@@ -635,7 +659,9 @@ BackupContents readBackup(
       isDeflated: header.compressionMethod == ZipFile.zipCompressionDeflate,
       headerOffset: header.localHeaderOffset,
     );
-    if (note == null) {
+    if (isDeck) {
+      decks.add(entry);
+    } else if (note == null) {
       manifestEntry = entry;
     } else if (note.asset case final asset?) {
       (assets[note.main] ??= {})[asset] = entry;
@@ -661,6 +687,7 @@ BackupContents readBackup(
           ],
         ),
     ],
+    decks: decks,
     fileSize: File(path).lengthSync(),
   );
 }

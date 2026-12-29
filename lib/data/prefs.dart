@@ -96,6 +96,11 @@ class Stows {
     true,
     volatile: !_isOnMainIsolate,
   );
+  final mcpCreateFlashcards = PlainStow(
+    'mcpCreateFlashcards',
+    true,
+    volatile: !_isOnMainIsolate,
+  );
 
   /// Whether Claude may see pictures of pages, which are sent to Anthropic.
   final mcpViewPages = PlainStow(

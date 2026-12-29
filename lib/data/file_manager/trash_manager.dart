@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:saber/data/file_manager/favourites.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/flashcards/flashcard_files.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/pages/editor/editor.dart';
@@ -88,6 +89,7 @@ class TrashManager {
 
   static const directoryName = '.saber_trash';
   static const rootPath = '/$directoryName';
+  static const _hiddenFolders = {directoryName, flashcardsFolder};
   static const retention = Duration(days: 15);
   static const metadataName = 'trash.json';
 
@@ -118,18 +120,23 @@ class TrashManager {
     return result;
   }
 
-  /// Whether [path] (relative to the documents directory) is in the trash.
+  /// Whether [path] (relative to the documents directory) is in the trash,
+  /// or in the folder with the flashcards, which is hidden in the same way:
+  /// neither listed, watched, synced nor available to the user or Claude.
   static bool isTrashPath(String path) {
     var normalised = path.replaceAll('\\', '/').replaceAll(RegExp('/+'), '/');
     if (!normalised.startsWith('/')) normalised = '/$normalised';
     normalised = normalised.toLowerCase();
-    return normalised == rootPath || normalised.startsWith('$rootPath/');
+    return _hiddenFolders.any(
+      (folder) =>
+          normalised == '/$folder' || normalised.startsWith('/$folder/'),
+    );
   }
 
   /// Whether the user may not use [name] for a note or folder.
-  static bool isReservedName(String name) =>
-      name.trim().replaceFirst(RegExp(r'[. ]+$'), '').toLowerCase() ==
-      directoryName;
+  static bool isReservedName(String name) => _hiddenFolders.contains(
+    name.trim().replaceFirst(RegExp(r'[. ]+$'), '').toLowerCase(),
+  );
 
   static String _abs(String relativePath) =>
       '${FileManager.documentsDirectory}$relativePath';

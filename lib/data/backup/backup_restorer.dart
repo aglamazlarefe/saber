@@ -7,11 +7,14 @@ import 'package:saber/data/backup/backup_manager.dart';
 import 'package:saber/data/backup/backup_policy.dart';
 import 'package:saber/data/editor/open_notes.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
+import 'package:saber/data/flashcards/flashcard_files.dart';
+import 'package:saber/data/flashcards/flashcard_store.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/editor/editor.dart';
 
 /// What a restore has done. Notes are paths without extensions or a leading
-/// slash.
+/// slash. Decks of flashcards are listed as well, see
+/// [BackupRestorer.deckLabel].
 class RestoreReport {
   /// Notes which didn't exist.
   final restored = <String>[];
@@ -33,7 +36,7 @@ class BackupRestorer {
 
   static final log = Logger('BackupRestorer');
 
-  /// Restores [notes] from the backup at [zip].
+  /// Restores [notes] and [decks] from the backup at [zip].
   ///
   /// Each note is unpacked and checked before anything is added to the notes
   /// folder. A note which fails doesn't affect the others.
@@ -41,6 +44,7 @@ class BackupRestorer {
   Future<RestoreReport?> restore(
     File zip,
     List<BackupNote> notes, {
+    List<BackupEntry> decks = const [],
     BackupLimits limits = const BackupLimits(),
   }) => manager.exclusively((workFolder, _) async {
     final report = RestoreReport();
@@ -91,8 +95,50 @@ class BackupRestorer {
         if (folder.existsSync()) await folder.delete(recursive: true);
       }
     }
+
+    if (decks.isNotEmpty) {
+      final folder = Directory('${workFolder.path}/decks');
+      for (final deck in decks) {
+        var label = deckLabel(deck.name);
+        try {
+          await folder.create();
+          final unpacked = await runInIsolate(
+            _unpackNote,
+            UnpackNoteRequest(
+              zip: zip.path,
+              note: BackupNote(main: deck.name, entries: [deck]),
+              targetFolder: folder.path,
+              existing: const [],
+              remainingBytes: remainingBytes,
+              limits: limits,
+            ),
+          );
+          remainingBytes -= unpacked.size;
+          final (:name, :result) = await FlashcardStore.instance.addFromBackup(
+            deckIdOf(deck.name)!,
+            await File(unpacked.files.single).readAsBytes(),
+          );
+          label = deckLabel(name);
+          switch (result) {
+            case .added:
+              report.restored.add(label);
+            case .copied:
+              report.renamed[label] = t.flashcards.restoredAsCopy;
+            case .identical:
+              report.identical.add(label);
+          }
+        } catch (e, st) {
+          log.severe('Failed to restore ${deck.name}: $e', e, st);
+          report.failed[label] = BackupManager.errorKindOf(e);
+        } finally {
+          if (folder.existsSync()) await folder.delete(recursive: true);
+        }
+      }
+    }
     return report;
   });
+
+  static String deckLabel(String name) => '${t.flashcards.title}: $name';
 
   /// Adds the assets first and the main file last, as only the main file makes
   /// it a note. If anything fails, the added files are removed again.
