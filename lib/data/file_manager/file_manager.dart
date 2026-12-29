@@ -571,9 +571,13 @@ class FileManager {
     bool alsoDeleteAssets = true,
   }) async {
     filePath = _sanitisePath(filePath);
-    await FileReplacer.waitForWrites(getFile(filePath).path);
 
     final file = getFile(filePath);
+    // Without a write, the file is deleted right away, for callers that don't
+    // wait for this
+    if (FileReplacer.hasWrites(file.path)) {
+      await FileReplacer.waitForWrites(file.path);
+    }
     if (!file.existsSync()) return;
     await trackChange(file.delete);
 

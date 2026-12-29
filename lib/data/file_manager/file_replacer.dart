@@ -36,6 +36,14 @@ class FileReplacer {
   /// Whether a write of the file at [path] was requested and isn't finished.
   static bool isWriting(String path) => _writes.containsKey(_key(path));
 
+  /// Whether any path starting with [prefix] is being written,
+  /// i.e. whether [waitForWrites] would have to wait.
+  static bool hasWrites(String prefix) {
+    if (_writes.isEmpty) return false;
+    prefix = _key(prefix);
+    return _writes.keys.any((path) => path.startsWith(prefix));
+  }
+
   /// Runs [write] after the earlier writes of [path], in the order of the
   /// calls, so that the last one wins. Other paths don't wait for each other.
   static Future<void> inOrder(String path, Future<void> Function() write) {

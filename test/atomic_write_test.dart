@@ -223,6 +223,20 @@ void main() {
       await during(() => FileManager.deleteFile('/folder/note.sbn2'));
     });
 
+    test('deleting it also deletes an asset being written', () async {
+      final (reached, resume) = pauseBeforeRename('/note.sbn2.0');
+      await write('/note.sbn2', [1]);
+      final asset = write('/note.sbn2.0', [2]);
+      await reached;
+      final delete = FileManager.deleteFile('/note.sbn2');
+      await pumpEventQueue();
+      resume();
+      await asset;
+      await delete;
+      expect(file('/note.sbn2').existsSync(), false);
+      expect(file('/note.sbn2.0').existsSync(), false);
+    });
+
     test('moving it takes the new contents along', () async {
       await during(
         () => FileManager.moveFile('/folder/note.sbn2', '/moved.sbn2'),
