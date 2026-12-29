@@ -5,8 +5,11 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:saber/components/canvas/canvas.dart';
+import 'package:saber/components/canvas/canvas_gesture_detector.dart';
 import 'package:saber/components/home/notes_view.dart';
 import 'package:saber/data/editor/open_notes.dart';
+import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/prefs.dart';
@@ -43,7 +46,10 @@ void main() {
     stows.recentFiles.value = [];
   });
 
-  tearDown(() => OpenNotes.instance.clearForTest());
+  tearDown(() {
+    OpenNotes.instance.clearForTest();
+    CanvasTransformCache.clear();
+  });
 
   /// Lets real file IO finish, which fake async can't do by itself.
   Future<void> settle(WidgetTester tester) async {
@@ -195,6 +201,51 @@ void main() {
       expect(find.text('b'), findsOneWidget);
     });
 
+  testWidgets('scrolling only builds pages that appear or disappear', (
+    tester,
+  ) async {
+    final editor = await pumpEditor(tester);
+    final pages = editor.coreInfo.pages;
+    while (pages.length < 40) pages.add(EditorPage(size: pages.first.size));
+    (editor.context as Element).markNeedsBuild();
+    await settle(tester);
+
+    int canvases(Map<Type, int> rebuilds) => rebuilds[Canvas] ?? 0;
+    List<Canvas> shown() => [
+      for (final canvas in tester.widgetList<Canvas>(find.byType(Canvas)))
+        if (!canvas.placeholder) canvas,
+    ];
+
+    final small = await rebuildsDuring(() async {
+      for (var i = 0; i < 20; i++) {
+        scroll(editor, -1);
+        await tester.pump(const Duration(milliseconds: 8));
+      }
+    });
+    expect(small, isNotEmpty, reason: 'it did scroll');
+    expect(canvases(small), lessThanOrEqualTo(2));
+
+    final far = await rebuildsDuring(() async {
+      for (var i = 0; i < 20; i++) {
+        scroll(editor, -300);
+        await tester.pump(const Duration(milliseconds: 8));
+      }
+    });
+    expect(canvases(far), inInclusiveRange(2, 60));
+    expect(shown().map((canvas) => canvas.pageIndex), isNot(contains(0)));
+    expect(shown(), isNotEmpty);
+
+    // Changes still show up
+    editor.currentTool = Eraser();
+    (editor.context as Element).markNeedsBuild();
+    await tester.pump();
+    expect(
+      shown().map((canvas) => canvas.currentTool),
+      everyElement(isA<Eraser>()),
+    );
+    await settle(tester);
+  });
+
   testWidgets('pen moves neither rebuild widgets nor repaint the page', (
     tester,
   ) async {
@@ -270,6 +321,12 @@ void main() {
     }
     await settle(tester);
   });
+}
+
+void scroll(EditorState editor, double dy) {
+  final controller = editor.transformationControllerForTest;
+  controller.value = controller.value.clone()
+    ..leftTranslateByDouble(0, dy, 0, 1);
 }
 
 /// Apart from each other, so that the eraser is over empty paper.
