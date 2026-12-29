@@ -1,12 +1,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
 import 'package:mutex/mutex.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
-import 'package:saber/data/editor/editor_exporter.dart';
+import 'package:saber/data/editor/note_cover.dart';
 import 'package:saber/data/editor/open_notes.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
@@ -197,22 +196,10 @@ class McpNoteCreator {
   }
 }
 
-/// Draws the first page like the editor does when it saves a note.
+/// The cover of a new note, or null if it can't be drawn.
 Future<Uint8List?> renderNoteCover(EditorCoreInfo coreInfo) async {
   try {
-    final page = coreInfo.pages.first;
-    final height = page.previewHeight(lineHeight: coreInfo.lineHeight);
-    final image = await EditorExporter.screenshotPage(
-      coreInfo: coreInfo,
-      pageIndex: 0,
-      rasterizeAllStrokes: true,
-      targetSize: Size(720, 720 * height / page.size.width),
-      cropHeight: height,
-      pixelRatio: 1,
-    ).timeout(const Duration(seconds: 5));
-    final png = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    return png?.buffer.asUint8List();
+    return await NoteCover.render(coreInfo).timeout(const Duration(seconds: 5));
   } catch (e) {
     // A note without a cover is fine
     McpNoteCreator.log.warning('Failed to draw a cover: ${e.runtimeType}');
