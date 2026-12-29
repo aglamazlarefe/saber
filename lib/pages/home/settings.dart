@@ -28,6 +28,7 @@ import 'package:saber/data/is_this_a_test.dart';
 import 'package:saber/data/locales.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/routes.dart';
+import 'package:saber/data/screen_refresh.dart';
 import 'package:saber/data/sentry/sentry_init.dart';
 import 'package:saber/data/stylus_keys.dart';
 import 'package:saber/data/tools/shape_pen.dart';
@@ -632,6 +633,14 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                     ),
+                    if (ScreenRefresh.isSupported)
+                      SettingsSwitch(
+                        title: t.settings.prefLabels.slowScreenWhenIdle,
+                        subtitle:
+                            t.settings.prefDescriptions.slowScreenWhenIdle,
+                        icon: Icons.battery_saver,
+                        pref: stows.slowScreenWhenIdle,
+                      ),
                     SettingsSwitch(
                       title: t.settings.prefLabels.compressOldNotes,
                       subtitle: t.settings.prefDescriptions.compressOldNotes,

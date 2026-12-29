@@ -172,6 +172,7 @@ settings:
     shapeRecognitionDelay: Şekil tanıma gecikmesi
     autoStraightenLines: Çizgileri otomatik düzleştir
     customDataDir: Özel not klasörü
+    slowScreenWhenIdle: Dokunulmayınca ekranı yavaşlat
     compressOldNotes: Eski notları sıkıştır
     sentry: Hata raporlama
   prefDescriptions:
@@ -193,6 +194,7 @@ settings:
     shapeRecognitionDelay: Çizilen şekilleri tanımlama sıklığını belirler
     autoStraightenLines: Şekil aracını kullanmadığınızda da çizgileri düzleştirir
     shouldAlwaysAlertForUpdates: Güncelleme mevcut olduğu gibi bana haber ver
+    slowScreenWhenIdle: Okurken pil kazandırır. Ekrana dokunduğun anda yeniden hızlanır
     compressOldNotes: Bir aydır açılmayan notlar daha az yer kaplar. Hiçbir şey kaybolmaz, her zamanki gibi açılırlar
     sentry:
       active: Aktif
