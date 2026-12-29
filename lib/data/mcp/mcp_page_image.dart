@@ -296,7 +296,14 @@ class McpPageRenderer {
           image.pdfFile?.path ?? 'inline_pdf_${image.id}.pdf',
           pdfBytes: image.pdfBytes,
         );
-        final pdfPage = await document.pages[image.pdfPage].ensureLoaded();
+        // Only the first page is loaded by itself. Zero loads one at a time.
+        await document.loadPagesProgressively<void>(
+          startPageNumber: image.pdfPage + 1,
+          loadUnitDuration: .zero,
+          onPageLoadProgress: (_, _, _) =>
+              !document.pages[image.pdfPage].isLoaded,
+        );
+        final pdfPage = document.pages[image.pdfPage];
         // Centred like in PdfPageView
         final area = pageRect ?? image.dstRect;
         final rect = Alignment.center.inscribe(
