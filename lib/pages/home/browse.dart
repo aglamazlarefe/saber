@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:saber/components/home/no_files.dart';
 import 'package:saber/components/home/notes_view.dart';
 import 'package:saber/components/home/path_components.dart';
+import 'package:saber/components/home/refresh_when_visible.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/routes.dart';
@@ -24,7 +25,7 @@ class BrowsePage extends StatefulHookWidget {
   State<BrowsePage> createState() => _BrowsePageState();
 }
 
-class _BrowsePageState extends State<BrowsePage> {
+class _BrowsePageState extends State<BrowsePage> with RefreshWhenVisible {
   DirectoryChildren? children;
 
   String? path;
@@ -60,17 +61,13 @@ class _BrowsePageState extends State<BrowsePage> {
   StreamSubscription? fileWriteSubscription;
   void fileWriteListener(FileOperation event) {
     if (!event.filePath.startsWith(path ?? '/')) return;
-    findChildrenOfPath(fromFileListener: true);
+    // the previews and other assets of a note aren't listed
+    if (FileManager.assetFileRegex.hasMatch(event.filePath)) return;
+    refreshWhenVisible(findChildrenOfPath);
   }
 
-  Future findChildrenOfPath({bool fromFileListener = false}) async {
+  Future findChildrenOfPath() async {
     if (!mounted) return;
-
-    if (fromFileListener) {
-      // don't refresh if we're not on the home page
-      final location = GoRouterState.of(context).uri.toString();
-      if (!location.startsWith(RoutePaths.prefixOfHome)) return;
-    }
 
     children =
         BrowsePage.overrideChildren ??

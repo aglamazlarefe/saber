@@ -38,12 +38,14 @@ class Eraser extends Tool {
       : !stows.eraserOnlyHighlighter.value || stroke.toolId == .highlighter;
 
   /// Erases from [strokes] what is near the line from [from] to [to].
-  void erase(Offset from, Offset to, List<Stroke> strokes) {
+  ///
+  /// Returns true if any stroke changed.
+  bool erase(Offset from, Offset to, List<Stroke> strokes) {
     final tapes = strokes.whereType<TapeStroke>().where(
       (tape) => tape.isNear(from, to, size),
     );
     if (stows.eraserOnlyHighlighter.value) {
-      if (tapes.any((tape) => !tape.revealed)) return;
+      if (tapes.any((tape) => !tape.revealed)) return false;
     } else if (tapes.isNotEmpty) {
       _onlyTapes = true;
     }
@@ -54,11 +56,11 @@ class Eraser extends Tool {
       _partial = PartialEraser(size, filter: _isErasable);
     }
     if (_partial case final partial?) {
-      partial.erase(from, to, strokes);
-      return;
+      return partial.erase(from, to, strokes);
     }
 
     // Check along the way so that fast movements don't skip strokes
+    final erasedBefore = _erased.length;
     final steps = max(1, ((to - from).distance / size).ceil());
     for (int i = 1; i <= steps; i++) {
       final position = Offset.lerp(from, to, i / steps)!;
@@ -68,6 +70,7 @@ class Eraser extends Tool {
         filter: _isErasable,
       ).forEach(strokes.remove);
     }
+    return _erased.length > erasedBefore;
   }
 
   /// Ends the drag, returning the change if anything was erased.

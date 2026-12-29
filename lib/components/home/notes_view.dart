@@ -8,6 +8,7 @@ import 'package:saber/components/home/home_side_menu.dart';
 import 'package:saber/components/home/move_note_button.dart';
 import 'package:saber/components/home/new_item_target.dart';
 import 'package:saber/components/home/preview_card.dart';
+import 'package:saber/components/home/refresh_when_visible.dart';
 import 'package:saber/components/home/rename_folder_button.dart';
 import 'package:saber/components/home/rename_note_button.dart';
 import 'package:saber/components/home/shelf_cards.dart';
@@ -72,7 +73,7 @@ class NotesView extends StatefulWidget {
   State<NotesView> createState() => _NotesViewState();
 }
 
-class _NotesViewState extends State<NotesView> {
+class _NotesViewState extends State<NotesView> with RefreshWhenVisible {
   final selectedFiles = ValueNotifier<List<String>>([]);
   final searchController = TextEditingController();
   var selecting = false;
@@ -90,7 +91,7 @@ class _NotesViewState extends State<NotesView> {
   @override
   void initState() {
     super.initState();
-    changes.addListener(_setState);
+    changes.addListener(_onChange);
     NoteIndex.watch();
   }
 
@@ -106,11 +107,13 @@ class _NotesViewState extends State<NotesView> {
 
   @override
   void dispose() {
-    changes.removeListener(_setState);
+    changes.removeListener(_onChange);
     searchController.dispose();
     selectedFiles.dispose();
     super.dispose();
   }
+
+  void _onChange() => refreshWhenVisible(_setState);
 
   void _setState() {
     if (mounted) setState(() {});
