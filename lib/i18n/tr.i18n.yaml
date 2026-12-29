@@ -633,7 +633,7 @@ mcp:
   commandSubtitle: Bu tablette, Claude Code'un kurulu olduğu yerde bir kez çalıştırın (ör. Termux içindeki Ubuntu).
   copy: Kopyala
   copied: Kopyalandı
-  privacy: Claude'un okuduğu metin kullanıldığında Anthropic'e gönderilir. Uygulamanın kendisi hiçbir yere bir şey göndermez.
+  privacy: Claude'un okuduğu metin, aşağıda izin verirseniz sayfa görüntüleri de, kullanıldığında Anthropic'e gönderilir. Uygulamanın kendisi hiçbir yere bir şey göndermez.
   battery: Bağlantı açıkken bir bildirim, Termux önde olsa bile uygulamayı çalışır tutar. Pil ayarları (Huawei'de uygulama başlatma ve pil optimizasyonu seçenekleri) yine de durdurabilir. Bu uygulamaya izin verin.
   notificationsOff: Bildirimler kapalı; Android bağlantıyı arka planda durdurabilir.
   proposals: Düzenleme önerileri
@@ -656,6 +656,8 @@ mcp:
   statusRejected: İzin yok
   createNotes: Claude yeni not oluşturabilsin
   createNotesSubtitle: Örneğin izin verdiğiniz klasörlere özet veya alıştırma soruları ekler. Yalnızca yeni not ekler, mevcut notlarınızı asla değiştirmez.
+  viewPages: Claude sayfaları görüntü olarak görebilsin
+  viewPagesSubtitle: Claude'un el yazısını, çizimleri ve taranmış sayfaları okumasını sağlar. Açıkken Claude'un istediği her sayfanın görüntüsü Anthropic'e gönderilir. Bantla kapattığınız yerler görüntüde kapalı kalır. Varsayılan olarak kapalıdır.
   createdSource: 'Kaynak: $note'
   noteCreated: 'Claude yeni bir not oluşturdu: $name'
   notesCreated: Claude $n yeni not oluşturdu

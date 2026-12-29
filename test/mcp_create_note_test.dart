@@ -13,6 +13,7 @@ import 'package:saber/data/mcp/mcp_access.dart';
 import 'package:saber/data/mcp/mcp_created_notes.dart';
 import 'package:saber/data/mcp/mcp_note_creator.dart';
 import 'package:saber/data/mcp/mcp_note_text.dart';
+import 'package:saber/data/mcp/mcp_page_image.dart';
 import 'package:saber/data/mcp/mcp_proposals.dart';
 import 'package:saber/data/mcp/mcp_protocol.dart';
 import 'package:saber/data/mcp/mcp_security.dart';
@@ -67,6 +68,8 @@ void main() {
         proposals: McpProposalStore(File('${tempDir.path}/proposals.json')),
         canCreateNotes: () => canCreate,
         creator: creator,
+        canViewPages: () => false,
+        pageRenderer: McpPageRenderer(),
       ),
     ),
   );

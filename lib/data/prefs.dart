@@ -102,6 +102,13 @@ class Stows {
     volatile: !_isOnMainIsolate,
   );
 
+  /// Whether Claude may see pictures of pages, which are sent to Anthropic.
+  final mcpViewPages = PlainStow(
+    'mcpViewPages',
+    false,
+    volatile: !_isOnMainIsolate,
+  );
+
   final pfp = PlainStow<Uint8List?>(
     'pfp',
     null,

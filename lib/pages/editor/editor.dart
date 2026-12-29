@@ -225,6 +225,9 @@ class EditorState extends State<Editor> {
 
   final _canvasGestureDetectorKey = GlobalKey<CanvasGestureDetectorState>();
   final _transformationController = TransformationController();
+  @visibleForTesting
+  TransformationController get transformationControllerForTest =>
+      _transformationController;
   double get scrollY {
     final transformation = _transformationController.value;
     final scale = transformation.approxScale;

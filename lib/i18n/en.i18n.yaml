@@ -633,7 +633,7 @@ mcp:
   commandSubtitle: Run this once on this tablet, where Claude Code is installed (e.g. Ubuntu in Termux).
   copy: Copy
   copied: Copied
-  privacy: Text Claude reads is sent to Anthropic when you use it. The app itself sends nothing anywhere.
+  privacy: Text Claude reads is sent to Anthropic when you use it, and page images too if you allow them below. The app itself sends nothing anywhere.
   battery: While the connection is on, a notification keeps the app running, even with Termux in front. Battery settings (on Huawei, the app launch and battery optimisation options) can still stop it. Allow this app there.
   notificationsOff: Notifications are off, so Android may stop the connection in the background.
   proposals: Organisation proposals
@@ -656,6 +656,8 @@ mcp:
   statusRejected: Not allowed
   createNotes: Claude may create new notes
   createNotesSubtitle: For example summaries or practice questions, in the folders you allow. It only adds notes and never changes the ones you have.
+  viewPages: Claude may see pages as images
+  viewPagesSubtitle: Lets Claude read handwriting, drawings and scanned pages. When this is on, an image of each page Claude asks for is sent to Anthropic. Parts covered with tape stay covered in the image. Off by default.
   createdSource: 'Source: $note'
   noteCreated: 'Claude created a new note: $name'
   notesCreated: Claude created $n new notes

@@ -11,6 +11,7 @@ import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/mcp/mcp_access.dart';
 import 'package:saber/data/mcp/mcp_note_creator.dart';
 import 'package:saber/data/mcp/mcp_note_text.dart';
+import 'package:saber/data/mcp/mcp_page_image.dart';
 import 'package:saber/data/mcp/mcp_proposals.dart';
 import 'package:saber/data/mcp/mcp_protocol.dart';
 import 'package:saber/data/mcp/mcp_tools.dart';
@@ -71,6 +72,8 @@ void main() {
     proposals: store,
     canCreateNotes: () => false,
     creator: McpNoteCreator(),
+    canViewPages: () => false,
+    pageRenderer: McpPageRenderer(),
   );
 
   Future<Map<String, Object?>> call(

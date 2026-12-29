@@ -331,7 +331,7 @@ class _Translations$mcp$tr extends Translations$mcp$en {
 	@override String get commandSubtitle => 'Bu tablette, Claude Code\'un kurulu olduğu yerde bir kez çalıştırın (ör. Termux içindeki Ubuntu).';
 	@override String get copy => 'Kopyala';
 	@override String get copied => 'Kopyalandı';
-	@override String get privacy => 'Claude\'un okuduğu metin kullanıldığında Anthropic\'e gönderilir. Uygulamanın kendisi hiçbir yere bir şey göndermez.';
+	@override String get privacy => 'Claude\'un okuduğu metin, aşağıda izin verirseniz sayfa görüntüleri de, kullanıldığında Anthropic\'e gönderilir. Uygulamanın kendisi hiçbir yere bir şey göndermez.';
 	@override String get battery => 'Bağlantı açıkken bir bildirim, Termux önde olsa bile uygulamayı çalışır tutar. Pil ayarları (Huawei\'de uygulama başlatma ve pil optimizasyonu seçenekleri) yine de durdurabilir. Bu uygulamaya izin verin.';
 	@override String get notificationsOff => 'Bildirimler kapalı; Android bağlantıyı arka planda durdurabilir.';
 	@override String get proposals => 'Düzenleme önerileri';
@@ -354,6 +354,8 @@ class _Translations$mcp$tr extends Translations$mcp$en {
 	@override String get statusRejected => 'İzin yok';
 	@override String get createNotes => 'Claude yeni not oluşturabilsin';
 	@override String get createNotesSubtitle => 'Örneğin izin verdiğiniz klasörlere özet veya alıştırma soruları ekler. Yalnızca yeni not ekler, mevcut notlarınızı asla değiştirmez.';
+	@override String get viewPages => 'Claude sayfaları görüntü olarak görebilsin';
+	@override String get viewPagesSubtitle => 'Claude\'un el yazısını, çizimleri ve taranmış sayfaları okumasını sağlar. Açıkken Claude\'un istediği her sayfanın görüntüsü Anthropic\'e gönderilir. Bantla kapattığınız yerler görüntüde kapalı kalır. Varsayılan olarak kapalıdır.';
 	@override String createdSource({required Object note}) => 'Kaynak: ${note}';
 	@override String noteCreated({required Object name}) => 'Claude yeni bir not oluşturdu: ${name}';
 	@override String notesCreated({required Object n}) => 'Claude ${n} yeni not oluşturdu';

@@ -350,6 +350,38 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector>
     }
   }
 
+  /// The widgets of the pages by index. Those that show something are only
+  /// kept until the next [build].
+  ///
+  /// Flutter skips a widget that is the same instance as before, so scrolling
+  /// only builds the pages that appear or disappear.
+  final _pageWidgets = <int, _PageWidget>{};
+
+  Widget _buildPage(BuildContext context, int pageIndex, bool shouldRender) {
+    final page = widget.pages[pageIndex];
+    // Placeholders only depend on the size of the page
+    final scale = shouldRender
+        ? widget._transformationController.value.approxScale
+        : null;
+    final previous = _pageWidgets[pageIndex];
+    if (previous != null &&
+        identical(previous.page, page) &&
+        previous.size == page.size &&
+        previous.scale == scale) {
+      return previous.child;
+    }
+    final child = shouldRender
+        ? widget.pageBuilder(context, pageIndex)
+        : widget.placeholderPageBuilder(context, pageIndex);
+    _pageWidgets[pageIndex] = (
+      page: page,
+      size: page.size,
+      scale: scale,
+      child: child,
+    );
+    return child;
+  }
+
   /// The pages that were visible when old outlines were last dropped.
   (int, int)? _trimmedAt;
 
@@ -504,6 +536,10 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector>
 
   @override
   Widget build(BuildContext context) {
+    // Anything on the pages may have changed
+    _pageWidgets.removeWhere(
+      (index, page) => page.scale != null || index >= widget.pages.length,
+    );
     final screenSize = MediaQuery.sizeOf(context);
 
     return Stack(
@@ -545,8 +581,7 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector>
                   builder: (BuildContext context, Quad viewport) {
                     return _PagesBuilder(
                       pages: widget.pages,
-                      pageBuilder: widget.pageBuilder,
-                      placeholderPageBuilder: widget.placeholderPageBuilder,
+                      buildPage: _buildPage,
                       boundingBox: _axisAlignedBoundingBox(viewport),
                       containerWidth: containerBounds.maxWidth,
                       onVisiblePagesBuilt: _onVisiblePagesBuilt,
@@ -617,20 +652,26 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector>
   }
 }
 
+/// [scale] is null if [child] is a placeholder.
+typedef _PageWidget = ({
+  EditorPage page,
+  Size size,
+  double? scale,
+  Widget child,
+});
+
 class _PagesBuilder extends StatelessWidget {
   const new({
     required this.pages,
-    required this.pageBuilder,
-    required this.placeholderPageBuilder,
+    required this.buildPage,
     required this.boundingBox,
     required this.containerWidth,
     required this.onVisiblePagesBuilt,
   });
 
   final List<EditorPage> pages;
-  final Widget Function(BuildContext context, int pageIndex) pageBuilder;
-  final Widget Function(BuildContext context, int pageIndex)
-  placeholderPageBuilder;
+  final Widget Function(BuildContext context, int pageIndex, bool shouldRender)
+  buildPage;
   final Rect boundingBox;
   final double containerWidth;
 
@@ -665,11 +706,7 @@ class _PagesBuilder extends StatelessWidget {
       }
 
       page.isRendered = shouldRender;
-      children.add(
-        shouldRender
-            ? pageBuilder(context, pageIndex)
-            : placeholderPageBuilder(context, pageIndex),
-      );
+      children.add(buildPage(context, pageIndex, shouldRender));
 
       children.add(const SizedBox.square(dimension: Editor.gapBetweenPages));
 

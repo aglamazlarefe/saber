@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:logging/logging.dart';
 import 'package:saber/data/mcp/mcp_security.dart';
@@ -35,6 +36,17 @@ class McpToolError implements Exception {
   const new(this.message);
 
   final String message;
+}
+
+/// A tool result that is an image. Other results are sent as JSON text.
+class McpImageResult {
+  const new({required this.bytes, required this.mimeType, required this.text});
+
+  final Uint8List bytes;
+  final String mimeType;
+
+  /// Tells Claude what the image is.
+  final String text;
 }
 
 class McpToolDef {
@@ -213,13 +225,22 @@ class McpEndpoint {
       return _error(id, -32602, 'Arguments must be an object');
     }
 
+    McpImageResult? image;
     var text = '';
     var isError = false;
     try {
       final value = await tool.handler(
         Map<String, Object?>.from((arguments as Map?) ?? const {}),
       );
-      text = jsonEncode(value);
+      if (value is McpImageResult) {
+        if (value.bytes.length > McpLimits.maxImageBytes) {
+          throw const McpToolError('The image is too large.');
+        }
+        image = value;
+        text = value.text;
+      } else {
+        text = jsonEncode(value);
+      }
     } on McpToolError catch (e) {
       text = e.message;
       isError = true;
@@ -234,6 +255,12 @@ class McpEndpoint {
     }
     return _result(id, {
       'content': [
+        if (image != null)
+          {
+            'type': 'image',
+            'data': base64Encode(image.bytes),
+            'mimeType': image.mimeType,
+          },
         {'type': 'text', 'text': text},
       ],
       'isError': isError,

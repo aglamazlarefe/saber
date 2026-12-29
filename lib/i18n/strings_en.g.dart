@@ -521,8 +521,8 @@ class Translations$mcp$en {
 	/// en: 'Copied'
 	String get copied => 'Copied';
 
-	/// en: 'Text Claude reads is sent to Anthropic when you use it. The app itself sends nothing anywhere.'
-	String get privacy => 'Text Claude reads is sent to Anthropic when you use it. The app itself sends nothing anywhere.';
+	/// en: 'Text Claude reads is sent to Anthropic when you use it, and page images too if you allow them below. The app itself sends nothing anywhere.'
+	String get privacy => 'Text Claude reads is sent to Anthropic when you use it, and page images too if you allow them below. The app itself sends nothing anywhere.';
 
 	/// en: 'While the connection is on, a notification keeps the app running, even with Termux in front. Battery settings (on Huawei, the app launch and battery optimisation options) can still stop it. Allow this app there.'
 	String get battery => 'While the connection is on, a notification keeps the app running, even with Termux in front. Battery settings (on Huawei, the app launch and battery optimisation options) can still stop it. Allow this app there.';
@@ -589,6 +589,12 @@ class Translations$mcp$en {
 
 	/// en: 'For example summaries or practice questions, in the folders you allow. It only adds notes and never changes the ones you have.'
 	String get createNotesSubtitle => 'For example summaries or practice questions, in the folders you allow. It only adds notes and never changes the ones you have.';
+
+	/// en: 'Claude may see pages as images'
+	String get viewPages => 'Claude may see pages as images';
+
+	/// en: 'Lets Claude read handwriting, drawings and scanned pages. When this is on, an image of each page Claude asks for is sent to Anthropic. Parts covered with tape stay covered in the image. Off by default.'
+	String get viewPagesSubtitle => 'Lets Claude read handwriting, drawings and scanned pages. When this is on, an image of each page Claude asks for is sent to Anthropic. Parts covered with tape stay covered in the image. Off by default.';
 
 	/// en: 'Source: $note'
 	String createdSource({required Object note}) => 'Source: ${note}';
