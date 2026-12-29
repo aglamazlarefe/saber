@@ -281,7 +281,13 @@ class McpPageRenderer {
   ) async {
     // Only the second call waits
     image.loadIn().ignore();
-    await image.loadIn();
+    final loaded = image.loadIn();
+    if (image is PdfEditorImage) {
+      // This waits until its page is loaded, which is only started below
+      loaded.ignore();
+    } else {
+      await loaded;
+    }
 
     switch (image) {
       case SvgEditorImage():
